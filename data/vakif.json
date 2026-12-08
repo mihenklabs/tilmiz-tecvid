@@ -1,0 +1,22 @@
+{
+  "medine":[
+    {"id":"lazim","s":"ۘ","ad":"Vakf-ı lâzım (küçük mîm)","m":"Durmak gerekir; geçilirse anlam bozulabilir."},
+    {"id":"kali","s":"ۗ","ad":"Kılî","m":"Durmak daha iyidir; geçmek de caizdir."},
+    {"id":"caiz","s":"ۚ","ad":"Câiz (cîm)","m":"Durmak da geçmek de caizdir."},
+    {"id":"sali","s":"ۖ","ad":"Sılî","m":"Geçmek daha iyidir; durmak da caizdir."},
+    {"id":"la","s":"ۙ","ad":"Lâ","m":"Burada durulmaz; durulursa geri dönülüp bağlanarak okunur."},
+    {"id":"muanaka","s":"ۛ","ad":"Muânaka (üç nokta)","m":"İki yerde bulunur; ikisinden yalnızca birinde durulur."},
+    {"id":"sekte","s":"ۜ","ad":"Sekte (küçük sîn)","m":"Nefes almadan sesi kısa bir an kesip devam edilir."}
+  ],
+  "turkiye":[
+    {"id":"t_m","s":"م","ad":"Vakf-ı lâzım","m":"Durmak gerekir."},
+    {"id":"t_t","s":"ط","ad":"Vakf-ı mutlak","m":"Durmak iyi olur."},
+    {"id":"t_c","s":"ج","ad":"Vakf-ı câiz","m":"Durmak da geçmek de caizdir."},
+    {"id":"t_z","s":"ز","ad":"Vakf-ı mücevvez","m":"Durmak caiz ama geçmek daha iyidir."},
+    {"id":"t_s","s":"ص","ad":"Vakf-ı murahhas","m":"Nefes yetmezse durulabilir; geçmek daha iyidir."},
+    {"id":"t_la","s":"لا","ad":"Lâ","m":"Durulmaz; durulursa geri dönülüp bağlanır."},
+    {"id":"t_k","s":"ك","ad":"Kezâlik","m":"Önceki işaret gibidir."},
+    {"id":"t_kif","s":"قف","ad":"Kıf","m":"Dur."}
+  ],
+  "sekte":[["75:27","مَنْ"],["83:14","بَلْ"],["18:1","عِوَجَا"],["36:52","مَّرْقَدِنَا"]]
+}

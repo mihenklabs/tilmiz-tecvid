@@ -1,0 +1,39 @@
+{
+  "mahrec":[
+    {"n":1,"b":"cevf","t":"Ağız ve boğazın iç boşluğu (cevf)"},
+    {"n":2,"b":"halk","t":"Boğazın en dibi, göğse yakın yer"},
+    {"n":3,"b":"halk","t":"Boğazın ortası"},
+    {"n":4,"b":"halk","t":"Boğazın ağza en yakın ucu"},
+    {"n":5,"b":"lisan","t":"Dilin en arkası ile karşısındaki yumuşak damak"},
+    {"n":6,"b":"lisan","t":"Dilin arkası ile damak, ق'nin biraz önü"},
+    {"n":7,"b":"lisan","t":"Dilin ortası ile üst damağın ortası"},
+    {"n":8,"b":"lisan","t":"Dilin yan kenarı ile üst azı dişleri"},
+    {"n":9,"b":"lisan","t":"Dil ucunun kenarı ile üst ön dişlerin diş etleri"},
+    {"n":10,"b":"lisan","t":"Dilin ucu ile üst ön dişlerin diş etleri (geniz sesiyle)"},
+    {"n":11,"b":"lisan","t":"Dilin ucu ve sırtı ile üst diş etleri, ن'un biraz içi"},
+    {"n":12,"b":"lisan","t":"Dilin ucu ile üst ön dişlerin dibi"},
+    {"n":13,"b":"lisan","t":"Dilin ucu ile alt ön dişlerin uçları (ıslık sesiyle)"},
+    {"n":14,"b":"lisan","t":"Dilin ucu ile üst ön dişlerin uçları"},
+    {"n":15,"b":"sefeteyn","t":"Alt dudağın içi ile üst ön dişlerin uçları"},
+    {"n":16,"b":"sefeteyn","t":"İki dudak"},
+    {"n":17,"b":"haysum","t":"Geniz (hayşûm)"}
+  ],
+  "harf":[
+    ["ء","hemze",2],["ه","hâ (ه)",2],["ع","ayn",3],["ح","hâ (ح)",3],["غ","ğayn",4],["خ","hı",4],
+    ["ق","kâf",5],["ك","kef",6],["ج","cîm",7],["ش","şın",7],["ي","yâ (sakin değil)",7],["ض","dâd",8],
+    ["ل","lâm",9],["ن","nûn",10],["ر","râ",11],["ط","tı",12],["د","dâl",12],["ت","te",12],
+    ["ص","sâd",13],["س","sîn",13],["ز","ze",13],["ظ","zı",14],["ذ","zel",14],["ث","se",14],
+    ["ف","fe",15],["ب","be",16],["م","mîm",16],["و","vav (sakin değil)",16]
+  ],
+  "sifat":[
+    {"id":"hems","ad":"hems (nefesin akması)","h":"فحثهشخصسكت"},
+    {"id":"siddet","ad":"şiddet (sesin bir anda kesilmesi)","h":"ءجدقطبكت"},
+    {"id":"tavassut","ad":"tavassut (ne tam kesilen ne akan ses)","h":"لنعمر"},
+    {"id":"istila","ad":"isti‘lâ (kalın okunma)","h":"خصضغطقظ"},
+    {"id":"itbak","ad":"itbâk (dilin damağa kapanması)","h":"صضطظ"},
+    {"id":"izlak","ad":"izlâk (kolay çıkma)","h":"فرمنلب"},
+    {"id":"safir","ad":"safîr (ıslık sesi)","h":"صزس"},
+    {"id":"kalkale","ad":"kalkale (yaylanma)","h":"قطبجد"},
+    {"id":"inhiraf","ad":"inhirâf (sesin yana kayması)","h":"لر"}
+  ]
+}

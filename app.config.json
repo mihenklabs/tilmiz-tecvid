@@ -1,0 +1,12 @@
+{
+  "name": "Tilmiz Tecvid",
+  "shortName": "Tecvid",
+  "developer": "Mihenk Labs",
+  "githubUser": "mihenklabs",
+  "repo": "tilmiz-tecvid",
+  "packageId": "io.github.mihenklabs.tilmiztecvid",
+  "tagline": "Kur’an okumada tecvid kurallarını adım adım öğren.",
+  "themeColor": "#23415F",
+  "contactEmail": "mihenklabs@gmail.com",
+  "sesUrl": ""
+}

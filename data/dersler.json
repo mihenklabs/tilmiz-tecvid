@@ -1,0 +1,235 @@
+{
+  "gruplar":[["harf","Harfler"],["nunmim","Nûn ve mîm"],["med","Medler"],["diger","Diğer kurallar"]],
+  "dersler":[
+{"id":"giris","g":"harf","t":"Tecvid nedir?","adim":[
+  "Tecvid, Kur’an’ı her harfi yerinden çıkararak ve hakkını vererek doğru ve güzel okumaktır. Kelime anlamı “güzelleştirmek”tir.",
+  "Her harfin çıktığı bir yer (<b>mahreç</b>) ve kendine özgü ses özellikleri (<b>sıfatlar</b>) vardır. Harfler yan yana gelince bazı okuma kuralları ortaya çıkar: nûn ve mîm kuralları, medler, kalkale gibi.",
+  "Okurken yapılan hataya <b>lahn</b> denir. <b>Lahn-ı celî</b> açık hatadır: bir harfi başka bir harf gibi okumak (ح yerine ه), harekeyi değiştirmek. Bu hata anlamı bozabilir. <b>Lahn-ı hafî</b> gizli hatadır: ğunne, med, ihfâ gibi incelikleri terk etmek.",
+  "Bu uygulama kuralları tanımayı ve okurken fark etmeyi öğretir. Doğru sesi duymak için mutlaka bir hocadan ya da güvenilir bir hâfızdan dinleyerek tekrar et."],
+ "sor":[
+  {"q":"Tecvid ne demektir?","a":"Kur’an’ı harflerin hakkını vererek doğru ve güzel okumak","o":["Kur’an’ı ezberlemek","Arapça dil bilgisi","Kur’an’ı hızlı okumak"]},
+  {"q":"Bir harfi başka bir harf gibi okumak hangi hatadır?","a":"Lahn-ı celî (açık hata)","o":["Lahn-ı hafî (gizli hata)","Vakıf","İbtidâ"]},
+  {"q":"Ğunne ya da med gibi incelikleri terk etmek hangi hatadır?","a":"Lahn-ı hafî (gizli hata)","o":["Lahn-ı celî (açık hata)","Kalkale","İzhâr"]},
+  {"q":"Harfin ağızda ya da boğazda çıktığı yere ne denir?","a":"Mahreç","o":["Sıfat","Hareke","Vakıf"]},
+  {"q":"Harfin sesine ait özelliklere (sert, yumuşak, kalın gibi) ne denir?","a":"Sıfat","o":["Mahreç","Med","Şedde"]}]},
+{"id":"mahrec1","g":"harf","t":"Mahreç bölgeleri ve boğaz harfleri","adim":[
+  "Harflerin çıktığı beş bölge vardır: <b>cevf</b> (ağız ve boğazın iç boşluğu), <b>halk</b> (boğaz), <b>lisan</b> (dil), <b>şefeteyn</b> (iki dudak) ve <b>hayşûm</b> (geniz). Bu bölgelerde toplam 17 mahreç sayılır.",
+  "Cevf’ten med harfleri çıkar: üstünden sonra gelen ا, ötreden sonra gelen sakin و ve esreden sonra gelen sakin ي. Bunlar, nefes yettikçe uzayabilen seslerdir: قَالَ، يَقُولُ، قِيلَ.",
+  "Boğazdan altı harf çıkar: boğazın en dibinden (göğse yakın) ء ve ه; ortasından ع ve ح; ağza en yakın ucundan غ ve خ. Bunlara boğaz harfleri (hurûf-ı halkıyye) denir.",
+  "Türkçede ع، ح، غ، خ sesleri yoktur. Bunları ء, ه, Türkçe “ğ” ya da “h” gibi okumak lahn-ı celî olur; dikkat et."],
+ "gen":["mahrec:ءهعحغخ"],
+ "sor":[
+  {"q":"Harflerin çıktığı kaç ana bölge vardır?","a":"5","o":["3","7","17"]},
+  {"q":"Toplam kaç mahreç sayılır?","a":"17","o":["5","28","10"]},
+  {"q":"Hangileri boğaz harfleridir?","a":"ء ه ع ح غ خ","o":["ق ك ج ش ي ض","ب م و ف","ص س ز ط د ت"]},
+  {"q":"Med harfleri (sakin ا و ي) hangi bölgeden çıkar?","a":"Cevf (ağız ve boğaz boşluğu)","o":["Halk (boğaz)","Şefeteyn (dudaklar)","Hayşûm (geniz)"]}]},
+{"id":"mahrec2","g":"harf","t":"Dil harfleri","adim":[
+  "Dilden 18 harf çıkar; harflerin en çok çıktığı bölge dildir. Dilin kökü, ortası, kenarları ve ucu farklı harfler verir.",
+  "Dilin kökünden: ق dilin en arkasından, yumuşak damağa değerek; ك biraz daha önden. Dilin ortasından: ج، ش ve harekeli ي. Dilin yan kenarından, üst azı dişlerine dayanarak: ض.",
+  "Dilin ucundan: ل (dil ucunun kenarı), ن (dil ucu, sesi genizden destekli) ve ر (ن'un biraz içi, dilin sırtı da katılır). Üçü de üst ön dişlerin diş etlerine yakın çıkar.",
+  "Dilin ucu üst ön dişlerin dibine: ط د ت. Dilin ucu alt ön dişlerin uçlarına yakın: ص س ز (ıslık sesli harfler). Dilin ucu üst ön dişlerin uçlarına değer: ظ ذ ث."],
+ "gen":["mahrec:قكجشيضلنرطدتصسزظذث"],
+ "sor":[
+  {"q":"ث ذ ظ okunurken dilin ucu nereye değer?","a":"Üst ön dişlerin uçlarına","o":["Üst damağın ortasına","Alt dudağa","Boğaza"]},
+  {"q":"ق ile ك arasındaki fark nedir?","a":"ق dilin daha arkasından çıkar","o":["ك dilin daha arkasından çıkar","İkisi de dudaktan çıkar","ق genizden çıkar"]},
+  {"q":"Dilden kaç harf çıkar?","a":"18","o":["6","4","10"]}]},
+{"id":"mahrec3","g":"harf","t":"Dudak harfleri ve geniz","adim":[
+  "Dudaklardan (şefeteyn) dört harf çıkar. ف: alt dudağın içi üst ön dişlerin uçlarına değer. ب، م، و: iki dudaktan çıkar; ب ve م'de dudaklar kapanır, و'da yuvarlanır.",
+  "Hayşûm (geniz), ğunnenin çıktığı yerdir. Ğunne, ن ve م'deki genizden gelen tatlı sestir. Burnunu tutunca ğunne kesilir; böylece ğunnenin genizden geldiğini anlarsın."],
+ "gen":["mahrec:فبمو"],
+ "sor":[
+  {"q":"Ğunne nereden çıkar?","a":"Genizden (hayşûm)","o":["Boğazdan","Dudaklardan","Dilin ucundan"]},
+  {"q":"Hangi harfte alt dudak üst ön dişlere değer?","a":"ف","o":["ب","م","و"]},
+  {"q":"Ğunne hangi harflerde bulunur?","a":"ن ve م","o":["ل ve ر","ق ve ك","ص ve س"]}]},
+{"id":"sifat1","g":"harf","t":"Zıddı olan sıfatlar","adim":[
+  "Her harfin birkaç sıfatı (ses özelliği) vardır. Bazı sıfatların zıddı vardır; her harf bu çiftlerden birini taşır.",
+  "<b>Hems</b>: harf okunurken nefes akar: ف ح ث ه ش خ ص س ك ت (فَحَثَّهُ شَخْصٌ سَكَتَ sözüyle hatırlanır). Zıddı <b>cehr</b>: nefes tutulur, ses güçlüdür.",
+  "<b>Şiddet</b>: ses bir anda kesilir: ء ج د ق ط ب ك ت (أَجِدْ قَطٍ بَكَتْ). <b>Tavassut</b>: ses ne tam kesilir ne tam akar: ل ن ع م ر (لِنْ عُمَرْ). <b>Rehâvet</b>: ses akıp gider (diğer harfler).",
+  "<b>İsti‘lâ</b>: dilin arkası damağa yükselir, harf kalın okunur: خ ص ض غ ط ق ظ (خُصَّ ضَغْطٍ قِظْ). Zıddı <b>istifâl</b>: dil aşağıda kalır, harf ince okunur.",
+  "<b>İtbâk</b>: dil damağa kapanır gibi yapışır: ص ض ط ظ. Bunlar kalın harflerin de en kalınıdır; zıddı infitâh. <b>İzlâk</b>: dil ucundan ve dudaklardan kolayca çıkan harfler: ف ر م ن ل ب (فِرَّ مِنْ لُبٍّ); zıddı ismât."],
+ "gen":["sifat:hems","sifat:siddet","sifat:tavassut","sifat:istila","sifat:itbak","sifat:izlak"],
+ "sor":[
+  {"q":"İsti‘lâ harfleri nasıl okunur?","a":"Kalın","o":["İnce","Genizden","Uzatılarak"]},
+  {"q":"Hems sıfatında ne olur?","a":"Harf okunurken nefes akar","o":["Ses bir anda kesilir","Ses genizden gelir","Harf uzatılır"]},
+  {"q":"Şiddet sıfatında ne olur?","a":"Ses bir anda kesilir","o":["Nefes akar","Harf titretilir","Ses ağızda yayılır"]}]},
+{"id":"sifat2","g":"harf","t":"Zıddı olmayan sıfatlar","adim":[
+  "Bazı sıfatlar yalnızca birkaç harfte bulunur ve zıddı yoktur.",
+  "<b>Safîr</b> (ıslık sesi): ص ز س. <b>Kalkale</b> (sakin okunurken sesin yaylanması): ق ط ب ج د (قُطْبُ جَدٍّ). <b>Lîn</b> (yumuşaklık): üstünden sonra gelen sakin و ve ي.",
+  "<b>İnhirâf</b> (sesin yana kayması): ل ve ر. <b>Tekrîr</b> (titreme eğilimi): ر; râ titretilerek tekrar edilmez, yalnızca bu eğilim bilinir. <b>Tefeşşî</b> (sesin ağızda yayılması): ش. <b>İstitâle</b> (sesin dilin kenarı boyunca uzaması): ض.",
+  "<b>Ğunne</b>: ن ve م'deki genizden gelen ses."],
+ "gen":["sifat:safir","sifat:kalkale","sifat:inhiraf"],
+ "sor":[
+  {"q":"Tekrîr sıfatı hangi harftedir?","a":"ر","o":["ل","ش","ض"]},
+  {"q":"Tefeşşî (sesin ağızda yayılması) hangi harftedir?","a":"ش","o":["س","ص","ض"]},
+  {"q":"İstitâle hangi harftedir?","a":"ض","o":["ظ","ط","د"]},
+  {"q":"Lîn harfleri hangileridir?","a":"Üstünden sonra gelen sakin و ve ي","o":["Sakin ا","ل ve ر","ن ve م"]},
+  {"q":"Kalkale harfleri hangileridir?","a":"ق ط ب ج د","o":["ص ز س","ف ر م ن ل ب","ء ه ع ح غ خ"]}]},
+{"id":"nun1","g":"nunmim","t":"Nûn-i sâkin, tenvin ve izhâr","adim":[
+  "<b>Nûn-i sâkin</b>, harekesi olmayan nûndur: [[1:7|أَنْعَمْتَ]]. <b>Tenvin</b>, kelime sonundaki iki üstün, iki esre ya da iki ötredir (ـً ـٍ ـٌ). Okunuşta kelimenin sonuna sakin bir nûn eklenmiş gibidir: [[112:1|أَحَدٌ]] (ehadun).",
+  "Nûn-i sâkin ya da tenvinden sonra gelen harfe göre dört kural vardır: izhâr, idğâm, iklâb ve ihfâ.",
+  "<b>İzhâr</b>: nûn-i sâkin ya da tenvinden sonra boğaz harflerinden biri (ء ه ع ح غ خ) gelirse nûn açıkça, ğunnesiz okunur: [[106:4|مِّنْ خَوْفٍۭ]]، [[112:4|كُفُوًا أَحَدٌۢ]].",
+  "Bu uygulamadaki Kur’an metninde (Medine mushafı yazımı) izhâr yerindeki nûnun üstünde sükûn (ـْ) vardır; idğâm ve ihfâ yerinde nûnun üstünde işaret yoktur."],
+ "sor":[
+  {"q":"Nûn-i sâkin ya da tenvinden sonra hangi harfler gelirse izhâr olur?","a":"ء ه ع ح غ خ (boğaz harfleri)","o":["ي ن م و","ل ر","ب"]},
+  {"q":"İzhârda nûn nasıl okunur?","a":"Açıkça, ğunnesiz","o":["Sonraki harfe katılarak","Mîme çevrilerek","Gizlenerek, genizden"]},
+  {"q":"Tenvin okunuşta neye benzer?","a":"Kelime sonunda sakin bir nûn","o":["Kelime sonunda bir mîm","Uzun bir ünlü","Şeddeli bir harf"]}]},
+{"id":"nun2","g":"nunmim","t":"İdğâm","adim":[
+  "<b>İdğâm</b>, katmak demektir: nûn-i sâkin ya da tenvin sonraki harfe katılır, iki harf tek ve şeddeli bir harf gibi okunur.",
+  "<b>İdğâm-ı me‘al-ğunne</b> (ğunneli idğâm): sonra ي ن م و harflerinden biri gelirse (يَنْمُو sözüyle hatırlanır) nûn bu harfe katılır ve genizden ğunne yapılır: [[99:7|فَمَن يَعْمَلْ]]، [[106:4|جُوعٍ وَءَامَنَهُم]].",
+  "<b>İdğâm-ı bilâ-ğunne</b> (ğunnesiz idğâm): sonra ل ya da ر gelirse nûn tamamen katılır, ğunne yapılmaz: [[112:4|يَكُن لَّهُۥ]]، [[78:36|مِّن رَّبِّكَ]].",
+  "İdğâm iki kelime arasında olur. Tek kelimede nûn-i sâkinden sonra و ya da ي gelirse idğâm yapılmaz, nûn açık okunur: [[79:38|ٱلدُّنْيَا]]."],
+ "sor":[
+  {"q":"İdğâm-ı me‘al-ğunne hangi harflerle olur?","a":"ي ن م و","o":["ل ر","ء ه ع ح غ خ","ب"]},
+  {"q":"İdğâm-ı bilâ-ğunne hangi harflerle olur?","a":"ل ر","o":["ي ن م و","ب","ق ك"]},
+  {"q":"ٱلدُّنْيَا kelimesinde nûn neden idğâm edilmez?","a":"Nûn ile ي aynı kelimededir","o":["ي boğaz harfidir","Kelimede durulur","Nûn şeddelidir"]},
+  {"q":"İdğâmda iki harf nasıl okunur?","a":"Tek ve şeddeli bir harf gibi","o":["Ayrı ayrı ve açık","Mîme çevrilerek","Uzatılarak"]}]},
+{"id":"nun3","g":"nunmim","t":"İklâb","adim":[
+  "<b>İklâb</b>, çevirmek demektir: nûn-i sâkin ya da tenvinden sonra ب gelirse nûn, ğunneli bir mîme çevrilir; dudaklar hafifçe kapanarak okunur: [[104:4|لَيُنۢبَذَنَّ]] (leyumbezenne), [[98:4|مِنۢ بَعْدِ]].",
+  "Mushafta iklâb yerinde nûnun ya da tenvinin yanında küçük bir mîm (ـۢ) bulunur. Bu işareti görünce mîm sesi ve ğunne yap."],
+ "sor":[
+  {"q":"İklâb hangi harften önce olur?","a":"ب","o":["م","ل","ف"]},
+  {"q":"İklâbda nûn neye çevrilir?","a":"Ğunneli mîme","o":["ل harfine","Sakin ي'ye","Boğaz harfine"]},
+  {"q":"Mushafta iklâb nasıl gösterilir?","a":"Nûnun yanında küçük bir mîm","o":["Nûnun üstünde sükûn","Sonraki harfte şedde","Dalgalı med işareti"]}]},
+{"id":"nun4","g":"nunmim","t":"İhfâ","adim":[
+  "<b>İhfâ</b>, gizlemek demektir: nûn-i sâkin ya da tenvinden sonra 15 ihfâ harfinden biri gelirse nûn tam söylenmez; ne açık ne katılmış olarak, genizden ğunneyle gizlenir: [[113:2|مِن شَرِّ]]، [[3:69|أَنفُسَهُمْ]].",
+  "İhfâ harfleri: ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك. Yani boğaz harfleri, يَنْمُو harfleri, ل، ر ve ب dışındaki bütün harfler.",
+  "İhfâda dil, nûnun yerine tam değmez; ağız sonraki harfe hazırlanır. Sonraki harf kalınsa (ص ض ط ظ ق) ğunne de kalınca okunur.",
+  "Özet: boğaz harfi → izhâr; ي ن م و → ğunneli idğâm; ل ر → ğunnesiz idğâm; ب → iklâb; kalan 15 harf → ihfâ."],
+ "gen":["nunkural"],
+ "sor":[
+  {"q":"İhfâ kaç harfle olur?","a":"15","o":["6","4","2"]},
+  {"q":"Hangisi bir ihfâ harfidir?","a":"ش","o":["ع","ل","ب"]},
+  {"q":"Hangisi bir ihfâ harfidir?","a":"ق","o":["ح","ر","ي"]},
+  {"q":"İhfâda nûn nasıl okunur?","a":"Gizlenerek, genizden ğunneyle","o":["Açıkça, ğunnesiz","Sonraki harfe tamamen katılarak","Mîme çevrilerek"]}]},
+{"id":"mim","g":"nunmim","t":"Mîm-i sâkin","adim":[
+  "<b>Mîm-i sâkin</b>, harekesi olmayan mîmdir: [[105:1|أَلَمْ]]. Ondan sonra gelen harfe göre üç kural vardır.",
+  "<b>İhfâ-i şefevî</b>: mîm-i sâkinden sonra ب gelirse mîm, dudaklar hafifçe kapanarak ğunneyle gizlenir: [[105:4|تَرْمِيهِم بِحِجَارَةٍ]].",
+  "<b>İdğâm-ı misleyn</b> (mîmde): mîm-i sâkinden sonra yine م gelirse iki mîm birleşir, şeddeli ve ğunneli okunur: [[104:8|عَلَيْهِم مُّؤْصَدَةٌ]].",
+  "<b>İzhâr-ı şefevî</b>: ب ve م dışında bir harf gelirse mîm açık okunur: [[105:1|أَلَمْ تَرَ]]. Özellikle و ve ف'den önce mîmi gizlememeye dikkat et: [[1:7|عَلَيْهِمْ وَلَا]]."],
+ "sor":[
+  {"q":"Mîm-i sâkinden sonra ب gelirse hangi kural olur?","a":"İhfâ-i şefevî","o":["İzhâr-ı şefevî","İdğâm-ı misleyn","İklâb"]},
+  {"q":"Mîm-i sâkinden sonra م gelirse hangi kural olur?","a":"İdğâm-ı misleyn","o":["İhfâ-i şefevî","İzhâr-ı şefevî","İdğâm-ı bilâ-ğunne"]},
+  {"q":"Mîm-i sâkinden sonra و gelirse hangi kural olur?","a":"İzhâr-ı şefevî","o":["İhfâ-i şefevî","İdğâm-ı misleyn","İdğâm-ı me‘al-ğunne"]},
+  {"q":"“Şefevî” ne demektir?","a":"Dudakla ilgili","o":["Boğazla ilgili","Genizle ilgili","Dille ilgili"]}]},
+{"id":"gunne","g":"nunmim","t":"Ğunne ve diğer idğâmlar","adim":[
+  "Şeddeli nûn (نّ) ve şeddeli mîm (مّ) her zaman <b>ğunne</b>yle, yaklaşık iki hareke tutularak okunur: [[108:3|إِنَّ]]، [[78:5|ثُمَّ]]، [[114:1|ٱلنَّاسِ]].",
+  "Birinci harf sakin, ikincisi harekeli iki harf yan yana gelince başka idğâmlar da olur. <b>İdğâm-ı misleyn</b>: aynı iki harf: [[2:60|ٱضْرِب بِّعَصَاكَ]]، [[79:18|هَل لَّكَ]].",
+  "<b>İdğâm-ı mütecâniseyn</b>: mahreçleri aynı, sıfatları farklı iki harf: د-ت [[2:256|قَد تَّبَيَّنَ]]، ت-ط [[3:69|وَدَّت طَّآئِفَةٌ]]، ذ-ظ [[4:64|إِذ ظَّلَمُوٓا۟]]، ب-م [[11:42|ٱرْكَب مَّعَنَا]].",
+  "<b>İdğâm-ı mütekâribeyn</b>: mahreçleri ve sıfatları birbirine yakın iki harf: ل-ر [[23:93|قُل رَّبِّ]] ve ق-ك [[77:20|نَخْلُقكُّم]].",
+  "Bu idğâmlarda ilk harf okunmaz, ikinci harf şeddeli okunur. Mushafta ilk harfin üstünde sükûn olmaz, ikinci harfte şedde vardır."],
+ "sor":[
+  {"q":"Şeddeli nûn ve mîm nasıl okunur?","a":"Ğunneyle","o":["Ğunnesiz ve kısa","Kalkaleyle","Titreterek"]},
+  {"q":"Aynı iki harfin birleşmesine ne denir?","a":"İdğâm-ı misleyn","o":["İdğâm-ı mütecâniseyn","İdğâm-ı mütekâribeyn","İhfâ"]},
+  {"q":"Mahreçleri aynı, sıfatları farklı iki harfin birleşmesine ne denir?","a":"İdğâm-ı mütecâniseyn","o":["İdğâm-ı misleyn","İdğâm-ı mütekâribeyn","İklâb"]},
+  {"q":"Mahreçleri ve sıfatları yakın iki harfin birleşmesine ne denir?","a":"İdğâm-ı mütekâribeyn","o":["İdğâm-ı misleyn","İdğâm-ı mütecâniseyn","İzhâr"]}]},
+{"id":"med1","g":"med","t":"Med harfleri ve medd-i tabîî","adim":[
+  "<b>Med</b>, sesi uzatmaktır. Med harfleri üçtür: üstünden sonra gelen ا (بَا), ötreden sonra gelen sakin و (بُو) ve esreden sonra gelen sakin ي (بِي). Mushafta küçük elif (ـٰ), küçük vav (ۥ) ve küçük ye (ۦ) de med harfi yerine geçer: [[1:3|ٱلرَّحْمَـٰنِ]].",
+  "Uzunluk <b>hareke</b> ile ölçülür: bir hareke, kısa bir ünlünün (üstün, esre, ötre) süresidir. İki hareke bir <b>elif</b> sayılır.",
+  "<b>Medd-i tabîî</b> (asıl med): med harfinden sonra hemze ya da sükûn gelmezse ses iki hareke uzatılır: [[113:1|أَعُوذُ]]، [[110:2|دِينِ]]. Bundan kısa okumak hatadır.",
+  "Med harfinden sonra hemze ya da sükûn gelirse diğer medler (fer‘î medler) ortaya çıkar. Mushafta bunların çoğu med harfinin üstündeki dalgalı işaretle (ـٓ) gösterilir."],
+ "sor":[
+  {"q":"Med harfleri hangileridir?","a":"ا و ي","o":["ء ه ع","ن م","ل ر"]},
+  {"q":"Medd-i tabîî kaç hareke uzatılır?","a":"2 hareke (1 elif)","o":["4–5 hareke","6 hareke","Hiç uzatılmaz"]},
+  {"q":"Bir elif kaç harekedir?","a":"2","o":["1","3","6"]},
+  {"q":"Mushafta küçük elif (ـٰ) neyi gösterir?","a":"Uzatılarak okunan bir elifi","o":["Okunmayan bir harfi","Şeddeyi","Durma yerini"]}]},
+{"id":"med2","g":"med","t":"Medd-i muttasıl ve munfasıl","adim":[
+  "<b>Medd-i muttasıl</b> (bitişik med): med harfinden sonra hemze aynı kelimede gelir: [[110:1|جَآءَ]]، [[78:19|ٱلسَّمَآءُ]]. 4–5 hareke uzatılır; kısa okunmaz.",
+  "<b>Medd-i munfasıl</b> (ayrı med): med harfi bir kelimenin sonunda, hemze sonraki kelimenin başındadır: [[108:1|إِنَّآ أَعْطَيْنَـٰكَ]]، [[104:5|وَمَآ أَدْرَىٰكَ]]. Hafs rivayetinde genellikle 4–5 hareke uzatılır.",
+  "[[82:6|يَـٰٓأَيُّهَا]] gibi kelimelerdeki يَا ve هَا ayrı birer kelime sayıldığından bunlar munfasıl hükmündedir."],
+ "sor":[
+  {"q":"Med harfi ve hemze aynı kelimedeyse hangi med olur?","a":"Medd-i muttasıl","o":["Medd-i munfasıl","Medd-i lâzım","Medd-i bedel"]},
+  {"q":"Med harfi bir kelimenin sonunda, hemze sonraki kelimenin başındaysa hangi med olur?","a":"Medd-i munfasıl","o":["Medd-i muttasıl","Medd-i ârız","Medd-i lîn"]},
+  {"q":"Medd-i muttasıl kaç hareke uzatılır?","a":"4–5 hareke","o":["2 hareke","1 hareke","Hiç uzatılmaz"]}]},
+{"id":"med3","g":"med","t":"Medd-i lâzım, ârız ve lîn","adim":[
+  "<b>Medd-i lâzım</b>: med harfinden sonra kelimenin aslında sükûn ya da şedde gelir: [[1:7|ٱلضَّآلِّينَ]]، [[79:34|ٱلطَّآمَّةُ]]. Her zaman 6 hareke (3 elif) uzatılır. Bazı surelerin başındaki [[2:1|الٓمٓ]] gibi harflerde de lâzım med vardır.",
+  "<b>Medd-i ârız</b>: med harfinden sonraki harf, yalnızca durulduğu için sakin olur. Ayet sonlarında sık görülür: [[1:2|ٱلْعَـٰلَمِينَ]]، [[1:5|نَسْتَعِينُ]]. Durunca 2, 4 ya da 6 hareke uzatılabilir; durmadan geçilirse tabîî med gibi okunur.",
+  "<b>Medd-i lîn</b>: üstünden sonra gelen sakin و ya da ي'den sonraki harfte durulursa olur: [[106:1|قُرَيْشٍ]]، [[106:3|ٱلْبَيْتِ]]، [[106:4|خَوْفٍۭ]]. 2, 4 ya da 6 hareke uzatılabilir."],
+ "sor":[
+  {"q":"Medd-i lâzım kaç hareke uzatılır?","a":"6 hareke (3 elif)","o":["2 hareke","4–5 hareke","1 hareke"]},
+  {"q":"Ayet sonunda durunca ortaya çıkan med hangisidir?","a":"Medd-i ârız","o":["Medd-i muttasıl","Medd-i bedel","Medd-i munfasıl"]},
+  {"q":"Medd-i lîn hangi harflerle olur?","a":"Üstünden sonra gelen sakin و ve ي","o":["Esreden sonra gelen ي","Ötreden sonra gelen و","Şeddeli nûn"]},
+  {"q":"Medd-i ârızda durmadan geçersen nasıl okursun?","a":"Tabîî med gibi, 2 hareke","o":["6 hareke","4–5 hareke","Hiç uzatmadan"]}]},
+{"id":"med4","g":"med","t":"Ivaz, sıla ve bedel","adim":[
+  "<b>Medd-i ıvaz</b>: iki üstünlü (tenvinli) kelimede durulunca tenvin okunmaz, yerine bir elif kadar (2 hareke) uzatılır: [[110:2|أَفْوَاجًا]] → efvâcâ. Yuvarlak ة ile biten kelimede ıvaz olmaz; ة durunca ه gibi okunur.",
+  "<b>Sıla</b>: zamir olan ه (onun) iki harekeli harf arasında kalırsa harekesi uzatılır. Mushafta küçük vav (ۥ) ya da küçük ye (ۦ) ile gösterilir. <b>Sıla-i kasîre</b> (kısa sıla): sonra hemze gelmezse 2 hareke: [[110:3|إِنَّهُۥ كَانَ]]، [[112:4|لَّهُۥ كُفُوًا]].",
+  "<b>Sıla-i tavîle</b> (uzun sıla): zamirden sonra hemze gelirse munfasıl gibi 4–5 hareke uzatılır: [[104:3|مَالَهُۥٓ أَخْلَدَهُۥ]]. Kelimenin sonunda durulursa sıla okunmaz.",
+  "<b>Medd-i bedel</b>: hemzeden sonra med harfi gelirse olur: [[83:29|ءَامَنُوا۟]]، [[98:4|أُوتُوا۟]]، [[106:1|لِإِيلَـٰفِ]]. Hafs rivayetinde 2 hareke uzatılır."],
+ "sor":[
+  {"q":"Medd-i ıvaz ne zaman olur?","a":"İki üstünlü kelimede durulunca","o":["Hemzeden sonra med harfi gelince","Şeddeden önce","Kelimenin ortasında"]},
+  {"q":"Sıla hangi harfle ilgilidir?","a":"Zamir olan ه","o":["Tenvin","Hemze","Râ"]},
+  {"q":"Sıla-i tavîlede zamirden sonra ne gelir?","a":"Hemze","o":["Şedde","Sükûn","ب harfi"]},
+  {"q":"Hemzeden sonra med harfi gelirse hangi med olur?","a":"Medd-i bedel","o":["Medd-i muttasıl","Medd-i lîn","Medd-i ıvaz"]},
+  {"q":"Yuvarlak ة ile biten tenvinli kelimede durunca ne yapılır?","a":"ه gibi sakin okunur","o":["Elifle uzatılır","Tenvin okunur","Ğunne yapılır"]}]},
+{"id":"kalkale","g":"diger","t":"Kalkale","adim":[
+  "<b>Kalkale</b>, harf sakin okunurken sesinin yaylanması, hafifçe sıçramasıdır. Kalkale harfleri beştir: ق ط ب ج د (قُطْبُ جَدٍّ sözüyle hatırlanır).",
+  "<b>Kalkale-i suğrâ</b> (küçük kalkale): harf kelimenin içinde sakindir: [[110:2|يَدْخُلُونَ]]، [[96:1|ٱقْرَأْ]].",
+  "<b>Kalkale-i kübrâ</b> (büyük kalkale): harf, durulduğu için sakin olur; yaylanma daha belirgindir: [[113:1|ٱلْفَلَقِ]]، [[113:2|خَلَقَ]]، [[112:1|أَحَدٌ]].",
+  "Kalkalede harfe hareke eklenmez: “ehade” ya da “felaka” diye okumak yanlıştır; ses yalnızca hafifçe yaylanır."],
+ "sor":[
+  {"q":"Kalkale harfleri hangileridir?","a":"ق ط ب ج د","o":["ص ز س","ف ر م ن ل ب","ء ه ع ح غ خ"]},
+  {"q":"Kelime içinde sakin olan kalkale harfinde hangi kalkale olur?","a":"Kalkale-i suğrâ (küçük)","o":["Kalkale-i kübrâ (büyük)","İdğâm","İhfâ"]},
+  {"q":"Durulduğu için sakin olan kalkale harfinde hangi kalkale olur?","a":"Kalkale-i kübrâ (büyük)","o":["Kalkale-i suğrâ (küçük)","İzhâr","Ğunne"]},
+  {"q":"أَحَدٌ kelimesinde durunca nasıl okunur?","a":"Ehad (د yaylanarak)","o":["Ehadun","Ehade","Ehadâ"]}]},
+{"id":"lam","g":"diger","t":"Lâm-ı ta‘rîf: kamerî ve şemsî","adim":[
+  "Kelimenin başındaki ٱلْ (harf-i ta‘rîf) iki türlü okunur. Ondan sonra gelen harfe göre lâm ya okunur ya da okunmaz.",
+  "<b>İzhâr-ı kamerî</b>: lâm açıkça okunur, üstünde sükûn vardır. 14 kamerî harf: ء ب ج ح خ ع غ ف ق ك م ه و ي (اِبْغِ حَجَّكَ وَخَفْ عَقِيمَهُ sözüyle hatırlanır): [[1:2|ٱلْحَمْدُ]]، [[113:1|ٱلْفَلَقِ]].",
+  "<b>İdğâm-ı şemsî</b>: lâm okunmaz, sonraki harfe katılır ve o harf şeddeli okunur. 14 şemsî harf: ت ث د ذ ر ز س ش ص ض ط ظ ل ن: [[114:1|ٱلنَّاسِ]]، [[106:2|ٱلشِّتَآءِ]].",
+  "Mushafta şemsî lâmın üstünde işaret olmaz, sonraki harfte şedde vardır. Kelime başındaki ٱ (vasl hemzesi) cümle ortasında okunmaz."],
+ "gen":["lamharf"],
+ "sor":[
+  {"q":"Kamerî harften önce lâm nasıl okunur?","a":"Açıkça okunur","o":["Okunmaz, sonraki harfe katılır","Uzatılır","Kalkaleyle"]},
+  {"q":"Şemsî harften önce lâm nasıl okunur?","a":"Okunmaz, sonraki harf şeddeli okunur","o":["Açıkça okunur","Mîme çevrilir","Ğunneyle gizlenir"]}]},
+{"id":"ra","g":"diger","t":"Râ: kalın ve ince","adim":[
+  "Râ bazen kalın (<b>tefhîm</b>), bazen ince (<b>terkîk</b>) okunur. Kalın râda ağız dolgun açılır; ince râda dil öne gelir.",
+  "Harekeli râ: üstünlü ya da ötreli râ kalın okunur: [[1:2|رَبِّ]]، [[110:1|نَصْرُ]]. Esreli râ ince okunur: [[106:2|رِحْلَةَ]]، [[113:2|شَرِّ]].",
+  "Sakin râ önceki harfe bakar: önceki harf üstünlü ya da ötreliyse kalın ([[108:2|وَٱنْحَرْ]]، [[105:4|تَرْمِيهِم]]), esreliyse ince okunur ([[79:17|فِرْعَوْنَ]]، [[110:3|وَٱسْتَغْفِرْهُ]]).",
+  "İstisnalar: esre geçiciyse (vasl hemzesinin esresi) râ kalın kalır: [[89:28|ٱرْجِعِىٓ]]. Sakin râdan sonra aynı kelimede kalın harf (ص ض ط ظ ق خ غ) gelirse de kalın okunur: [[6:7|قِرْطَاسٍ]]، [[78:21|مِرْصَادًا]].",
+  "Durunca râ sakin olur ve önüne bakılır: önünde sakin ي varsa ya da önceki harf esreliyse ince ([[85:11|ٱلْكَبِيرُ]]، [[86:8|لَقَادِرٌ]]); üstünlü ya da ötreliyse kalın okunur ([[108:1|ٱلْكَوْثَرَ]]، [[108:3|ٱلْأَبْتَرُ]]). Araya sakin bir harf girerse ondan önceki harekeye bakılır: [[97:1|ٱلْقَدْرِ]] kalın okunur."],
+ "sor":[
+  {"q":"Üstünlü râ nasıl okunur?","a":"Kalın","o":["İnce"]},
+  {"q":"Esreli râ nasıl okunur?","a":"İnce","o":["Kalın"]},
+  {"q":"Sakin râdan önceki harf üstünlüyse râ nasıl okunur?","a":"Kalın","o":["İnce"]},
+  {"q":"قِرْطَاسٍ kelimesinde râ neden kalın okunur?","a":"Râdan sonra kalın harf (ط) gelir","o":["Râ üstünlüdür","Önceki harf ötrelidir","Kelimede durulur"]}]},
+{"id":"celal","g":"diger","t":"Lafzatullah","adim":[
+  "Allah lafzındaki (ٱللَّه) lâm, kendinden önceki harekeye göre kalın ya da ince okunur.",
+  "Önceki harf üstünlü ya da ötreliyse lâm kalın okunur: [[110:1|نَصْرُ ٱللَّهِ]]، [[112:1|هُوَ ٱللَّهُ]]. Okumaya Allah lafzıyla başlanırsa da kalın okunur: [[112:2|ٱللَّهُ ٱلصَّمَدُ]].",
+  "Önceki harf esreliyse lâm ince okunur: [[1:1|بِسْمِ ٱللَّهِ]]، [[1:2|لِلَّهِ]]، [[110:2|دِينِ ٱللَّهِ]]. Allah lafzı tenvinden sonra gelirse tenvinin nûnu esreyle okunur ve lâm yine ince olur."],
+ "sor":[
+  {"q":"بِسْمِ ٱللَّهِ okunurken Allah lafzındaki lâm nasıl okunur?","a":"İnce","o":["Kalın"]},
+  {"q":"Allah lafzından önceki harf ötreliyse lâm nasıl okunur?","a":"Kalın","o":["İnce"]},
+  {"q":"Okumaya Allah lafzıyla başlarsan lâm nasıl okunur?","a":"Kalın","o":["İnce"]}]},
+{"id":"vakif","g":"diger","t":"Vakıf: nasıl durulur?","adim":[
+  "<b>Vakıf</b>, okurken nefes alıp yeniden başlamak için kelimenin sonunda durmaktır. Kelimenin ortasında durulmaz; ayet sonları en uygun durak yerleridir.",
+  "Durunca son harf sakin okunur ve tenvin okunmaz: [[113:2|خَلَقَ]] → halak, [[112:1|أَحَدٌ]] → ehad.",
+  "İki üstünlü tenvinde elif okunur (ıvaz): [[110:2|أَفْوَاجًا]] → efvâcâ. Yuvarlak ة durunca ه olur: [[104:5|ٱلْحُطَمَةُ]] → el-hutameh.",
+  "Kelimenin sonundaki zamir sılası durunca okunmaz: [[99:7|يَرَهُۥ]] → yerah. Durunca medd-i ârız ve kalkale-i kübrâ gibi kurallar da ortaya çıkar.",
+  "Durağın türleri: <b>tâm</b> (anlam tam bitmiş, sonraki cümleyle bağı yok), <b>kâfî</b> (anlam bitmiş, bağ var), <b>hasen</b> (güzel, ama sonraki kelimeyle bağı güçlü). Anlam tamamlanmadan, anlamı bozacak yerde durmak <b>kabîh</b> (çirkin) sayılır; böyle bir yerde durulursa geri dönülüp bağlanarak okunur."],
+ "sor":[
+  {"q":"Durunca kelimenin son harfi nasıl okunur?","a":"Sakin","o":["Üstünlü","Esreli","Şeddeli"]},
+  {"q":"Yuvarlak ة ile biten kelimede durunca ة nasıl okunur?","a":"ه gibi","o":["ت gibi","Elifle uzatılarak","Hiç okunmaz"]},
+  {"q":"أَفْوَاجًا kelimesinde durunca nasıl okunur?","a":"Efvâcâ","o":["Efvâcen","Efvâc","Efvâcun"]},
+  {"q":"Anlam tamamlanmadan, anlamı bozacak yerde durmaya ne denir?","a":"Kabîh vakıf","o":["Tâm vakıf","Kâfî vakıf","Hasen vakıf"]},
+  {"q":"Kelimenin ortasında durulur mu?","a":"Hayır","o":["Evet, istenen yerde","Yalnızca uzun kelimelerde","Yalnızca ayet sonunda"]}]},
+{"id":"isaret","g":"diger","t":"Vakıf işaretleri","adim":[
+  "Mushaflarda, nerede durmanın uygun olduğunu gösteren küçük işaretler vardır. Bu uygulamadaki Kur’an metni Medine mushafı yazımındadır; işaretleri de onunkilerdir.",
+  "@vakif:medine",
+  "<b>Sekte</b>, nefes almadan sesi kısa bir an kesmektir. Hafs rivayetinde dört yerde yapılır, ikisi Amme cüzündedir: [[75:27|مَنْ ۜ رَاقٍ]] ve [[83:14|بَلْ ۜ رَانَ]]. Sekte olduğu için buralarda idğâm yapılmaz.",
+  "Türkiye’de basılan mushaflarda bazı işaretler farklıdır:",
+  "@vakif:turkiye",
+  "Ayet sonları (yuvarlak ayet numarası) da durak yeridir. Bir işaret yoksa ve nefesin yetiyorsa okumaya devam edebilirsin."],
+ "gen":["vakif:medine","vakif:turkiye"],
+ "sor":[
+  {"q":"Sekte nedir?","a":"Nefes almadan sesi kısa bir an kesmek","o":["Durup nefes almak","Sesi uzatmak","Harfi genizden okumak"]}]},
+{"id":"ibtida","g":"diger","t":"İbtidâ: nasıl başlanır?","adim":[
+  "<b>İbtidâ</b>, durduktan sonra okumaya yeniden başlamaktır. Anlamı tamamlanmış bir yerden ve anlamı bozmayacak bir kelimeden başlanır.",
+  "Kelime başındaki <b>vasl hemzesi</b> (ٱ) cümle içinde okunmaz: [[110:1|وَٱلْفَتْحُ]] → vel-feth. Ama okumaya o kelimeyle başlanırsa hemze okunur.",
+  "Başlarken vasl hemzesi nasıl okunur? Harf-i ta‘rîf (ٱلْ) ise üstünle: [[1:2|ٱلْحَمْدُ]] → el-hamdu. Fiilde üçüncü harf ötreliyse ötreyle: [[2:21|ٱعْبُدُوا۟]] → u‘budû. Üçüncü harf üstünlü ya da esreliyse esreyle: [[96:1|ٱقْرَأْ]] → ikra’, [[89:28|ٱرْجِعِىٓ]] → irci‘î.",
+  "Bazı isimlerde de vasl hemzesi vardır ve esreyle okunur: [[87:1|ٱسْمَ]] → isme."],
+ "sor":[
+  {"q":"Okumaya ٱلْحَمْدُ ile başlarsan vasl hemzesi nasıl okunur?","a":"Üstünle: el-hamdu","o":["Esreyle: il-hamdu","Ötreyle: ul-hamdu","Hiç okunmaz"]},
+  {"q":"Okumaya ٱرْجِعِىٓ ile başlarsan nasıl okursun?","a":"İrci‘î (esreyle)","o":["Erci‘î (üstünle)","Urci‘î (ötreyle)","Rci‘î"]},
+  {"q":"Fiilin üçüncü harfi ötreliyse vasl hemzesi nasıl okunur?","a":"Ötreyle","o":["Esreyle","Üstünle","Okunmaz"]},
+  {"q":"Vasl hemzesi cümle içinde okunur mu?","a":"Hayır, okunmaz","o":["Evet, her zaman okunur","Yalnızca uzatılarak","Yalnızca ğunneyle"]},
+  {"q":"Okumaya ٱسْمَ ile başlarsan nasıl okursun?","a":"İsme","o":["Esme","Usme","Sme"]}]}
+  ]
+}

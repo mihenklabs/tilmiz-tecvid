@@ -1,0 +1,7 @@
+node_modules/
+dist/
+kaynak/
+*.keystore
+*.jks
+signing*
+.env

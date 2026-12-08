@@ -1,0 +1,95 @@
+// Derleme: src/ + data/ → dist/
+//   dist/<repo>.html : tek dosya (her şey gömülü, yazı tipleri dahil; çevrimdışı açılır)
+//   dist/site/       : PWA (GitHub Pages / Play için; veri ve yazı tipleri ayrı dosyalarda, service worker önbelleği otomatik sürümlenir)
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const r = p => path.join(root, p);
+const read = p => fs.readFileSync(r(p), "utf8");
+const hash = s => crypto.createHash("sha256").update(s).digest("hex").slice(0, 10);
+const cfg = JSON.parse(read("app.config.json"));
+const pkgVersion = JSON.parse(read("package.json")).version;
+export const DATA_ORDER = ["quran", "kurallar", "ornekler", "dersler", "harfler", "vakif"];
+// src/tecvid.js (çözümleyici) ve src/ses.js (ses paketi) uygulamadan önce eklenir
+const MODS = ["tecvid", "ses", "app"];
+
+export function loadParts() {
+  const tpl = read("src/index.html");
+  const css = read("src/style.css");
+  const js = MODS.map(m => read(`src/${m}.js`)).join("\n");
+  const data = {};
+  for (const k of DATA_ORDER) data[k] = JSON.stringify(JSON.parse(read("data/" + k + ".json")));
+  const fontCss = fs.existsSync(r("src/fonts/fonts.css")) ? read("src/fonts/fonts.css") : "";
+  return { tpl, css, js, data, fontCss };
+}
+const names = s => s.replaceAll("{{APP_NAME}}", cfg.name).replaceAll("{{APP_SHORT}}", cfg.shortName).replaceAll("{{DEV_NAME}}", cfg.developer)
+  .replaceAll("{{GITHUB_USER}}", cfg.githubUser).replaceAll("{{REPO}}", cfg.repo).replaceAll("{{TAGLINE}}", cfg.tagline)
+  .replaceAll("{{SES_URL}}", cfg.sesUrl || "").replaceAll("{{CONTACT_EMAIL}}", cfg.contactEmail || "").replaceAll("{{VERSION}}", pkgVersion);
+const fill = (tpl, head, scripts) => tpl.replace("<!-- @head -->\n", head).replace("<!-- @scripts -->\n", scripts);
+const safe = s => s.replace(/<\/(script)/gi, "<\\/$1");
+
+export function buildStandalone(p = loadParts()) {
+  // yazı tipleri data: adresiyle gömülür (üçüncü taraf isteği yok)
+  const fonts = p.fontCss.replace(/url\(fonts\/([^)]+)\)/g, (m, f) => `url(data:font/woff2;base64,${fs.readFileSync(r("src/fonts/" + f)).toString("base64")})`);
+  const head = `<style>\n${fonts}${p.css}</style>\n`;
+  const dataTags = DATA_ORDER.map(k => `<script type="application/json" id="${k}">${safe(p.data[k])}</script>\n`).join("");
+  return names(fill(p.tpl, head, dataTags + `<script>\n${p.js}</script>\n`));
+}
+
+export function buildSite(out = r("dist/site"), p = loadParts()) {
+  fs.rmSync(out, { recursive: true, force: true });
+  fs.mkdirSync(out, { recursive: true });
+  const files = [];
+  const emit = (rel, content) => { rel = rel.replace(/\\/g, "/"); const f = path.join(out, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, content); files.push(rel); return rel; };
+  const dataUrls = {};
+  for (const k of DATA_ORDER) dataUrls[k] = emit(`data/${k}.${hash(p.data[k])}.json`, p.data[k]);
+  const jsName = emit(`app.${hash(p.js + pkgVersion)}.js`, names(p.js));
+  if (p.fontCss) for (const f of fs.readdirSync(r("src/fonts"))) if (/\.(woff2|txt)$/.test(f)) emit("fonts/" + f, fs.readFileSync(r("src/fonts/" + f)));
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+  const pwa = r("src/pwa");
+  for (const f of walk(pwa)) {
+    const rel = path.relative(pwa, f);
+    if (rel === "sw.js") continue;
+    const buf = fs.readFileSync(f);
+    emit(rel, /\.(html|webmanifest|md|json)$/.test(rel) ? names(buf.toString("utf8")) : buf);
+  }
+  emit("LICENSE", fs.readFileSync(r("LICENSE")));
+  emit("LICENSE-quran.md", names(read("data/LICENSE-quran.md")));
+  const boot = `<script>
+(function () {
+  var U = ${JSON.stringify(dataUrls)}, D = window.__TT_DATA = {};
+  Promise.all(Object.keys(U).map(function (k) { return fetch(U[k]).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) { D[k] = j; }); }))
+    .then(function () { var s = document.createElement("script"); s.src = ${JSON.stringify(jsName)}; document.body.appendChild(s); })
+    .catch(function () { var a = document.getElementById("app"); if (a) a.innerHTML = '<p class="sub" style="padding-top:40px;text-align:center">Veriler yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.</p>'; });
+})();
+if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+</script>
+`;
+  const siteUrl = `https://${cfg.githubUser}.github.io/${cfg.repo}/`;
+  const desc = "Türkçe konuşanlar için ücretsiz, reklamsız tecvid öğrenme: mahreçler, sıfatlar, nûn ve mîm kuralları, medler, kalkale, vakıf; ayetlerde kuralı bulma ve renkli okuma.";
+  const head = `<meta name="theme-color" content="${cfg.themeColor}">
+<meta name="description" content="${desc}">
+<link rel="canonical" href="${siteUrl}">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+${Object.values(dataUrls).map(u => `<link rel="preload" href="${u}" as="fetch" crossorigin="anonymous">\n`).join("")}<link rel="preload" href="${jsName}" as="script">
+<style>\n${p.fontCss}${p.css}</style>\n`;
+  emit("index.html", names(fill(p.tpl, head, boot)));
+  const version = hash(files.slice().sort().map(f => f + ":" + hash(fs.readFileSync(path.join(out, f)))).join("|"));
+  const core = ["./", ...files.filter(f => !/\.(md|txt)$/.test(f) && f !== "LICENSE")];
+  emit("sw.js", names(read("src/pwa/sw.js")).replace("__VERSION__", version).replace("__CORE__", JSON.stringify(core)));
+  return { out, files, version };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  fs.mkdirSync(r("dist"), { recursive: true });
+  fs.writeFileSync(r("dist/" + cfg.repo + ".html"), buildStandalone());
+  const s = buildSite();
+  const size = f => (fs.statSync(f).size / 1024).toFixed(0) + " KB";
+  console.log("dist/" + cfg.repo + ".html", size(r("dist/" + cfg.repo + ".html")));
+  console.log("dist/site/", s.files.length, "dosya, sürüm", s.version);
+}

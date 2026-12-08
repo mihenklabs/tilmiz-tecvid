@@ -1,0 +1,5 @@
+#!/bin/sh
+# Her commit'ten önce derle ve testleri çalıştır
+PATH="$PATH:/c/Program Files/nodejs"
+log="${TMPDIR:-/tmp}/tilmiz-tecvid-test.log"
+npm test --silent >"$log" 2>&1 || { tail -40 "$log"; echo "Testler geçmedi, commit durduruldu."; exit 1; }
