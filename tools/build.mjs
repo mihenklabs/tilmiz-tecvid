@@ -85,7 +85,30 @@ ${Object.values(dataUrls).map(u => `<link rel="preload" href="${u}" as="fetch" c
   return { out, files, version };
 }
 
+// Android (TWA) yapılandırması: D:/Tilmiz/Android/bw/gen.mjs bununla Gradle projesini üretir (bkz. tools/android/README.md).
+// İmza anahtarı depoda tutulmaz; imza derleme sırasında ortam değişkenleriyle verilir.
+export function buildTwa(out = r("dist/twa/twa-manifest.json")) {
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  const host = `${cfg.githubUser}.github.io`, base = `https://${host}/${cfg.repo}/`;
+  const [maj, min = 0, pat = 0] = pkgVersion.split(".").map(Number);
+  const m = {
+    packageId: cfg.packageId, host, name: cfg.name, launcherName: cfg.shortName,
+    display: "standalone", orientation: "portrait", themeColor: cfg.themeColor, themeColorDark: "#13181D",
+    navigationColor: cfg.themeColor, navigationColorDark: "#13181D", navigationDividerColor: cfg.themeColor, navigationDividerColorDark: "#13181D",
+    backgroundColor: "#F1EFE9", enableNotifications: false, splashScreenFadeOutDuration: 300, startUrl: `/${cfg.repo}/`,
+    iconUrl: base + "icons/icon-512.png", maskableIconUrl: base + "icons/maskable-512.png", monochromeIconUrl: base + "icons/icon-192.png",
+    webManifestUrl: base + "manifest.webmanifest", fallbackType: "customtabs",
+    appVersion: pkgVersion, appVersionCode: maj * 10000 + min * 100 + pat,
+    features: {}, enableSiteSettingsShortcut: true, isChromeOSOnly: false, isMetaQuest: false, minSdkVersion: 24,
+    signingKey: { path: "../../tilmiz-imza/tilmiz-upload.keystore", alias: "tilmiz" },
+    generatorApp: "bubblewrap-cli", shortcuts: [], additionalTrustedOrigins: [], retainedBundles: [], fingerprints: [],
+  };
+  fs.writeFileSync(out, JSON.stringify(m, null, 2) + "\n");
+  return out;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  buildTwa();
   fs.mkdirSync(r("dist"), { recursive: true });
   fs.writeFileSync(r("dist/" + cfg.repo + ".html"), buildStandalone());
   const s = buildSite();
