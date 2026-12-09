@@ -14,7 +14,7 @@ nasıl okunur, nerede uzatılır, nerede genizden okunur, nerede durulur. Genel 
 1. **Kural adı soran soruları kaldır**: örnek soruları (“işaretli yerde hangi kural var?”), “hangi med olur?”, “hangi idğâm?”
    gibi elle yazılmış sorular, nûn kuralı/kamerî-şemsî adlı üretilen sorular. Yerine D bölümündeki okuma soruları gelir.
 2. **Yalnızca okumayla ilgili konular kalsın.** Okuyuşu doğrudan etkilemeyen kuram çıkar ya da kısalır
-   (şöyle anlaşıldı, başlarken kullanıcıya bir kez doğrulat):
+   (kullanıcı 9 Aralık 2026'da bu anlayışı onayladı):
    - Çıkar: sıfatların sınıflandırması ve adları (hems/cehr, şiddet/rehâvet, isti‘lâ/istifâl, itbâk, izlâk vb.), lahn-ı celî/hafî terimleri,
      17 mahreç numaraları, vakıf türlerinin adları (tâm, kâfî, hasen, kabîh).
    - Kalsın, okumaya dönük anlatılsın: harfin nereden ve nasıl çıktığı (ح/ه, ع/ء, ق/ك, ص/س ayrımı), kalın/ince okunan harfler,
