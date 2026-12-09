@@ -55,8 +55,8 @@ Geliştirici Mihenk Labs. Lisans GPL-3.0-or-later. Şifre ya da anahtarlar asla 
   "Tilmiz Tecvid" (kimlik 4973580583758431952), paket `io.github.mihenklabs.tilmiztecvid`, dahili test 0.1.0 (100) yayında, test listesi
   "Osmanlıca dahili test" (1 kişi, kullanıcının kendisi). Katılım: https://play.google.com/apps/internaltest/4700996555462457412
   Mağaza girişi, içerik derecelendirmesi vb. tamamlanmadı (dahili test için gerekmiyor; uygulama "unreviewed" geçici adla görünür).
-- Android: proje `D:\Tilmiz\Android	ilmiz-tecvid-twa` (D:/Tilmiz/Android/bw/gen.mjs ile `dist/twa/twa-manifest.json`'dan üretildi; imza ortam değişkenleriyle).
-  İmza: Tilmiz'in yükleme anahtarı (D:\Tilmiz	ilmiz-imza	ilmiz-upload.keystore, takma ad tilmiz; şifre yalnızca kullanıcıda).
+- Android: proje `D:\Tilmiz\Android\tilmiz-tecvid-twa` (D:/Tilmiz/Android/bw/gen.mjs ile `dist/twa/twa-manifest.json`'dan üretildi; imza ortam değişkenleriyle).
+  İmza: Tilmiz'in yükleme anahtarı (D:\Tilmiz\tilmiz-imza\tilmiz-upload.keystore, takma ad tilmiz; şifre yalnızca kullanıcıda).
   Play uygulama imza SHA-256: 7C:7B:59:44:AB:F3:10:CD:D4:2C:E0:B7:CA:AD:42:F0:CF:41:43:A6:D7:D4:D2:CD:25:B5:B9:68:17:3B:4B:EB;
   yükleme: 9E:45:…:E4:E9. İkisi kök sitede (D:\Tilmiz\mihenklabs.github.io, `.well-known/assetlinks.json`, commit 757f7f6).
 - Güncelleme: web değişikliği için yalnızca commit + push (TWA siteyi açar, Play'e yükleme gerekmez). Android kabuğu değişirse
