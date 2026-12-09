@@ -48,6 +48,9 @@ Geliştirici Mihenk Labs. Lisans GPL-3.0-or-later. Şifre ya da anahtarlar asla 
 - Ses: cihaz TTS'i kullanılmaz, uygulama sessiz çalışır. `src/ses.js` ileride ses paketi için hazır (index.json + dosyalar, Cache Storage
   `tilmiz-tecvid-ses-v1`; anahtarlar `ayet:s:a`, `harf:X`). `sesUrl` doldurulunca Ayarlar'da indirme düğmesi çıkar; dinle düğmeleri henüz arayüze eklenmedi (SES.has ile eklenecek).
 
+## Sıradaki iş
+**`YAPILACAKLAR.md` (9 Aralık 2026 kullanıcı geri bildirimi, 2. büyük düzenleme): kullanıcı “başla” deyince sırayla yapılır.**
+
 ## Durum (9 Aralık 2026)
 - ✅ İlk sürüm 0.1.0, testler geçiyor, tarayıcıda (375 px) kontrol edildi.
 - ✅ GitHub: `mihenklabs/tilmiz-tecvid` (herkese açık), Pages Actions ile → https://mihenklabs.github.io/tilmiz-tecvid/ (main'e her push yayınlar; iş akışı testleri de çalıştırır).
