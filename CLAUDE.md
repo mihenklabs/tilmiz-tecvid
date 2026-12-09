@@ -48,9 +48,20 @@ Geliştirici Mihenk Labs. Lisans GPL-3.0-or-later. Şifre ya da anahtarlar asla 
 - Ses: cihaz TTS'i kullanılmaz, uygulama sessiz çalışır. `src/ses.js` ileride ses paketi için hazır (index.json + dosyalar, Cache Storage
   `tilmiz-tecvid-ses-v1`; anahtarlar `ayet:s:a`, `harf:X`). `sesUrl` doldurulunca Ayarlar'da indirme düğmesi çıkar; dinle düğmeleri henüz arayüze eklenmedi (SES.has ile eklenecek).
 
-## Durum (8 Aralık 2026)
-- ✅ Yerelde çalışan ilk sürüm 0.1.0, testler geçiyor, tarayıcıda (375 px) kontrol edildi.
-- ⏳ Yayın (GitHub deposu `mihenklabs/tilmiz-tecvid`, Pages, Play) yalnızca kullanıcının ayrıca onayıyla.
+## Durum (9 Aralık 2026)
+- ✅ İlk sürüm 0.1.0, testler geçiyor, tarayıcıda (375 px) kontrol edildi.
+- ✅ GitHub: `mihenklabs/tilmiz-tecvid` (herkese açık), Pages Actions ile → https://mihenklabs.github.io/tilmiz-tecvid/ (main'e her push yayınlar; iş akışı testleri de çalıştırır).
+- ✅ Play (kullanıcı kararı: TWA + dahili test, yalnızca kullanıcı): Play Console, Mihenk Labs hesabı (altuncumeren@gmail.com), uygulama
+  "Tilmiz Tecvid" (kimlik 4973580583758431952), paket `io.github.mihenklabs.tilmiztecvid`, dahili test 0.1.0 (100) yayında, test listesi
+  "Osmanlıca dahili test" (1 kişi, kullanıcının kendisi). Katılım: https://play.google.com/apps/internaltest/4700996555462457412
+  Mağaza girişi, içerik derecelendirmesi vb. tamamlanmadı (dahili test için gerekmiyor; uygulama "unreviewed" geçici adla görünür).
+- Android: proje `D:\Tilmiz\Android	ilmiz-tecvid-twa` (D:/Tilmiz/Android/bw/gen.mjs ile `dist/twa/twa-manifest.json`'dan üretildi; imza ortam değişkenleriyle).
+  İmza: Tilmiz'in yükleme anahtarı (D:\Tilmiz	ilmiz-imza	ilmiz-upload.keystore, takma ad tilmiz; şifre yalnızca kullanıcıda).
+  Play uygulama imza SHA-256: 7C:7B:59:44:AB:F3:10:CD:D4:2C:E0:B7:CA:AD:42:F0:CF:41:43:A6:D7:D4:D2:CD:25:B5:B9:68:17:3B:4B:EB;
+  yükleme: 9E:45:…:E4:E9. İkisi kök sitede (D:\Tilmiz\mihenklabs.github.io, `.well-known/assetlinks.json`, commit 757f7f6).
+- Güncelleme: web değişikliği için yalnızca commit + push (TWA siteyi açar, Play'e yükleme gerekmez). Android kabuğu değişirse
+  package.json sürümünü artır, kullanıcı `toolsndroidab.ps1` çalıştırır (şifreyi o girer), .aab'yi Play'e kullanıcı sürükler
+  (panel tarayıcısı dosya seçemiyor), sürüm notu + "Kaydet ve yayınla" Claude'da. Play beyan/koşul onayları kullanıcıya sorulur.
 - Fikirler: ses paketi (izinli hâfız kaydı), dinle düğmeleri, Tilmiz'deki kalıcı ekran testi, mağaza görselleri, temkin medi ve diğer cüzler,
   Türkiye mushafı yazımıyla (Diyanet) çalışma seçeneği (lisanslı kaynak gerekir).
 
