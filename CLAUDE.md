@@ -19,7 +19,7 @@ Geliştirici Mihenk Labs. Lisans GPL-3.0-or-later. Şifre ya da anahtarlar asla 
   Metinlerde `{{APP_NAME}}`, `{{SES_URL}}` vb. yer tutucular derlemede doldurulur.
 - `tools/build.mjs` → `dist/tilmiz-tecvid.html` (tek dosya, yazı tipleri gömülü) ve `dist/site/` (PWA, içerik özetli dosya adları, otomatik sürümlenen service worker).
   `tools/quran-import.mjs` (Tanzil → data/quran.json), `tools/fonts.mjs` (@fontsource → src/fonts), `tools/icons.mjs` (PNG simgeler), `tools/serve.mjs` (yerel sunucu, 8095; launch.json "site").
-- `test/`: node:test + jsdom (29 test). `npm test` derler ve çalıştırır; `.githooks/pre-commit` commit öncesi çalıştırır (`git config core.hooksPath .githooks` yapıldı).
+- `test/`: node:test + jsdom (34 test). `npm test` derler ve çalıştırır; `.githooks/pre-commit` commit öncesi çalıştırır (`git config core.hooksPath .githooks` yapıldı).
 - `kaynak/` (git dışı): indirilen Tanzil dosyası `tanzil-uthmani-1.1.txt`; varsa bir test quran.json'un birebir aynı olduğunu denetler.
 - Node bash'te PATH'te değil: `export PATH="/c/Program Files/nodejs:$PATH"`. Windows'ta Python ile dosya yazarken `newline=""`.
 
@@ -50,7 +50,10 @@ Kurgu Tilmiz Osmanlıca'dan (sadelik), kapsam Tilmiz'den (hatırlatmalar, sözl�
 - **Okuma soruları** (`exQ` ve diğerleri, src/app.js): harfe dokun (uzatılan / ğunneli / okunmayan / kalkale yapılan / her zaman kalın harf;
   doğru yerler çözümleyiciden), “işaretli nûn/mîm nasıl okunur?” (okunuş tarifleriyle), “ne kadar uzatılır?” (2 / 4–5 / 6 / durunca 2-4-6),
   râ ve lafzatullah kalın/ince, lâm okunur mu, Latin harfli okunuş (okunus.json), benzer harf ayırt etme (tarifle), durunca nasıl bitirilir, durak işaretleri.
-  Test: derslerde hiçbir şık kural adı değil, her birim geçerli soru üretir.
+  “Ayette bul” (`bulQ`): ayetin tamamı, doğru kelimeler o ayette ğunneli / okunmayan harfli / 4+ hareke uzatılan / kalkaleli bütün kelimeler;
+  kural adıyla biçimi (`bulKuralQ`) yalnızca Kuralı bul'da. Test: derslerde hiçbir şık ve soru metni kural adı içermez, her birim geçerli soru üretir.
+- **Hoca kontrol listesi**: çözümleyici emin olmadığı yerleri `analyze().unsure` ile nedeniyle kaydeder (işaretlemez); `node tools/hoca-kontrol.mjs
+  [bolme-raporu.json]` → `docs/hoca-kontrol.md` (belirsiz yerler, ayet içi durak işaretleri, elle yazılan okunuşlar, ses bölmesinde belirsiz sureler).
 - **Antrenman**: Karışık okuma (açılan derslerin birimleri, zorlanılanlar `S.err` ağırlıklı), Ayeti oku (sesli oku, MediaRecorder ile kaydet ve
   dinle, yalnızca bellekte; sonra kurallara göre renkli metin ve dikkat edilecek yerler, “Doğru okudum / Zorlandım” → `S.oku`), Renkli okuma,
   Kuralı bul (kural adı soran tek yer, yan etkinlik), Durak işaretleri.

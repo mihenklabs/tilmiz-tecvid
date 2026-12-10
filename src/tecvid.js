@@ -64,8 +64,10 @@ const TJ = (() => {
   const firstSpoken = cl => { for (let i = 0; i < cl.length; i++) if (spoken(cl, i)) return i; return -1; };
 
   function analyze(text, opt = {}) {
-    const P = parse(text), W = P.words, R = [], nW = W.length;
+    const P = parse(text), W = P.words, R = [], U = [], nW = W.length;
     const add = (r, pos, x) => R.push(Object.assign({ r, p: pos }, x || {}));
+    // Emin olunamayan yerler: işaretlenmez, hoca kontrol listesine yazılır (tools/hoca-kontrol.mjs)
+    const unsure = (w, i, why) => { U.push({ p: [w, i], why }); return null; };
     const isLastWord = w => w === nW - 1 && !opt.noStop;
     // Sonraki okunan harf (aynı kelimede ya da sonraki kelimede)
     function nextSpoken(w, i) {
@@ -110,6 +112,7 @@ const TJ = (() => {
         const pos = cl[celal - 1].b === "ل" && !cl[celal - 1].v ? [[w, celal - 1], [w, celal]] : [[w, celal]];
         if (pv === "a" || pv === "u" || pv === "start") add("celal_kalin", pos);
         else if (pv === "i") add("celal_ince", pos);
+        else unsure(w, celal, "Allah lafzından önceki hareke belirlenemedi");
       }
 
       for (let i = 0; i < cl.length; i++) {
@@ -120,6 +123,7 @@ const TJ = (() => {
         if (c.b === "ن" && c.sk && !isEnd) {
           const nx = nextSpoken(w, i);
           if (nx && THROAT.includes(at(nx).b) || (nx && at(nx).hz)) add("izhar", [[w, i], nx]);
+          else unsure(w, i, nx && nx[0] === w ? "Sakin nûndan sonra aynı kelimede boğaz harfi olmayan harf (izhâr-ı mutlak olabilir)" : "Sakin nûndan sonra boğaz harfi yok (sekte ya da durak olabilir)");
         } else if (c.b === "ن" && c.bare && !isEnd) {
           const nx = nextSpoken(w, i);
           if (nx) nunRule(w, i, nx, c.iq);
@@ -179,13 +183,13 @@ const TJ = (() => {
     function raRule(w, i, isEnd) {
       const cl = W[w].cl, c = cl[i], p = i > 0 ? cl[i - 1] : null, pp = i > 1 ? cl[i - 2] : null;
       if (isEnd) { // durakta râ sâkin okunur
-        if (/^يَسْرِ$/.test(W[w].t)) return null; // iki türlü okunabilir
+        if (/^يَسْرِ$/.test(W[w].t)) return unsure(w, i, "Durakta râ iki türlü okunabilir (sonu düşmüş ي)");
         if (!p) return null;
         if ((p.b === "ي" || p.b === "ى") && (p.sk || isMadd(cl, i - 1))) return "ra_ince";
         if (isMadd(cl, i - 1)) return "ra_kalin"; // ا ya da و med harfi: önce üstün/ötre
         if (p.v === "i") return "ra_ince";
         if (p.v === "a" || p.v === "u") return "ra_kalin";
-        if (p.sk && pp) { if (ISTILA.includes(p.b)) return null; if (pp.v === "i") return "ra_ince"; if (pp.v === "a" || pp.v === "u") return "ra_kalin"; }
+        if (p.sk && pp) { if (ISTILA.includes(p.b)) return unsure(w, i, "Durakta râ iki türlü okunabilir (مِصْر, قِطْر türü)"); if (pp.v === "i") return "ra_ince"; if (pp.v === "a" || pp.v === "u") return "ra_kalin"; }
         return null;
       }
       if (c.v === "a" || c.v === "u" || c.tn === "an" || c.tn === "un") return "ra_kalin";
@@ -193,7 +197,7 @@ const TJ = (() => {
       if (c.sk) {
         if (!p) return null;
         if (p.wasl) return "ra_kalin"; // ٱرْجِعِىٓ: vasl hemzesinin geçici esresi
-        if (p.v === "i") { const n = cl[i + 1]; if (n && ISTILA.includes(n.b)) return /^فِرْق/.test(W[w].t) ? null : "ra_kalin"; return "ra_ince"; }
+        if (p.v === "i") { const n = cl[i + 1]; if (n && ISTILA.includes(n.b)) return /^فِرْق/.test(W[w].t) ? unsure(w, i, "Râ iki türlü okunabilir (فِرْق)") : "ra_kalin"; return "ra_ince"; }
         if (p.v === "a" || p.v === "u") return "ra_kalin";
       }
       return null;
@@ -219,13 +223,13 @@ const TJ = (() => {
         }
         if (!n && w + 1 < W.length) { const nx = W[w + 1].cl[firstSpoken(W[w + 1].cl)]; if (nx && nx.hz) { add("med_munfasil", pos); return; } }
         if (n && (n.sk || n.sh)) { add("med_lazim", pos); return; }
-        return; // belirsiz
+        unsure(w, i, endWord && lastInWord ? "Ayet sonunda ٓ işaretli med: sonraki ayete bağlanırsa munfasıl, durulursa tabîî gibi okunur" : "Uzun med işareti var ama türü belirlenemedi"); return;
       }
       if (p && p.hz && !c.dag) { add("med_bedel", pos); return; }
       if (endWord && last === i + 1) { add("med_ariz", pos.concat([[w, i + 1]])); return; }
       add("med_tabii", pos);
     }
-    return { words: W, lead: P.lead, rules: R };
+    return { words: W, lead: P.lead, rules: R, unsure: U };
   }
   // Fâtiha ve Tevbe dışındaki surelerin ilk ayetinde Tanzil metni besmeleyle başlar: gösterimde ayrı satır olur (metin değişmez)
   function splitBasmala(s, a, text) {

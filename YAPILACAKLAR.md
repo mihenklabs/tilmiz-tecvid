@@ -95,3 +95,5 @@ emin olunamayanların işaretlenmemesi. Eklenecek iki şey:
    Doğru cevap: o ayette kuralın geçtiği bütün kelimeler. Yalnızca çözümleyicinin Amme'de kural kural denetlenmiş kurallarıyla.
 2. **Hoca kontrol listesi**: çözümleyicinin bilerek işaretlemediği yerler (belirsiz ٓ, durakta يَسْرِ türü iki okunuşlu râ, فِرْق, ayet içi
    durak işaretlerinde durunca değişen kurallar) ve ses bölmesinde “belirsiz” çıkan sureler `docs/hoca-kontrol.md`'ye otomatik yazılsın.
+- ✅ 11 Aralık 2026: “Ayette bul” sorusu (derslerde ğunne / okunmayan harf / uzun med / kalkale kelimesi; Kuralı bul'da kural adıyla) ve
+  hoca kontrol listesi (`node tools/hoca-kontrol.mjs [bolme-raporu.json]` → docs/hoca-kontrol.md) yapıldı.

@@ -353,3 +353,8 @@ details.rewards[open] .rwbody{animation:rwgrow .3s ease-out;transform-origin:top
 .fb .m,.fb .t{grid-column:1/-1}
 .mushaf .ay.playing{background:color-mix(in srgb,var(--hl) 40%,transparent);border-radius:8px}
 .chip.on{background:color-mix(in srgb,var(--tile) 18%,var(--surface));border-color:var(--tile);color:var(--ink)}
+.bulw{font-size:1.85rem;line-height:2.3;background:rgba(255,255,255,.96);color:#1D2328;border-radius:14px;padding:6px 12px;direction:rtl;width:100%;text-align:right}
+.bulw .twd{cursor:pointer;border-radius:8px;padding:0 3px}
+.bulw .twd:hover{background:rgba(31,122,98,.15)}
+.bulw .twd.ok{background:#bfe8d6}.bulw .twd.no{background:#f4c4bf}.bulw .twd.ans{background:#bfe8d6;outline:2px dashed #1E7A62}
+.bulw.done .twd{cursor:default}

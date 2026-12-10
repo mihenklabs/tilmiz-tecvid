@@ -74,3 +74,11 @@ test("bütün ayetler hatasız çözümlenir ve bilinmeyen kural üretilmez", ()
   for (const ref in Q.x) for (const r of TJ.analyze(ayah(ref)).rules) assert.ok(RULES.has(r.r), r.r);
   assert.ok(n > 3000);
 });
+
+test("emin olunamayan yerler işaretlenmez, nedeniyle kaydedilir (hoca kontrol listesi)", async () => {
+  assert.ok(TJ.analyze(ayah("89:4")).unsure.some(x => /iki türlü/.test(x.why)));
+  assert.ok(TJ.analyze(ayah("79:38")).unsure.some(x => /izhâr-ı mutlak/.test(x.why)));
+  const { collect } = await import("../tools/hoca-kontrol.mjs");
+  const c = collect();
+  assert.ok(c.unsure.length >= 20 && c.marks.length >= 10);
+});

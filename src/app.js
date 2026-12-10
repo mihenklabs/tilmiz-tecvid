@@ -173,6 +173,44 @@ function exQ(ex) {
   else if (r.startsWith("celal_")) types.push(() => opt("Allah lafzındaki işaretli lâm nasıl okunur?", r === "celal_kalin" ? "Kalın" : "İnce", ["Kalın", "İnce"]));
   return pick1(types)();
 }
+// “Ayette bul”: ayetin tamamı gösterilir, kullanıcı kelimeye dokunur. Doğru cevap: o ayette bu okunuşun geçtiği bütün kelimeler.
+// Derslerde okumaya dönük sorulur; kural adıyla soran biçimi yalnızca Kuralı bul'da.
+const BUL = {
+  nasal: { has: r => NASAL.has(r), pick: nasalPos, q: "Bu ayette genizden, ğunneyle okuduğun bir kelimeye dokun." },
+  silent: { has: r => SILENT.has(r), pick: null, q: "Bu ayette bir harfin okunmayıp sonraki harfe katıldığı bir kelimeye dokun." },
+  uzun: { has: r => ["med_muttasil", "med_munfasil", "med_lazim", "med_sila_t"].includes(r), pick: maddPos, q: "Bu ayette 4 hareke ya da daha uzun uzatılan bir kelimeye dokun." },
+  kalkale: { has: r => r.startsWith("kalkale"), pick: null, q: "Bu ayette sesi yaylanan (kalkale yapılan) bir kelimeye dokun." },
+};
+const bulCat = r => Object.keys(BUL).find(k => BUL[k].has(r));
+const BUL_REFS = (() => { const out = []; for (const s of SURAS) Q.s[s].forEach((t, k) => { const ref = s + ":" + (k + 1), an = anOf(ref); if (an.words.length >= 3 && an.words.length <= 12) out.push(ref); }); return out; })();
+// Bir ayette, verilen kurallara ait konumların bulunduğu kelimeler (okunmayan harf sorusunda tenvinli idğâm hariç)
+function bulWords(an, has, pick) {
+  const set = new Set();
+  for (const r of an.rules) if (has(r.r)) {
+    let ps = pick ? pick(r.p, r) : r.p;
+    if (has === BUL.silent.has) { const c = an.words[r.p[0][0]].cl[r.p[0][1]]; if (c.tn) continue; ps = [r.p[0]]; }
+    for (const p of ps) set.add(p[0]);
+  }
+  return [...set];
+}
+function bulQ(cat, rules) {
+  const B = BUL[cat], cands = shuffle(BUL_REFS);
+  for (const ref of cands) {
+    const an = anOf(ref);
+    if (rules && !an.rules.some(r => rules.includes(r.r))) continue;
+    const t = bulWords(an, B.has, B.pick);
+    if (t.length && t.length < an.words.length) return { kind: "word", rule: rules ? rules[0] : cat, ref, targets: t, q: B.q, info: rules ? RULE[rules[0]].kisa : "", ctx: "Ayet sonunda durarak" };
+  }
+  return null;
+}
+// Kuralı bul'un ayette kelime biçimi (kural adıyla)
+function bulKuralQ(rule) {
+  for (const ref of shuffle(BUL_REFS)) {
+    const an = anOf(ref), t = bulWords(an, r => r === rule, null);
+    if (t.length && t.length < an.words.length) return { kind: "word", rule, ref, targets: t, q: `Bu ayette ${RULE[rule].ad} hangi kelimede?`, info: RULE[rule].kisa, ctx: "Ayet sonunda durarak" };
+  }
+  return null;
+}
 // Okunmayan harfler: sonrakine katılanlar ve yazılıp okunmayanlar (ٱ, ۟, tenvinden sonraki elif)
 function silentPos(an, ws) {
   const set = posOf(an, ws, x => SILENT.has(x), (p, r) => { const c = an.words[p[0][0]].cl[p[0][1]]; return c.tn ? [] : [p[0]]; });
@@ -224,7 +262,11 @@ function lessonUnits(L) {
   const units = [];
   for (const spec of L.units) {
     const [k, v] = spec.split(":");
-    if (k === "ex") { const exs = EXAMPLES.filter(e => v ? e.r === v : e.L === L.id); for (const e of shuffle(exs).slice(0, v ? 6 : 8)) units.push({ key: "ex:" + e.id, err: e.r, gen: () => exQ(e) }); }
+    if (k === "ex") {
+      const exs = EXAMPLES.filter(e => v ? e.r === v : e.L === L.id); for (const e of shuffle(exs).slice(0, v ? 6 : 8)) units.push({ key: "ex:" + e.id, err: e.r, gen: () => exQ(e) });
+      const rules = [...new Set(exs.map(e => e.r))], cats = [...new Set(rules.map(bulCat).filter(Boolean))];
+      for (const c of cats) { const rs = rules.filter(r => bulCat(r) === c); if (bulQ(c, rs)) units.push({ key: "bul:" + c + ":" + L.id, err: rs[0], gen: () => bulQ(c, rs) }); }
+    }
     else if (k === "harf") { for (const ch of v) if (LETTER_POOL[ch]) units.push({ key: "harf:" + ch, err: ch, gen: () => harfQ(ch, v) }); }
     else if (k === "kalin") units.push({ key: "kalin1", err: "kalin", gen: kalinTapQ }, { key: "kalin2", err: "kalin", gen: kalinTapQ });
     else if (k === "kalin2") units.push({ key: "kalin3", err: "kalin", gen: kalinOptQ });
@@ -268,20 +310,25 @@ function tapHtml(q, a) {
   const an = anOf(q.ref), tg = new Set(q.targets);
   return `<div class="tapw ar${a !== null ? " done" : ""}" lang="ar">${q.ws.map(w => an.words[w].cl.map((c, ci) => { const k = w + ":" + ci; let cls = "tk"; if (a !== null) { if (k === a) cls += tg.has(k) ? " ok" : " no"; else if (tg.has(k) && !tg.has(a)) cls += " ans"; } return `<span class="${cls}" data-tap="${k}">${c.s}</span>`; }).join("")).join(" ")}</div>`;
 }
+function wordHtml(q, a) {
+  const an = anOf(q.ref), tg = new Set(q.targets.map(String));
+  return `<div class="bulw ar${a !== null ? " done" : ""}" lang="ar">${an.words.map((w, wi) => { const k = String(wi); let cls = "twd"; if (a !== null) { if (k === a) cls += tg.has(k) ? " ok" : " no"; else if (tg.has(k)) cls += " ans"; } return `<span class="${cls}" data-tw="${wi}">${w.t}</span>` + w.mk.map(m => ` <span class="mk">${m}</span>`).join(""); }).join(" ")}</div>`;
+}
 function qCard(q, a) {
   let big;
   if (q.kind === "tap") big = tapHtml(q, a) + `<div class="taph">Harfe dokun</div>`;
+  else if (q.kind === "word") big = wordHtml(q, a) + `<div class="taph">Kelimeye dokun</div>`;
   else if (q.show && q.ref && !/^<span class="mk">/.test(q.show) && q.show.length > 1) big = `<div class="ayah ar" lang="ar">${q.show}</div>`;
   else if (q.show) big = `<div class="big ar" lang="ar">${q.show}</div>`;
   else big = `<div class="trbig">${esc(q.q)}</div>`;
   const meta = (q.ref ? `<div class="ref">${esc(refName(q.ref))}</div>` : "") + (q.ctx ? `<div class="ctx">${esc(q.ctx)}</div>` : "") + (q.audio ? `<div class="row">${q.audio.map((k, i) => `<button class="btn" data-ses="${esc(k)}">🔊 ${i + 1}. okuyuş</button>`).join("")}</div>` : "");
-  return `<section class="tile card qcard"><span class="badge">${q.show || q.kind === "tap" ? esc(q.q) : "Soru"}</span>${big}${meta}</section>`;
+  return `<section class="tile card qcard"><span class="badge">${q.show || q.kind === "tap" || q.kind === "word" ? esc(q.q) : "Soru"}</span>${big}${meta}</section>`;
 }
 function qOpts(q, a) {
-  if (q.kind === "tap") return "";
+  if (q.kind === "tap" || q.kind === "word") return "";
   return `<div class="opts${q.long || q.opts.some(o => o.h.length > 34) ? " one" : ""}">${q.opts.map((o, k) => { let c = ""; if (a !== null) c = o.ok ? "ok" : k === a ? "no" : "dim"; return `<button class="${c}" data-qo="${k}" ${a !== null ? "disabled" : ""}>${o.h.startsWith("<") ? o.h : arWrap(esc(o.h))}</button>`; }).join("")}</div>`;
 }
-const isOk = (q, a) => q.kind === "tap" ? a !== -1 && q.targets.includes(a) : a >= 0 && q.opts[a].ok;
+const isOk = (q, a) => q.kind === "tap" ? a !== -1 && q.targets.includes(a) : q.kind === "word" ? a !== -1 && q.targets.map(String).includes(String(a)) : a >= 0 && q.opts[a].ok;
 function quizView() {
   const peek = gq.peek !== null, c = peek ? gq.hist[gq.peek] : gq.cur, q = c.q, a = c.a;
   const prog = gq.units ? unitsDone() / gq.units.length + gq.units.reduce((s, u) => s + (u.done ? 0 : Math.min(u.st, NEED - 1) / NEED), 0) / gq.units.length : 0;
@@ -290,8 +337,8 @@ function quizView() {
   if (peek) h += `<p class="note mut peekn">Önceki soru (${gq.hist.length - gq.peek} soru önce)</p>`;
   h += qCard(q, a) + qOpts(q, a);
   if (a !== null) {
-    const ok = isOk(q, a), right = q.kind === "tap" ? "" : q.opts.find(o => o.ok).h;
-    h += `<div class="fb" role="status"><div class="verdict ${ok ? "good" : "bad"}">${ok ? "Doğru!" : a === -1 ? "Bilmiyorum dedin." : "Yanlış."}</div>${ok || q.kind === "tap" ? "" : `<div class="m">Doğrusu: ${right.startsWith("<") ? right : arWrap(esc(right))}</div>`}${!ok && q.kind === "tap" ? `<div class="m">Doğru harf yeşil çerçeveyle gösterildi.</div>` : ""}${q.info && !ok ? `<div class="t">${arWrap(esc(q.info))}</div>` : ""}</div>`;
+    const ok = isOk(q, a), right = q.kind === "tap" || q.kind === "word" ? "" : q.opts.find(o => o.ok).h;
+    h += `<div class="fb" role="status"><div class="verdict ${ok ? "good" : "bad"}">${ok ? "Doğru!" : a === -1 ? "Bilmiyorum dedin." : "Yanlış."}</div>${ok || q.kind === "tap" || q.kind === "word" ? "" : `<div class="m">Doğrusu: ${right.startsWith("<") ? right : arWrap(esc(right))}</div>`}${!ok && q.kind === "tap" ? `<div class="m">Doğru harf yeşil çerçeveyle gösterildi.</div>` : ""}${!ok && q.kind === "word" ? `<div class="m">Doğru kelime(ler) yeşil çerçeveyle gösterildi.</div>` : ""}${q.info && !ok ? `<div class="t">${arWrap(esc(q.info))}</div>` : ""}</div>`;
   }
   const canPrev = peek ? gq.peek > 0 : gq.hist.length > 0;
   h += `<div class="row qnav">${canPrev ? `<button class="btn" id="qPrev">‹ Önceki</button>` : ""}`;
@@ -320,6 +367,7 @@ function quizView() {
   };
   app.querySelectorAll("[data-qo]").forEach(b => b.onclick = () => answer(+b.dataset.qo));
   if (q.kind === "tap" && a === null) app.querySelectorAll("[data-tap]").forEach(b => b.onclick = () => answer(b.dataset.tap));
+  if (q.kind === "word" && a === null) app.querySelectorAll("[data-tw]").forEach(b => b.onclick = () => answer(b.dataset.tw));
   const dn = $("#qDunno"); if (dn) dn.onclick = () => answer(-1);
 }
 function quizEnd() {
@@ -423,7 +471,7 @@ const TR_MODES = [
   { id: "karisik", t: "Karışık okuma", d: "Açtığın derslerden okuma soruları; zorlandıkların daha sık", g: "ٱقْرَأْ", ok: () => openLessons().length > 0, gen: () => { const p = mixedUnits(); return () => mixedQ(p); } },
   { id: "oku", t: "Ayeti oku", d: "Ayeti sesli oku, kaydet, dinle; sonra dikkat edilecek yerlere bak", g: "🎙", ok: () => true, open: () => goTrain({ mode: "okuSec" }) },
   { id: "renkli", t: "Renkli okuma", d: "Fâtiha ve Amme cüzü, kurallara göre renkli", g: "بِسْمِ", ok: () => true, open: () => goTrain({ mode: "suras" }) },
-  { id: "kural", t: "Kuralı bul", d: "Ayetteki işaretli yerde hangi kural var? (kural adlarıyla)", g: "؟", ok: () => EXAMPLES.some(e => lesOpen(LES[LIDX[e.L]])), gen: () => { const p = EXAMPLES.filter(e => lesOpen(LES[LIDX[e.L]]) && (kuralGrp === "all" || TG(e.r) === kuralGrp)); return () => kuralQ(pick1(p.length ? p : EXAMPLES.filter(e => lesOpen(LES[LIDX[e.L]])))); } },
+  { id: "kural", t: "Kuralı bul", d: "Ayetteki işaretli yerde hangi kural var? (kural adlarıyla)", g: "؟", ok: () => EXAMPLES.some(e => lesOpen(LES[LIDX[e.L]])), gen: () => { const p = EXAMPLES.filter(e => lesOpen(LES[LIDX[e.L]]) && (kuralGrp === "all" || TG(e.r) === kuralGrp)); const pool = p.length ? p : EXAMPLES.filter(e => lesOpen(LES[LIDX[e.L]])); return () => { const e = pick1(pool); return (Math.random() < 0.5 && bulKuralQ(e.r)) || kuralQ(e); }; } },
   { id: "vakif", t: "Durak işaretleri", d: "Mushaftaki işaretleri görünce ne yaparsın?", g: "ۚ ۖ", ok: () => lesOpen(LES[LIDX.isaret]), gen: () => () => { const set = pick1(["medine", "medine", "turkiye"]); return vakifQ(set, pick1(VKF[set])); } },
 ];
 function trainView() {

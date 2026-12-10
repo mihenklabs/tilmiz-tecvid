@@ -9,6 +9,7 @@ const st = (extra = {}) => Object.assign({ v: 2, t: Date.now(), welcomed: 1 }, e
 function answer(a, right = true) {
   const q = a.ev("gq.cur.q");
   if (q.kind === "tap") { const all = a.$$("[data-tap]").map(x => x.dataset.tap), t = [...q.targets]; const pick = right ? t[0] : all.find(x => !t.includes(x)); if (pick === undefined) return false; a.click(`[data-tap="${pick}"]`); }
+  else if (q.kind === "word") { const all = a.$$("[data-tw]").map(x => x.dataset.tw), t = [...q.targets].map(String); const pick = right ? t[0] : all.find(x => !t.includes(x)); if (pick === undefined) return false; a.click(`[data-tw="${pick}"]`); }
   else a.click(`[data-qo="${[...q.opts].findIndex(o => o.ok === right)}"]`);
   return true;
 }
@@ -78,7 +79,7 @@ test("önceki kart: cevaplanan soru salt okunur gösterilir, soruya dönülür",
 test("derslerde kural adı sorulmaz; her birim geçerli bir soru üretir (tek doğru ya da boş olmayan dokunma hedefi)", () => {
   const a = openApp({ state: st() });
   const bad = a.ev(`(() => { const names = new Set(KR.map(r => r.ad)), out = []; for (const L of LES) for (const u of lessonUnits(L)) for (let i = 0; i < 6; i++) { const q = u.gen();
-    if (q.kind === "tap") { if (!q.targets.length) out.push(L.id + " boş hedef " + u.key); continue; }
+    if (q.kind === "tap" || q.kind === "word") { if (!q.targets.length) out.push(L.id + " boş hedef " + u.key); for (const n of names) if (q.q.includes(n)) out.push(L.id + " soru: " + q.q); continue; }
     if (q.opts.filter(o => o.ok).length !== 1) out.push(L.id + " doğru sayısı " + u.key);
     if (new Set(q.opts.map(o => o.h)).size !== q.opts.length) out.push(L.id + " tekrar eden seçenek " + u.key);
     for (const o of q.opts) if (names.has(o.h)) out.push(L.id + " kural adı: " + o.h);
@@ -200,5 +201,24 @@ test("hatırlatmalar: ders yokken plan boş; ders başlayınca 14 günlük plan,
   for (const p of plan) { const m = new Date(p.at).getHours() * 60 + new Date(p.at).getMinutes(); assert.ok(m >= 8 * 60 && m < 21 * 60, "sessiz saat: " + p.title); }
   a.go("ayarlar");
   assert.match(a.text(), /Hatırlatmalar/);
+  a.close();
+});
+
+test("ayette bul: ayetin tamamı gösterilir, doğru kelimeler o ayetteki bütün eşleşmeler; kural adı yalnızca Kuralı bul'da", () => {
+  const a = openApp({ state: st({ set: { seq: false } }) });
+  assert.ok(a.ev("lessonUnits(LES[LIDX.nun4]).some(u => u.key.startsWith('bul:nasal'))"));
+  a.ev("startQuiz({ title: 't', gen: () => bulQ('nasal', ['ihfa']), back: () => {} }); view = 'dersler'; render()");
+  const q = a.ev("gq.cur.q");
+  assert.equal(q.kind, "word");
+  assert.doesNotMatch(q.q, /İhfâ/);
+  assert.equal(a.$$("[data-tw]").length, a.ev(`anOf("${q.ref}").words.length`));
+  const exp = a.ev(`bulWords(anOf("${q.ref}"), BUL.nasal.has, BUL.nasal.pick).sort()`);
+  assert.deepEqual([...q.targets].sort(), [...exp]);
+  const wrong = a.$$("[data-tw]").map(x => x.dataset.tw).find(x => !q.targets.map(String).includes(x));
+  a.click(`[data-tw="${wrong}"]`);
+  assert.match(a.text(), /Doğru kelime/);
+  assert.ok(a.$(".twd.ans"));
+  const k = a.ev("bulKuralQ('ihfa')");
+  assert.match(k.q, /İhfâ hangi kelimede/);
   a.close();
 });
