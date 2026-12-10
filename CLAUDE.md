@@ -70,8 +70,8 @@ Kurgu Tilmiz Osmanlıca'dan (sadelik), kapsam Tilmiz'den (hatırlatmalar, sözl�
   (ffmpeg silencedetect, eşik sure sure uyarlanır, kesimler sessizlik uzunluğu + ayet metni uzunluğu oranıyla dinamik programlamayla seçilir; başta
   istiâze varsa otomatik bulunur: Fâtiha ve A'lâ'da var; `bolme-raporu.json`: oranlar ~0,8–1,4, “net” denetimi; belirsiz kalan 83:26, 87:7, 98:5, 98:8
   durak işaretli ayet içi duraklamalar, 91 küçük fark) → `tools/ses-paketi.mjs <ayet-klasörü> <çıktı> --okuyan --lisans --kaynak kaynak.json`
-  (Opus 40 kbps mono, sessizlik kırpma, loudnorm; index.json + LISANS.md). Ham dosyalar `D:\Tilmiz	ilmiz-tecvid-ses-ham` (git dışı), paket
-  `D:\Tilmiz	ilmiz-tecvid-ses` → kök depo `mihenklabs.github.io/tilmiz-tecvid-ses/` (commit ceba069; 542 kayıt, 18,7 MB). `sesUrl` ayarlandı.
+  (Opus 40 kbps mono, sessizlik kırpma, loudnorm; index.json + LISANS.md). Ham dosyalar `D:\Tilmiz\tilmiz-tecvid-ses-ham` (git dışı), paket
+  `D:\Tilmiz\tilmiz-tecvid-ses` → kök depo `mihenklabs.github.io/tilmiz-tecvid-ses/` (commit ceba069; 542 kayıt, 18,7 MB). `sesUrl` ayarlandı.
   ffmpeg: winget Gyan.FFmpeg 9.1 (kullanıcı kurulumu; bash'te `FFMPEG` ortam değişkeniyle tam yolu verilir).
   Uygulamada: Dersler/Antrenman'da indirme kartı (Sonra: 7 gün, Bir daha sorma), Ayarlar'da indir/güncelle/sil, renkli okumada “▶ Dinle” (besmele +
   ayet ayet, okunan ayet vurgulanır), soru geri bildiriminde ve Ayeti oku'da “Hâfızdan dinle”, Hakkında'da okuyan, lisans ve LISANS.md bağlantısı.
