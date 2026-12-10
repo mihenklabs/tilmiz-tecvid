@@ -85,3 +85,13 @@ nasıl okunur, nerede uzatılır, nerede genizden okunur, nerede durulur. Genel 
 - ⏳ Play'de bildirimler için yeni Android paketi (enableNotifications ve gerekirse Tilmiz'deki yerel hatırlatma köprüsü); kullanıcı şifreyle derler.
 - ✅ 11 Aralık 2026: E (seslendirme) Wikimedia Commons'taki Aaqib Azeez kayıtlarıyla yapıldı (Fâtiha + Amme ayet ayet, Fecr hariç; 18,7 MB paket,
   kök sitede). Kalan: Fecr için başka açık kayıt, ders okunuşları ve harf sesleri (açık kaynakta bulunamadı), kelime zamanlaması, hoca dinlemesi.
+
+## Ana oturumdan gelen öneri (11 Aralık 2026, kullanıcı iletti): kelime düzeyinde kural bulma
+Yöntemin çoğu zaten var (src/tecvid.js): Tanzil metni ayet → kelime (boşluklar; Tanzil'in kelime sınırları kullanılır, ayrı bir
+kelime kaynağına gerek yok), harf + hareke + mushaf işareti desenleri, iki kelime arası kurallar, vasl/vakıf ayrımı, doğrulanmış örneklerle test,
+emin olunamayanların işaretlenmemesi. Eklenecek iki şey:
+1. **“Ayette bul” sorusu**: ayetin tamamı gösterilir, kullanıcı ilgili kelimeye dokunur. Derslerde okumaya dönük sorulur (“Bu ayette genizden
+   okuduğun kelime hangisi?”, “Uzatarak okuduğun kelime hangisi?”); kural adıyla soran biçimi (“ihfâ hangi kelimede?”) yalnızca Kuralı bul'da.
+   Doğru cevap: o ayette kuralın geçtiği bütün kelimeler. Yalnızca çözümleyicinin Amme'de kural kural denetlenmiş kurallarıyla.
+2. **Hoca kontrol listesi**: çözümleyicinin bilerek işaretlemediği yerler (belirsiz ٓ, durakta يَسْرِ türü iki okunuşlu râ, فِرْق, ayet içi
+   durak işaretlerinde durunca değişen kurallar) ve ses bölmesinde “belirsiz” çıkan sureler `docs/hoca-kontrol.md`'ye otomatik yazılsın.
