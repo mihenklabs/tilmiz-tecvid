@@ -63,7 +63,21 @@ Kurgu Tilmiz Osmanlıca'dan (sadelik), kapsam Tilmiz'den (hatırlatmalar, sözl�
 - **Ses**: cihaz TTS'i yok. Hâfız okuyuşu için izinli kayıt gerekiyor (araştırma: ses dosyalarını barındırma izni olan kaynak bulunamadı;
   kelime zamanlaması quran-align CC BY 4.0 uygun). `SES` hazır; `sesUrl` + paket gelince “Hâfızdan dinle” düğmeleri kendiliğinden görünür
   (anahtarlar `ayet:<s>:<a>`). Otomatik telaffuz kontrolü için aday HisnLabs/tajweed-v2 (Apache-2.0, ONNX 23 MB), henüz eklenmedi.
-- **Hâfız kaydı (kullanıcı kararı, 10 Aralık 2026: izinli hâfız kaydı)**: `docs/ses-kaydi/` → `YONERGE.md` (okuyuş, ortam, dosya adları, öncelik),
+- **Ses paketi (11 Aralık 2026, kullanıcı kararı: “internetten açık kaynaklı hâfız bul”)**: Wikimedia Commons'taki **Aaqib Azeez** mürettel
+  kıraatleri (Hafs; yükleyen ve yazar Atcovi, “own work”; 24 sure CC0 1.0, 13 sure CC BY-SA 4.0; Fecr (89) Commons'ta yok). Araştırma:
+  Kâbe imamı kayıtlarında haklar Harameyn idaresi/SBA'da (2022 mutabakatı), Alafasy “All rights reserved”, Quran.com/QuranicAudio yeniden dağıtımı yasak.
+  Boru hattı: `tools/ses-commons.mjs <klasör>` (indirir, kaynak.json'a lisansları yazar) → `tools/ses-bol.mjs <sure-klasörü> <ayet-klasörü>`
+  (ffmpeg silencedetect, eşik sure sure uyarlanır, kesimler sessizlik uzunluğu + ayet metni uzunluğu oranıyla dinamik programlamayla seçilir; başta
+  istiâze varsa otomatik bulunur: Fâtiha ve A'lâ'da var; `bolme-raporu.json`: oranlar ~0,8–1,4, “net” denetimi; belirsiz kalan 83:26, 87:7, 98:5, 98:8
+  durak işaretli ayet içi duraklamalar, 91 küçük fark) → `tools/ses-paketi.mjs <ayet-klasörü> <çıktı> --okuyan --lisans --kaynak kaynak.json`
+  (Opus 40 kbps mono, sessizlik kırpma, loudnorm; index.json + LISANS.md). Ham dosyalar `D:\Tilmiz	ilmiz-tecvid-ses-ham` (git dışı), paket
+  `D:\Tilmiz	ilmiz-tecvid-ses` → kök depo `mihenklabs.github.io/tilmiz-tecvid-ses/` (commit ceba069; 542 kayıt, 18,7 MB). `sesUrl` ayarlandı.
+  ffmpeg: winget Gyan.FFmpeg 9.1 (kullanıcı kurulumu; bash'te `FFMPEG` ortam değişkeniyle tam yolu verilir).
+  Uygulamada: Dersler/Antrenman'da indirme kartı (Sonra: 7 gün, Bir daha sorma), Ayarlar'da indir/güncelle/sil, renkli okumada “▶ Dinle” (besmele +
+  ayet ayet, okunan ayet vurgulanır), soru geri bildiriminde ve Ayeti oku'da “Hâfızdan dinle”, Hakkında'da okuyan, lisans ve LISANS.md bağlantısı.
+  SW kapsam dışı (`/tilmiz-tecvid-ses/`) dosyaları uygulama önbelleğine kopyalamaz. Yerelde serve.mjs paketi D:/Tilmiz/tilmiz-tecvid-ses'ten sunar.
+  Henüz yok: okunuş/harf kayıtları (okunus:, harf:, okunusY: anahtarları), Fecr; kârînin okuyuşunu bir hocanın dinlemesi önerilir.
+- **Hâfız kaydı (kullanıcı kararı, 10 Aralık 2026: izinli hâfız kaydı; 11 Aralık'ta yerine Commons kaydı seçildi, belgeler gelecekteki kayıtlar için duruyor)**: `docs/ses-kaydi/` → `YONERGE.md` (okuyuş, ortam, dosya adları, öncelik),
   `IZIN.md` (taslak izin ve KVKK açık rıza metni; A: CC BY 4.0 önerilen, B: yalnızca Mihenk Labs), `liste.md`/`liste.csv` (670 dosya: besmele, 571 ayet,
   35 okunuş, 28 harf, 35 isteğe bağlı bilerek yanlış okunuş; `node tools/ses-liste.mjs` üretir). `node tools/ses-paketi.mjs <klasör>` paketi `dist/ses`'e
   hazırlar (ffmpeg varsa Opus 40 kbps, sessizlik kırpma, ses eşitleme; yoksa kopyalar) ve eksikleri raporlar. Yayın: çıktı mihenklabs.github.io deposunda

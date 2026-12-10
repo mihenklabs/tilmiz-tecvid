@@ -351,3 +351,5 @@ details.rewards[open] .rwbody{animation:rwgrow .3s ease-out;transform-origin:top
 .sozl .term .ex{font-size:1.5rem}
 .dq{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:10px}
 .fb .m,.fb .t{grid-column:1/-1}
+.mushaf .ay.playing{background:color-mix(in srgb,var(--hl) 40%,transparent);border-radius:8px}
+.chip.on{background:color-mix(in srgb,var(--tile) 18%,var(--surface));border-color:var(--tile);color:var(--ink)}

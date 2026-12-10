@@ -83,3 +83,5 @@ nasıl okunur, nerede uzatılır, nerede genizden okunur, nerede durulur. Genel 
   gerekirse okunan kelimeyi vurgulamak için kelime zamanlaması (kendi kaydımız için hizalama gerekir).
 - ⏳ F 2. adım: HisnLabs/tajweed-v2 (Apache-2.0, ONNX int8 23 MB) ile isteğe bağlı indirilen cihaz içi telaffuz kontrolü denemesi; sonuçlar “öneri” olarak.
 - ⏳ Play'de bildirimler için yeni Android paketi (enableNotifications ve gerekirse Tilmiz'deki yerel hatırlatma köprüsü); kullanıcı şifreyle derler.
+- ✅ 11 Aralık 2026: E (seslendirme) Wikimedia Commons'taki Aaqib Azeez kayıtlarıyla yapıldı (Fâtiha + Amme ayet ayet, Fecr hariç; 18,7 MB paket,
+  kök sitede). Kalan: Fecr için başka açık kayıt, ders okunuşları ve harf sesleri (açık kaynakta bulunamadı), kelime zamanlaması, hoca dinlemesi.

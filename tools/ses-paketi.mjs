@@ -26,9 +26,25 @@ export function keyOf(base) {
   if ((m = base.match(/^harf_(\d{3})$/)) && harf[+m[1] - 1]) return `harf:${harf[+m[1] - 1][0]}`;
   return null;
 }
-const hasFfmpeg = () => { try { return spawnSync("ffmpeg", ["-version"], { stdio: "ignore" }).status === 0; } catch (e) { return false; } };
+const hasFfmpeg = () => { try { return spawnSync(process.env.FFMPEG || "ffmpeg", ["-version"], { stdio: "ignore" }).status === 0; } catch (e) { return false; } };
 
-export function buildPack(inDir, outDir, { okuyan = "", lisans = "", ffmpeg = hasFfmpeg() } = {}) {
+// Kaynak bilgisinden (tools/ses-commons.mjs → kaynak.json) atıf ve lisans dosyası
+function lisansMd(kaynak, okuyan) {
+  const rows = Object.entries(kaynak).sort((a, b) => +a[0] - +b[0]);
+  return `# Ses paketi: kaynak ve lisans
+
+Okuyan: ${okuyan || "—"}. Kayıtlar Wikimedia Commons'tan alındı (yükleyen ve yazar: ${[...new Set(rows.map(r => r[1].yukleyen))].join(", ")}).
+` +
+    `Sure kayıtları ayetlere bölündü, sessizlikleri kırpıldı, ses seviyesi eşitlendi ve Opus biçimine çevrildi; okuyuş değiştirilmedi.
+` +
+    `Her ayet dosyası, alındığı sure kaydının lisansını taşır: CC0 1.0 (kamuya adanmış) ya da CC BY-SA 4.0 (atıf, aynı lisansla paylaşım).
+
+` +
+    `| Sure | Lisans | Kaynak |
+|---|---|---|
+` + rows.map(([s, k]) => `| ${s} | ${k.lisans} | ${k.sayfa} |`).join("\n") + "\n";
+}
+export function buildPack(inDir, outDir, { okuyan = "", lisans = "", ffmpeg = hasFfmpeg(), kaynak = null } = {}) {
   const want = new Map(rows.map(r => [r.f, r])), report = { tamam: [], tanınmayan: [], tekrar: [], uyari: [], eksik: {} };
   const files = fs.readdirSync(inDir).filter(f => EXT.has(path.extname(f).toLowerCase())).sort();
   const seen = new Map();
@@ -46,7 +62,7 @@ export function buildPack(inDir, outDir, { okuyan = "", lisans = "", ffmpeg = ha
     let ext = path.extname(f).toLowerCase(), data;
     if (ffmpeg) {
       const tmp = path.join(outDir, "f", base + ".tmp.opus");
-      const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-i", src, "-ac", "1", "-af", "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.2,areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.3,areverse,loudnorm=I=-18:TP=-2", "-c:a", "libopus", "-b:a", "40k", tmp]);
+      const r = spawnSync(process.env.FFMPEG || "ffmpeg", ["-y", "-loglevel", "error", "-i", src, "-ac", "1", "-af", "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.2,areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.3,areverse,loudnorm=I=-18:TP=-2", "-c:a", "libopus", "-b:a", "40k", tmp]);
       if (r.status !== 0) { report.uyari.push(`${f}: dönüştürülemedi (${String(r.stderr).trim().slice(0, 120)})`); continue; }
       data = fs.readFileSync(tmp); fs.rmSync(tmp); ext = ".opus";
     } else {
@@ -60,13 +76,14 @@ export function buildPack(inDir, outDir, { okuyan = "", lisans = "", ffmpeg = ha
   }
   for (const r of rows) if (!seen.has(r.f)) (report.eksik[r.p] = report.eksik[r.p] || []).push(r.f);
   const ver = crypto.createHash("sha256").update(JSON.stringify(index)).digest("hex").slice(0, 10);
-  fs.writeFileSync(path.join(outDir, "index.json"), JSON.stringify({ ver, okuyan, lisans, files: index }, null, 1) + "\n");
+  fs.writeFileSync(path.join(outDir, "index.json"), JSON.stringify({ ver, okuyan, lisans, bytes: Object.values(index).reduce((a, f) => a + fs.statSync(path.join(outDir, f)).size, 0), files: index }, null, 1) + "\n");
+  if (kaynak) fs.writeFileSync(path.join(outDir, "LISANS.md"), lisansMd(kaynak, okuyan));
   return { ver, report, count: Object.keys(index).length };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), opt = {}, pos = [];
-  for (let i = 0; i < args.length; i++) { if (args[i] === "--okuyan") opt.okuyan = args[++i]; else if (args[i] === "--lisans") opt.lisans = args[++i]; else pos.push(args[i]); }
+  for (let i = 0; i < args.length; i++) { if (args[i] === "--okuyan") opt.okuyan = args[++i]; else if (args[i] === "--lisans") opt.lisans = args[++i]; else if (args[i] === "--kaynak") opt.kaynak = JSON.parse(fs.readFileSync(args[++i], "utf8")); else pos.push(args[i]); }
   if (!pos[0]) { console.error("Kullanım: node tools/ses-paketi.mjs <kayıt-klasörü> [çıktı=dist/ses] [--okuyan \"Ad\"] [--lisans \"CC BY 4.0\"]"); process.exit(1); }
   const out = path.resolve(pos[1] || path.join(root, "dist/ses"));
   const ff = hasFfmpeg();
