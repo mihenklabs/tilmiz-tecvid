@@ -1,0 +1,56 @@
+// Hâfız kaydı için dosya listesini üretir: docs/ses-kaydi/liste.csv (Excel/Sheets'te açılır) ve liste.md (yazdırılabilir).
+// Her satır: öncelik, dosya adı, ne okunacağı (Arapça, Tanzil metninden), nasıl okunacağı.
+// Uygulamadaki ses anahtarları (src/ses.js) dosya adından türetilir: tools/ses-paketi.mjs'deki keyOf ile aynı kural.
+// Kullanım: node tools/ses-liste.mjs
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = p => JSON.parse(fs.readFileSync(path.join(root, p), "utf8"));
+const Q = read("data/quran.json"), OKN = read("data/okunus.json");
+const ctx = {}; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(root, "src/tecvid.js"), "utf8") + ";this.TJ=TJ", ctx);
+const TJ = ctx.TJ; TJ.setBasmala(Q.s[1][0]);
+const p3 = n => String(n).padStart(3, "0");
+const N = s => s.normalize("NFD");
+function quote(ref, words) {
+  const [s, a] = ref.split(":").map(Number), t = (Q.s[s] && Q.s[s][a - 1]) || Q.x[ref], toks = TJ.splitBasmala(s, a, t).t.split(" "), want = words.split(" ").map(N);
+  for (let i = 0; i + want.length <= toks.length; i++) if (want.every((w, j) => N(toks[i + j]) === w)) return toks.slice(i, i + want.length).join(" ");
+  throw new Error("alıntı bulunamadı: " + ref + " " + words);
+}
+// Harf sesleri: üstünlü hemzeden sonra sakin harf (أَبْ) — mahreci duyurmanın alışılmış yolu
+const HARF = [["ء", "أَءْ"], ["ب", "أَبْ"], ["ت", "أَتْ"], ["ث", "أَثْ"], ["ج", "أَجْ"], ["ح", "أَحْ"], ["خ", "أَخْ"], ["د", "أَدْ"], ["ذ", "أَذْ"], ["ر", "أَرْ"], ["ز", "أَزْ"], ["س", "أَسْ"], ["ش", "أَشْ"], ["ص", "أَصْ"],
+  ["ض", "أَضْ"], ["ط", "أَطْ"], ["ظ", "أَظْ"], ["ع", "أَعْ"], ["غ", "أَغْ"], ["ف", "أَفْ"], ["ق", "أَقْ"], ["ك", "أَكْ"], ["ل", "أَلْ"], ["م", "أَمْ"], ["ن", "أَنْ"], ["ه", "أَهْ"], ["و", "أَوْ"], ["ي", "أَيْ"]];
+
+export function recordingList() {
+  const rows = [];
+  rows.push({ p: 1, f: "besmele", ar: Q.s[1][0], how: "Besmele, tek başına; sonunda dur." });
+  const suras = [1, ...Array.from({ length: 37 }, (_, i) => 114 - i)]; // Fâtiha, sonra kısa surelerden uzuna (Nâs → Nebe’)
+  for (const s of suras) Q.s[s].forEach((t, k) => {
+    const A = TJ.splitBasmala(s, k + 1, t);
+    rows.push({ p: s === 1 || s >= 93 ? 1 : 2, f: `ayet_${p3(s)}_${p3(k + 1)}`, ar: A.t, how: `${Q.names[s]} ${k + 1}${A.b ? " (besmelesiz; besmele ayrı dosyada)" : ""}${s === 1 && k === 0 ? " (Fâtiha’da besmele 1. ayettir; “besmele” dosyasıyla aynı kayıt olabilir)" : ""}. Ayet sonunda dur.` });
+  });
+  OKN.forEach((o, i) => {
+    const m = o.q.match(/^\[\[([\d:]+)\|(.+)\]\]$/), ar = quote(m[1], m[2]);
+    rows.push({ p: 3, f: `okunus_${p3(i + 1)}`, ar, how: `${o.s || "Kelimeleri bağlayarak"}. Doğru okunuş: ${o.r}` });
+  });
+  HARF.forEach(([ch, form], i) => rows.push({ p: 3, f: `harf_${p3(i + 1)}`, ar: form, how: `${ch} harfi: üstünlü hemzeden sonra sakin olarak (mahreci duyulsun).` }));
+  OKN.forEach((o, i) => {
+    const m = o.q.match(/^\[\[([\d:]+)\|(.+)\]\]$/), ar = quote(m[1], m[2]);
+    rows.push({ p: 4, f: `okunus_${p3(i + 1)}_yanlis`, ar, how: `BİLEREK YANLIŞ okunacak: “${o.o[0]}”. Uygulamada “yanlış okunuş” diye dinletilir, ayırt etme alıştırması için.` });
+  });
+  return { rows, harf: HARF };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const { rows } = recordingList(), dir = path.join(root, "docs/ses-kaydi");
+  fs.mkdirSync(dir, { recursive: true });
+  const csv = s => `"${String(s).replace(/"/g, '""')}"`;
+  fs.writeFileSync(path.join(dir, "liste.csv"), "﻿" + ["öncelik;dosya adı;okunacak metin;nasıl okunacak", ...rows.map(r => [r.p, r.f, csv(r.ar), csv(r.how)].join(";"))].join("\r\n") + "\r\n");
+  const P = { 1: "Öncelik 1: Besmele, Fâtiha ve Duhâ–Nâs (93–114)", 2: "Öncelik 2: Nebe’–Leyl (78–92)", 3: "Öncelik 3: Ders okunuşları ve harf sesleri", 4: "Öncelik 4 (isteğe bağlı): Bilerek yanlış okunuşlar" };
+  let md = "# Kaydedilecek dosyalar\n\n`node tools/ses-liste.mjs` üretir; elle düzenleme. Dosya adını tam olarak böyle ver (uzantı m4a, mp3, ogg ya da wav olabilir).\n";
+  for (const p of [1, 2, 3, 4]) { const rs = rows.filter(r => r.p === p); md += `\n## ${P[p]} (${rs.length} dosya)\n\n| Dosya | Okunacak | Not |\n|---|---|---|\n` + rs.map(r => `| ${r.f} | ${r.ar} | ${r.how} |`).join("\n") + "\n"; }
+  fs.writeFileSync(path.join(dir, "liste.md"), md);
+  console.log(rows.length, "dosya:", [1, 2, 3, 4].map(p => `öncelik ${p}: ${rows.filter(r => r.p === p).length}`).join(", "));
+}

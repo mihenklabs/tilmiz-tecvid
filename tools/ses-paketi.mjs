@@ -1,0 +1,80 @@
+// Hâfız kayıtlarından uygulamanın ses paketini hazırlar (src/ses.js'in okuduğu biçim).
+// Kullanım: node tools/ses-paketi.mjs <kayıt-klasörü> [çıktı-klasörü=dist/ses] [--okuyan "Ad"] [--lisans "CC BY 4.0"]
+//   - Dosya adları docs/ses-kaydi/liste.md'deki gibi olmalı (uzantı: m4a, mp3, ogg, opus, wav). Tanınmayan, eksik ve fazla dosyalar raporlanır.
+//   - ffmpeg kuruluysa her kayıt Opus'a (mono, 40 kbps) çevrilir, baştaki/sondaki sessizlik kırpılır, ses seviyesi eşitlenir.
+//     ffmpeg yoksa dosyalar olduğu gibi kopyalanır (tarayıcılar m4a/mp3/ogg çalabilir; wav büyük olduğu için uyarılır).
+//   - Çıktı: index.json { ver, okuyan, lisans, files: { anahtar: "f/<ad>.<özet>.<uzantı>" } } ve f/ klasörü.
+//     Çıktı klasörü sunucuya (ör. mihenklabs.github.io/tilmiz-tecvid-ses/) kopyalanır ve app.config.json sesUrl o adrese ayarlanır.
+//     Yayınlama ayrı adımdır; imzalı izin olmadan yapılmaz.
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { recordingList } from "./ses-liste.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const EXT = new Set([".m4a", ".mp3", ".ogg", ".opus", ".wav", ".aac"]);
+const { rows, harf } = recordingList();
+// Dosya adı → uygulamadaki ses anahtarı
+export function keyOf(base) {
+  let m;
+  if (base === "besmele") return "besmele";
+  if ((m = base.match(/^ayet_(\d{3})_(\d{3})$/))) return `ayet:${+m[1]}:${+m[2]}`;
+  if ((m = base.match(/^okunus_(\d{3})_yanlis$/))) return `okunusY:${+m[1]}`;
+  if ((m = base.match(/^okunus_(\d{3})$/))) return `okunus:${+m[1]}`;
+  if ((m = base.match(/^harf_(\d{3})$/)) && harf[+m[1] - 1]) return `harf:${harf[+m[1] - 1][0]}`;
+  return null;
+}
+const hasFfmpeg = () => { try { return spawnSync("ffmpeg", ["-version"], { stdio: "ignore" }).status === 0; } catch (e) { return false; } };
+
+export function buildPack(inDir, outDir, { okuyan = "", lisans = "", ffmpeg = hasFfmpeg() } = {}) {
+  const want = new Map(rows.map(r => [r.f, r])), report = { tamam: [], tanınmayan: [], tekrar: [], uyari: [], eksik: {} };
+  const files = fs.readdirSync(inDir).filter(f => EXT.has(path.extname(f).toLowerCase())).sort();
+  const seen = new Map();
+  for (const f of files) {
+    const base = path.basename(f, path.extname(f)).trim().toLowerCase();
+    if (!want.has(base) || !keyOf(base)) { report.tanınmayan.push(f); continue; }
+    if (seen.has(base)) { report.tekrar.push(f); continue; }
+    seen.set(base, f);
+  }
+  fs.rmSync(outDir, { recursive: true, force: true });
+  fs.mkdirSync(path.join(outDir, "f"), { recursive: true });
+  const index = {};
+  for (const [base, f] of seen) {
+    const src = path.join(inDir, f);
+    let ext = path.extname(f).toLowerCase(), data;
+    if (ffmpeg) {
+      const tmp = path.join(outDir, "f", base + ".tmp.opus");
+      const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-i", src, "-ac", "1", "-af", "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.2,areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.3,areverse,loudnorm=I=-18:TP=-2", "-c:a", "libopus", "-b:a", "40k", tmp]);
+      if (r.status !== 0) { report.uyari.push(`${f}: dönüştürülemedi (${String(r.stderr).trim().slice(0, 120)})`); continue; }
+      data = fs.readFileSync(tmp); fs.rmSync(tmp); ext = ".opus";
+    } else {
+      data = fs.readFileSync(src);
+      if (ext === ".wav") report.uyari.push(`${f}: wav büyük (${Math.round(data.length / 1024)} KB); ffmpeg kurulursa küçültülür.`);
+    }
+    const name = `f/${base}.${crypto.createHash("sha256").update(data).digest("hex").slice(0, 8)}${ext}`;
+    fs.writeFileSync(path.join(outDir, name), data);
+    index[keyOf(base)] = name;
+    report.tamam.push(base);
+  }
+  for (const r of rows) if (!seen.has(r.f)) (report.eksik[r.p] = report.eksik[r.p] || []).push(r.f);
+  const ver = crypto.createHash("sha256").update(JSON.stringify(index)).digest("hex").slice(0, 10);
+  fs.writeFileSync(path.join(outDir, "index.json"), JSON.stringify({ ver, okuyan, lisans, files: index }, null, 1) + "\n");
+  return { ver, report, count: Object.keys(index).length };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2), opt = {}, pos = [];
+  for (let i = 0; i < args.length; i++) { if (args[i] === "--okuyan") opt.okuyan = args[++i]; else if (args[i] === "--lisans") opt.lisans = args[++i]; else pos.push(args[i]); }
+  if (!pos[0]) { console.error("Kullanım: node tools/ses-paketi.mjs <kayıt-klasörü> [çıktı=dist/ses] [--okuyan \"Ad\"] [--lisans \"CC BY 4.0\"]"); process.exit(1); }
+  const out = path.resolve(pos[1] || path.join(root, "dist/ses"));
+  const ff = hasFfmpeg();
+  console.log(ff ? "ffmpeg bulundu: kayıtlar Opus'a çevrilecek." : "ffmpeg yok: kayıtlar olduğu gibi kopyalanacak.");
+  const { ver, report, count } = buildPack(path.resolve(pos[0]), out, Object.assign(opt, { ffmpeg: ff }));
+  console.log(`Paket: ${out} · sürüm ${ver} · ${count} kayıt`);
+  for (const p of [1, 2, 3, 4]) if (report.eksik[p]) console.log(`Eksik (öncelik ${p}): ${report.eksik[p].length}${report.eksik[p].length <= 12 ? " → " + report.eksik[p].join(", ") : ""}`);
+  if (report.tanınmayan.length) console.log("Adı tanınmayan dosyalar:", report.tanınmayan.join(", "));
+  if (report.tekrar.length) console.log("Aynı adla birden çok dosya (ilki alındı):", report.tekrar.join(", "));
+  for (const u of report.uyari) console.log("Uyarı:", u);
+}

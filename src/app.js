@@ -167,7 +167,7 @@ const LETTER_POOL = (() => { // harf → [ref, kelime, küme] (Amme ve Fâtiha)
 })();
 function harfQ(ch, group) {
   const [ref, wi, ci] = pick1(LETTER_POOL[ch]);
-  return { letter: ch, ref, q: "İşaretli harf nasıl okunur?", show: hlHtml(ref, [[wi, ci]], [wi]), opts: opts4(DESC[ch], shuffle([...group].filter(x => x !== ch && DESC[x]).map(x => DESC[x]))), info: `${ch}: ${DESC[ch]}` };
+  return { letter: ch, ref, sesKey: "harf:" + ch, q: "İşaretli harf nasıl okunur?", show: hlHtml(ref, [[wi, ci]], [wi]), opts: opts4(DESC[ch], shuffle([...group].filter(x => x !== ch && DESC[x]).map(x => DESC[x]))), info: `${ch}: ${DESC[ch]}` };
 }
 const KALIN_POOL = (() => { const out = []; for (const s of SURAS) Q.s[s].forEach((t, k) => { const ref = s + ":" + (k + 1), an = anOf(ref); an.words.forEach((w, wi) => { const n = w.cl.filter((c, ci) => ISTILA.includes(c.b) && TJ.spoken(w.cl, ci)).length; if (n >= 1 && w.cl.length >= 3) out.push([ref, wi]); }); }); return out; })();
 function kalinTapQ() {
@@ -188,7 +188,13 @@ const STOP_POOL = (() => { const out = []; for (const s of SURAS) Q.s[s].forEach
 const STOP_TXT = { sakin: "Son harf sakin (harekesiz) okunur", ivaz: "Tenvin yerine elifle uzatılır (…â)", he: "ة yerine h okunur" };
 function stopQ() { const x = pick1(STOP_POOL), an = anOf(x.ref); return { rule: "vakif", ref: x.ref, q: "Ayet sonunda durursan bu kelimeyi nasıl bitirirsin?", show: an.words[x.w].t, opts: opts4(STOP_TXT[x.kind], Object.values(STOP_TXT)), info: "Durunca son harf sakin okunur; iki üstünlü tenvin elifle uzatılır; yuvarlak ة, h okunur." }; }
 // Latin harfli okunuş soruları (data/okunus.json, elle yazıldı)
-function okunusQ(o) { const m = o.q.match(/^\[\[([\d:]+)\|(.+)\]\]$/); return { rule: "okunus", ref: m[1], q: "Nasıl okunur?", show: quote(m[1], m[2]) || m[2], ctx: o.s || "", opts: opts4(o.r, shuffle(o.o)), info: o.n, long: o.r.length > 24 }; }
+function okunusQ(o) { const m = o.q.match(/^\[\[([\d:]+)\|(.+)\]\]$/); return { rule: "okunus", ref: m[1], q: "Nasıl okunur?", show: quote(m[1], m[2]) || m[2], ctx: o.s || "", opts: opts4(o.r, shuffle(o.o)), info: o.n, long: o.r.length > 24, sesKey: "okunus:" + (OKN.indexOf(o) + 1) }; }
+// Dinleyerek ayırt etme: hâfızın doğru ve bilerek yanlış okuyuşu (ses paketinde ikisi de varsa)
+function dinleQ(o) {
+  const n = OKN.indexOf(o) + 1, m = o.q.match(/^\[\[([\d:]+)\|(.+)\]\]$/), first = Math.random() < 0.5;
+  const keys = first ? ["okunus:" + n, "okunusY:" + n] : ["okunusY:" + n, "okunus:" + n];
+  return { rule: "okunus", ref: m[1], q: "İki okuyuşu dinle: hangisi doğru?", show: quote(m[1], m[2]) || m[2], ctx: o.s || "", audio: keys, opts: [{ h: "1. okuyuş", ok: first }, { h: "2. okuyuş", ok: !first }], info: `Doğru okunuş: ${o.r}. ${o.n}`, sesKey: "okunus:" + n };
+}
 
 // Ders birimleri: her birim art arda NEED kez doğru cevaplanınca öğrenilmiş sayılır
 function lessonUnits(L) {
@@ -199,7 +205,7 @@ function lessonUnits(L) {
     else if (k === "harf") { for (const ch of v) if (LETTER_POOL[ch]) units.push({ key: "harf:" + ch, err: ch, gen: () => harfQ(ch, v) }); }
     else if (k === "kalin") units.push({ key: "kalin1", err: "kalin", gen: kalinTapQ }, { key: "kalin2", err: "kalin", gen: kalinTapQ });
     else if (k === "kalin2") units.push({ key: "kalin3", err: "kalin", gen: kalinOptQ });
-    else if (k === "okunus") OKN.filter(o => o.d === L.id).forEach((o, i) => units.push({ key: "ok:" + L.id + i, err: "okunus", gen: () => okunusQ(o) }));
+    else if (k === "okunus") OKN.filter(o => o.d === L.id).forEach((o, i) => { units.push({ key: "ok:" + L.id + i, err: "okunus", gen: () => okunusQ(o) }); const n = OKN.indexOf(o) + 1; if (SES.has("okunus:" + n) && SES.has("okunusY:" + n)) units.push({ key: "dn:" + L.id + i, err: "okunus", gen: () => dinleQ(o) }); });
     else if (k === "nunharf") units.push({ key: "nunharf1", err: "ihfa", gen: nunHarfQ }, { key: "nunharf2", err: "ihfa", gen: nunHarfQ });
     else if (k === "lamharf") units.push({ key: "lamharf", err: "lam_sems", gen: lamHarfQ });
     else if (k === "vakifson") for (let i = 0; i < 4; i++) units.push({ key: "stop" + i, err: "vakif", gen: stopQ });
@@ -245,7 +251,7 @@ function qCard(q, a) {
   else if (q.show && q.ref && !/^<span class="mk">/.test(q.show) && q.show.length > 1) big = `<div class="ayah ar" lang="ar">${q.show}</div>`;
   else if (q.show) big = `<div class="big ar" lang="ar">${q.show}</div>`;
   else big = `<div class="trbig">${esc(q.q)}</div>`;
-  const meta = (q.ref ? `<div class="ref">${esc(refName(q.ref))}</div>` : "") + (q.ctx ? `<div class="ctx">${esc(q.ctx)}</div>` : "");
+  const meta = (q.ref ? `<div class="ref">${esc(refName(q.ref))}</div>` : "") + (q.ctx ? `<div class="ctx">${esc(q.ctx)}</div>` : "") + (q.audio ? `<div class="row">${q.audio.map((k, i) => `<button class="btn" data-ses="${esc(k)}">🔊 ${i + 1}. okuyuş</button>`).join("")}</div>` : "");
   return `<section class="tile card qcard"><span class="badge">${q.show || q.kind === "tap" ? esc(q.q) : "Soru"}</span>${big}${meta}</section>`;
 }
 function qOpts(q, a) {
@@ -267,7 +273,7 @@ function quizView() {
   const canPrev = peek ? gq.peek > 0 : gq.hist.length > 0;
   h += `<div class="row qnav">${canPrev ? `<button class="btn" id="qPrev">‹ Önceki</button>` : ""}`;
   if (peek) h += `<button class="btn primary" id="qFwd">${gq.peek < gq.hist.length - 1 ? "Sonraki ›" : "Soruya dön ›"}</button>`;
-  else if (a !== null) h += `${q.ref ? sesBtn("ayet:" + q.ref) : ""}<button class="btn primary" id="qNext">Devam</button>`;
+  else if (a !== null) h += `${q.sesKey && SES.has(q.sesKey) ? sesBtn(q.sesKey) : q.ref ? sesBtn("ayet:" + q.ref) : ""}<button class="btn primary" id="qNext">Devam</button>`;
   h += `</div>`;
   if (!peek && a === null) h += `<div class="links"><button class="linkbtn" id="qDunno">Bilmiyorum</button>${gq.units ? "" : `<button class="linkbtn" id="qEnd">Bitir</button>`}</div>`;
   else if (!peek && !gq.units) h += `<div class="links"><button class="linkbtn" id="qEnd">Bitir</button></div>`;
@@ -286,8 +292,8 @@ function quizView() {
     if (gq.id) { const o = S.pr[gq.id] = S.pr[gq.id] || { r: 0, w: 0 }; o[ok ? "r" : "w"]++; }
     if (cur.u) { const u = cur.u; if (ok) { u.st++; if (u.st >= NEED) u.done = true; } else { u.st = 0; u.wait = 2; u.miss++; } }
     save(); checkBadges(); render();
-    if (ok) setTimeout(() => { if (gq && gq.cur === cur && gq.peek === null) quizNext(); }, AUTO_MS);
-    else { const n = $("#qNext"); if (n) n.focus({ preventScroll: true }); }
+    if (ok && !q.audio) setTimeout(() => { if (gq && gq.cur === cur && gq.peek === null) quizNext(); }, AUTO_MS);
+    if (!ok || q.audio) { const n = $("#qNext"); if (n) n.focus({ preventScroll: true }); }
   };
   app.querySelectorAll("[data-qo]").forEach(b => b.onclick = () => answer(+b.dataset.qo));
   if (q.kind === "tap" && a === null) app.querySelectorAll("[data-tap]").forEach(b => b.onclick = () => answer(b.dataset.tap));
@@ -629,6 +635,7 @@ function settings() {
     <p>{{APP_NAME}} {{VERSION}} · {{DEV_NAME}}. Ücretsiz, reklamsız; kişisel veri toplamaz. Kaynak kodu GNU GPL 3.0 ya da sonraki sürümleriyle lisanslıdır.</p>
     <p>Kur’an metni: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project</a>, Tanzil Quran Text (Uthmani, Version 1.1), Creative Commons Attribution 3.0. Metin değiştirilmeden kullanılmıştır; güncellemeler için tanzil.net’e bakınız.</p>
     <p>Dersler, okunuşlar ve sözlük bu uygulama için yazıldı. Tecvid renkleri ve soruların doğru yerleri metindeki işaretlerden otomatik bulunur; elle seçilen örnekler denetlendi. Bir hocadan dinleyerek çalışmanı öneririz.</p>
+    ${SES.meta() ? `<p>Hâfız okuyuşu: ${esc(SES.meta().okuyan || "Bir hâfız")}${SES.meta().lisans ? " · " + esc(SES.meta().lisans) : ""}. Okuyuşu izin vererek bu uygulama için kaydetti.</p>` : ""}
     <p>Yazı tipleri: Amiri Quran ve Rubik (SIL Open Font License 1.1).</p>
     <p><a href="privacy.html">Gizlilik politikası</a> · <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a></p></details>`;
   bindRemCard();

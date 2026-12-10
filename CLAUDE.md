@@ -63,6 +63,12 @@ Kurgu Tilmiz Osmanlıca'dan (sadelik), kapsam Tilmiz'den (hatırlatmalar, sözl�
 - **Ses**: cihaz TTS'i yok. Hâfız okuyuşu için izinli kayıt gerekiyor (araştırma: ses dosyalarını barındırma izni olan kaynak bulunamadı;
   kelime zamanlaması quran-align CC BY 4.0 uygun). `SES` hazır; `sesUrl` + paket gelince “Hâfızdan dinle” düğmeleri kendiliğinden görünür
   (anahtarlar `ayet:<s>:<a>`). Otomatik telaffuz kontrolü için aday HisnLabs/tajweed-v2 (Apache-2.0, ONNX 23 MB), henüz eklenmedi.
+- **Hâfız kaydı (kullanıcı kararı, 10 Aralık 2026: izinli hâfız kaydı)**: `docs/ses-kaydi/` → `YONERGE.md` (okuyuş, ortam, dosya adları, öncelik),
+  `IZIN.md` (taslak izin ve KVKK açık rıza metni; A: CC BY 4.0 önerilen, B: yalnızca Mihenk Labs), `liste.md`/`liste.csv` (670 dosya: besmele, 571 ayet,
+  35 okunuş, 28 harf, 35 isteğe bağlı bilerek yanlış okunuş; `node tools/ses-liste.mjs` üretir). `node tools/ses-paketi.mjs <klasör>` paketi `dist/ses`'e
+  hazırlar (ffmpeg varsa Opus 40 kbps, sessizlik kırpma, ses eşitleme; yoksa kopyalar) ve eksikleri raporlar. Yayın: çıktı mihenklabs.github.io deposunda
+  `tilmiz-tecvid-ses/` gibi bir klasöre, sonra `app.config.json sesUrl`; yalnızca imzalı izin ve kullanıcı onayıyla. Paket gelince: ayet, okunuş ve harf
+  sorularında “Hâfızdan dinle”, okunuş derslerinde “iki okuyuşu dinle, hangisi doğru?” soruları kendiliğinden açılır; Hakkında'da okuyan ve lisans görünür.
 
 ## Sıradaki iş
 **`YAPILACAKLAR.md`**: 2. düzenleme 10 Aralık 2026'da yapıldı; kalanlar orada “Kalanlar” başlığında (ses izni kullanıcı kararı bekliyor).

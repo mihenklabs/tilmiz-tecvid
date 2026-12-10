@@ -78,8 +78,8 @@ nasıl okunur, nerede uzatılır, nerede genizden okunur, nerede durulur. Genel 
 ## Durum (10 Aralık 2026)
 - ✅ A (sadeleştirme), B (3 sekme, kilit onayı, Gelişim, önceki kart, sözlük), C (ustalık motoru), D (okuma soruları), G (antrenman), F 1. adım
   (Ayeti oku: kaydet ve dinle), hatırlatmalar ve açılış sorusu. Testler 29/29.
-- ⏳ E (seslendirme): araştırma `docs/arastirma/ses-ve-tanima.md`. Ses dosyalarını barındırmaya izin veren kaynak bulunamadı.
-  **Kullanıcı kararı gerekiyor**: (a) bir hâfızın uygulama için izinli kaydı, (b) Husarî öğretici kıraati vb. için kayıt sahibinden yazılı izin,
-  (c) Quran Foundation geliştirici hesabı (yalnızca kullanıcı cihazına indirme). Kelime zamanlaması: quran-align (CC BY 4.0) uygun.
+- ⏳ E (seslendirme): kullanıcı kararı **izinli hâfız kaydı** (10 Aralık 2026). Hazır: `docs/ses-kaydi/` yönerge, izin taslağı, 670 dosyalık liste;
+  `tools/ses-paketi.mjs`; uygulama paketi tanıyor. Bekleyen: kullanıcının bir hâfız bulması, imzalı izin, kayıtlar. Sonra: paket, yayın (onayla),
+  gerekirse okunan kelimeyi vurgulamak için kelime zamanlaması (kendi kaydımız için hizalama gerekir).
 - ⏳ F 2. adım: HisnLabs/tajweed-v2 (Apache-2.0, ONNX int8 23 MB) ile isteğe bağlı indirilen cihaz içi telaffuz kontrolü denemesi; sonuçlar “öneri” olarak.
 - ⏳ Play'de bildirimler için yeni Android paketi (enableNotifications ve gerekirse Tilmiz'deki yerel hatırlatma köprüsü); kullanıcı şifreyle derler.

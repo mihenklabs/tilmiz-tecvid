@@ -2,7 +2,8 @@
 // Uygulama sessiz çalışır; cihaz TTS'i Kur'an okuması için yetersiz olduğundan kullanılmaz.
 // İleride bir ses paketi (ör. bir hâfızın izinli kayıtları) eklenince: app.config.json sesUrl doldurulur,
 // sunucuda <sesUrl>index.json bulunur: { "ver": "1", "files": { "<anahtar>": "<dosya yolu>", ... } }.
-// Anahtarlar: "ayet:<sure>:<ayet>" (ayetin tamamı), "harf:<harf>" (harfin sesi), "ders:<ders kimliği>:<n>".
+// Anahtarlar: "besmele", "ayet:<sure>:<ayet>" (besmelesiz), "harf:<harf>", "okunus:<n>" ve bilerek yanlış "okunusY:<n>" (data/okunus.json sırası).
+// Paket tools/ses-paketi.mjs ile hâfız kayıtlarından üretilir (docs/ses-kaydi/).
 // Paket Ayarlar'dan indirilir, Cache Storage'da (tilmiz-tecvid-ses-v1) durur; dinle düğmeleri yalnızca
 // pakette karşılığı olan öğelerde görünür (SES.has).
 const SES = (() => {
@@ -35,5 +36,7 @@ const SES = (() => {
     idx = ix;
   }
   async function remove() { idx = null; try { await caches.delete(CACHE); } catch (e) {} }
-  return { init, has, play, install, remove, available: ok, ready: () => !!idx };
+  // Atıf: paketteki okuyan ve lisans (Ayarlar → Hakkında'da gösterilir)
+  const meta = () => idx ? { okuyan: idx.okuyan || "", lisans: idx.lisans || "" } : null;
+  return { init, has, play, install, remove, meta, available: ok, ready: () => !!idx };
 })();
