@@ -1,183 +1,204 @@
-// Uygulama akışları: hoş geldin, ders kilidi, aralıklı tekrar, ders alıştırması, pratik, renkli okuma, yedek
+// Uygulama akışları: hoş geldin, ders kilidi, ustalık motoru, okuma soruları, antrenman, Gelişim, sözlük, yedek, taşıma
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { openApp, lessonState } from "./helpers.mjs";
+import { openApp } from "./helpers.mjs";
 
 const tick = () => new Promise(r => setTimeout(r, 30));
-const answerRight = a => { const k = a.ev("cur.Q.o.findIndex(o => o.ok)"); a.click(`[data-o="${k}"]`); };
-const answerWrong = a => { const k = a.ev("cur.Q.o.findIndex(o => !o.ok)"); a.click(`[data-o="${k}"]`); };
+const st = (extra = {}) => Object.assign({ v: 2, t: Date.now(), welcomed: 1 }, extra);
+// Şimdiki soruyu doğru (ya da yanlış) cevapla: dokunma sorusunda harfe, seçenekte düğmeye basar
+function answer(a, right = true) {
+  const q = a.ev("gq.cur.q");
+  if (q.kind === "tap") { const all = a.$$("[data-tap]").map(x => x.dataset.tap), t = [...q.targets]; const pick = right ? t[0] : all.find(x => !t.includes(x)); if (pick === undefined) return false; a.click(`[data-tap="${pick}"]`); }
+  else a.click(`[data-qo="${[...q.opts].findIndex(o => o.ok === right)}"]`);
+  return true;
+}
 
-test("ilk açılış: hoş geldin, ilk derse götürür, bütün sekmeler hatasız", async () => {
+test("ilk açılış: hoş geldin sorusu; Evet ilk derse, Henüz değil Tilmiz Elifbâ'ya yönlendirir; sekmeler hatasız", async () => {
   const a = openApp();
   assert.match(a.text(), /Hoş geldin/);
-  a.click("#first"); await tick();
-  assert.equal(a.ev("view"), "dersler");
-  assert.match(a.text(), /Tecvid nedir\?/);
-  assert.ok(a.ev("S.ls.giris.r"));
-  for (const t of ["calis", "dersler", "pratik", "gelisim", "ayarlar"]) { a.go(t); assert.ok(a.text().length > 50, t); }
+  assert.match(a.text(), /harekeli Arap harfleriyle okuyabiliyor musun/);
+  a.click("#wNo");
+  assert.ok(a.$('a[href^="https://mihenklabs.github.io/tilmiz/"]'));
+  a.click("#wAnyway"); await tick();
+  assert.equal(a.ev("lv.mode"), "les");
+  for (const t of ["dersler", "antrenman", "gelisim", "ayarlar", "sozluk"]) { a.go(t); assert.ok(a.text().length > 40, t); }
+  assert.equal(a.$$("nav.tabs a").length, 3);
   assert.deepEqual(a.errors, []);
   a.close();
 });
 
-test("dersler sırayla açılır; Ayarlar'dan kilit kapatılabilir", () => {
-  const a = openApp({ state: lessonState(["giris"]), hash: "dersler" });
-  assert.equal(a.ev("lessonUnlocked(LESSONS[1])"), false);
-  a.click('[data-les="1"]');
-  assert.equal(a.ev("dv.mode"), "hub"); // kilitli: açılmadı
-  a.ev("S.set.seq = false"); a.ev("render()");
-  assert.equal(a.ev("lessonUnlocked(LESSONS[5])"), true);
-  a.click('[data-les="5"]');
-  assert.equal(a.ev("dv.mode"), "lesson");
+test("kilitli derse dokununca onayla açılır; onaylanmazsa açılmaz", () => {
+  let ok = false;
+  const a = openApp({ state: st(), beforeParse: w => { w.confirm = () => ok; } });
+  assert.equal(a.ev("lesUnlocked(3)"), false);
+  a.click('[data-les="3"]');
+  assert.equal(a.ev("lv.mode"), "list");
+  ok = true; a.click('[data-les="3"]');
+  assert.equal(a.ev("lv.mode"), "les");
+  assert.equal(a.ev("S.unl[LES[3].id]"), 1);
+  a.close();
+});
+
+test("ustalık motoru: her birim art arda 2 doğru ister; yanlış birim sıfırlanır ve yeniden gelir; ders bitince sıradaki açılır", () => {
+  const a = openApp({ state: st() });
+  a.ev("goLesson(LIDX.nun3); lv.step = 99; render()");
+  a.ev("S.unl.nun3 = 1");
+  a.click("#lQuiz");
+  const n = a.ev("gq.units.length");
+  assert.ok(n >= 3);
+  // ilk soruyu yanlış cevapla: birim sıfırlanır, yeniden gelir
+  const u0 = a.ev("gq.cur.u.key");
+  assert.ok(answer(a, false));
+  assert.match(a.text(), /Yanlış|Doğru harf/);
+  assert.equal(a.ev("gq.cur.u.st"), 0);
+  assert.equal(a.ev("gq.cur.u.miss"), 1);
+  a.click("#qNext");
+  let guard = 0, sawAgain = false;
+  while (a.ev("!!gq") && guard++ < 100) { if (a.ev("gq.cur.u.key") === u0) sawAgain = true; answer(a, true); a.ev("quizNext()"); }
+  assert.ok(sawAgain, "yanlış birim yeniden soruldu");
+  assert.ok(guard >= 2 * n, "her birim en az iki kez soruldu");
+  assert.equal(a.ev("passed(LES[LIDX.nun3])"), true);
+  assert.match(a.text(), /Dersi bitirdin/);
   assert.deepEqual(a.errors, []);
   a.close();
 });
 
-test("ders alıştırması: 6/8 ile geçilir, sıradaki ders açılır, XP ve bilgiler tekrara eklenir", () => {
-  const a = openApp({ state: lessonState(["giris"]), hash: "dersler" });
-  a.ev("startLessonQuiz(0)");
-  for (let i = 0; i < 8; i++) { a.click(`[data-o="${a.ev("qz.cur.Q.o.findIndex(o => o.ok)")}"]`); a.click("#next"); }
-  assert.match(a.text(), /8\/8/);
-  assert.equal(a.ev("lessonPassed(LESSONS[0])"), true);
-  assert.equal(a.ev("lessonUnlocked(LESSONS[1])"), true);
-  assert.ok(a.ev("S.xp") >= 50 + 8 * 10 - 30);
-  assert.ok(a.ev("Object.keys(S.p).length") >= 4);
-  assert.ok(a.ev("S.bd.d1 && S.bd.tam1"));
-  assert.deepEqual(a.errors, []);
+test("önceki kart: cevaplanan soru salt okunur gösterilir, soruya dönülür", () => {
+  const a = openApp({ state: st({ set: { seq: false } }) });
+  a.ev("goLesson(LIDX.med1); lv.step = 99; render()"); a.click("#lQuiz");
+  answer(a, true); a.ev("quizNext()");
+  a.click("#qPrev");
+  assert.match(a.text(), /Önceki soru/);
+  assert.equal(a.$$("[data-qo]:not([disabled])").length, 0);
+  a.click("#qFwd");
+  assert.doesNotMatch(a.text(), /Önceki soru/);
   a.close();
 });
 
-test("ders alıştırmasında 5 doğru geçmez", () => {
-  const a = openApp({ state: lessonState(["giris"]), hash: "dersler" });
-  a.ev("startLessonQuiz(0)");
-  for (let i = 0; i < 8; i++) { const k = a.ev(`qz.cur.Q.o.findIndex(o => ${i < 5 ? "o.ok" : "!o.ok"})`); a.click(`[data-o="${k}"]`); a.click("#next"); }
-  assert.match(a.text(), /en az 6 doğru/);
-  assert.equal(a.ev("lessonPassed(LESSONS[0])"), false);
+test("derslerde kural adı sorulmaz; her birim geçerli bir soru üretir (tek doğru ya da boş olmayan dokunma hedefi)", () => {
+  const a = openApp({ state: st() });
+  const bad = a.ev(`(() => { const names = new Set(KR.map(r => r.ad)), out = []; for (const L of LES) for (const u of lessonUnits(L)) for (let i = 0; i < 6; i++) { const q = u.gen();
+    if (q.kind === "tap") { if (!q.targets.length) out.push(L.id + " boş hedef " + u.key); continue; }
+    if (q.opts.filter(o => o.ok).length !== 1) out.push(L.id + " doğru sayısı " + u.key);
+    if (new Set(q.opts.map(o => o.h)).size !== q.opts.length) out.push(L.id + " tekrar eden seçenek " + u.key);
+    for (const o of q.opts) if (names.has(o.h)) out.push(L.id + " kural adı: " + o.h);
+    if (/hangi (tecvid )?kural|hangi med|hangi idğâm/i.test(q.q)) out.push(L.id + " soru: " + q.q); } return out; })()`);
+  assert.deepEqual([...bad], []);
   a.close();
 });
 
-test("Çalış: yeni bilgi tanıtılır; yanlış bilinen birkaç soru sonra yeniden gelir, doğru bilinen o gün sorulmaz", () => {
-  const a = openApp({ state: Object.assign(lessonState(["nun1", "nun2"]), { set: { auto: false } }), hash: "calis" });
-  assert.equal(a.ev("cur.type"), "intro");
-  const first = a.ev("cur.id");
-  assert.match(a.text(), /Yeni bilgi/);
-  a.click("#start");
-  assert.deepEqual(JSON.parse(a.ev(`JSON.stringify(S.p["${first}"].slice(0, 1))`)), [1]);
-  // birkaç yeni bilgi tanıt, sonra ilki sorulunca yanlış cevapla
-  let wrongId = null, seenAgain = false;
-  for (let n = 0; n < 40; n++) {
-    const t = a.ev("cur.type");
-    if (t === "done") break;
-    if (t === "intro") { a.click("#start"); continue; }
-    const id = a.ev("cur.id");
-    if (!wrongId) { wrongId = id; answerWrong(a); assert.match(a.text(), /Yanlış/); a.click("#next"); continue; }
-    if (id === wrongId) { seenAgain = true; answerRight(a); a.click("#next"); continue; }
-    answerRight(a); a.click("#next");
+test("dokunma sorusu: doğru harf doğru, başka harf yanlış sayılır", () => {
+  const a = openApp({ state: st({ set: { seq: false } }) });
+  const ex = a.ev(`EXAMPLES.find(e => e.r === "kalkale_k" && e.ref === "113:1")`);
+  a.ev(`startQuiz({ title: "t", gen: () => exQ(EXAMPLES.find(e => e.r === "kalkale_k" && e.ref === "113:1")), back: () => {} })`);
+  assert.ok(ex);
+  assert.equal(a.ev("gq.cur.q.kind"), "tap");
+  const t = a.ev("gq.cur.q.targets[0]"), all = a.$$("[data-tap]").map(x => x.dataset.tap), wrong = all.find(x => x !== t);
+  a.click(`[data-tap="${wrong}"]`);
+  assert.match(a.text(), /Yanlış/);
+  assert.ok(a.$(".tk.ans"));
+  a.click("#qNext");
+  a.ev(`gq.cur = { q: exQ(EXAMPLES.find(e => e.r === "kalkale_k" && e.ref === "113:1")), a: null }; render()`);
+  a.click(`[data-tap="${t}"]`);
+  assert.match(a.text(), /Doğru!/);
+  a.close();
+});
+
+test("antrenman: karışık okuma açılan derslerden gelir; kuralı bul ve durak işaretleri çalışır; istatistik tutulur", () => {
+  const a = openApp({ state: st({ les: { nun1: { n: 0 }, isaret: { n: 0 } } }), hash: "antrenman" });
+  for (const id of ["karisik", "kural", "vakif"]) {
+    a.ev("av = { mode: 'hub' }; render()");
+    a.click(`[data-tm="${a.ev(`TR_MODES.findIndex(m => m.id === "${id}")`)}"]`);
+    for (let i = 0; i < 6; i++) { answer(a, true); a.ev("quizNext()"); }
+    a.click("#qEnd");
+    assert.equal(a.ev(`S.pr["${id}"].r`), 6, id);
   }
-  assert.ok(seenAgain, "yanlış bilinen öğe yeniden soruldu");
-  // kutu 3 ve üstüne çıkan öğeler bugün yeniden sorulmaz
-  const okToday = JSON.parse(a.ev("JSON.stringify(S.day.ok)"));
-  for (const id of okToday) assert.ok(a.ev(`S.p["${id}"][0]`) >= 3);
   assert.deepEqual(a.errors, []);
   a.close();
 });
 
-test("Bilmiyorum: yanlış sayılır, yıldız düşer, yeniden sorulur", () => {
-  const nm = Math.floor(Date.now() / 60000);
-  const st = Object.assign(lessonState(["kalkale"]), { p: { "kalkale:0": [6, nm - 5, 3, 0, nm - 3000] }, set: { daily: 0, auto: false } });
-  const a = openApp({ state: st, hash: "calis" });
-  assert.equal(a.ev("cur.id"), "kalkale:0");
-  a.click("#dunno");
-  assert.match(a.text(), /Bilmiyorum dedin/);
-  assert.equal(a.ev(`S.p["kalkale:0"][0]`), 5); // 3★ → 2★
-  assert.equal(a.ev(`S.p["kalkale:0"][3]`), 1);
-  assert.ok(a.ev(`retry.some(r => r.id === "kalkale:0")`));
-  a.close();
-});
-
-test("örnek sorusu: ayet işaretli yeriyle gösterilir, seçenekler aynı aileden", () => {
-  const a = openApp({ state: lessonState(["nun3"]), hash: "calis" });
-  const ex = a.ev(`ITEMS.find(i => i.type === "ex" && i.r === "iklab").id`);
-  a.ev(`cur = q(${JSON.stringify(ex)}); study()`);
-  assert.ok(a.$(".card .ayah .hl"));
-  const o = JSON.parse(a.ev("JSON.stringify(cur.Q.o.map(x => x.h))"));
-  assert.ok(o.includes("İklâb")); assert.equal(o.length, 4);
-  for (const x of o) assert.ok(["İzhâr", "İdğâm-ı me‘al-ğunne", "İdğâm-ı bilâ-ğunne", "İklâb", "İhfâ"].includes(x));
-  a.close();
-});
-
-test("günlük plan ve Ne çalışayım?", () => {
-  const a = openApp({ state: lessonState(["giris"]), hash: "calis" });
-  assert.match(a.text(), /Bugünün planı/);
-  assert.match(a.ev("suggest().why"), /yeni bilgi|tekrar/);
-  const b = openApp({ state: lessonState(["giris"], true), hash: "calis" });
-  b.ev("S.p = {}; S.ls = { giris: { r: 1, b: 8 } }; S.day = { d: dayStr(), n: 99, ok: [] };");
-  assert.match(b.ev("suggest().why"), /Sıradaki dersin: “Mahreç bölgeleri/);
-  a.close(); b.close();
-});
-
-test("pratik: kuralı bul açılan derslerin örneklerinden gelir ve istatistik tutar", async () => {
-  const a = openApp({ state: lessonState(["nun1", "nun2", "nun3", "nun4"]), hash: "pratik" });
-  a.ev(`PRAC[0].start()`);
-  assert.equal(a.ev("pv.mode"), "quiz");
-  const rules = JSON.parse(a.ev("JSON.stringify(qz.ids.map(id => ITEM[id].r))"));
-  assert.equal(rules.length, 10);
-  for (const r of rules) assert.ok(["izhar", "idgam_g", "idgam_bg", "iklab", "ihfa"].includes(r));
-  for (let i = 0; i < 10; i++) { a.click(`[data-o="${a.ev("qz.cur.Q.o.findIndex(o => o.ok)")}"]`); a.click("#next"); }
-  assert.equal(a.ev("S.md.kural.r"), 10);
-  assert.match(a.text(), /10\/10/);
+test("ayeti oku: ayet gösterilir, dikkat edilecek yerler açılır, doğru okunan ayet kaydedilir", () => {
+  const a = openApp({ state: st(), hash: "antrenman" });
+  a.click(`[data-tm="${a.ev(`TR_MODES.findIndex(m => m.id === "oku")`)}"]`);
+  a.click('[data-s="112"]');
+  assert.match(a.text(), /İhlâs 1/);
+  assert.ok(a.$("#rStart"));
+  a.click("#oShow");
+  assert.match(a.text(), /Dikkat edilecek yerler/);
+  assert.ok(a.$(".mushaf [class^='tj-']"));
+  a.click("#oOk");
+  assert.ok(a.ev(`S.oku["112:1"]`));
+  assert.match(a.text(), /İhlâs 2/);
   assert.deepEqual(a.errors, []);
   a.close();
 });
 
 test("renkli okuma: renkler, grup düğmeleri, kelimeye dokununca kurallar", () => {
-  const a = openApp({ hash: "pratik" });
-  a.click("#oku"); a.click('[data-s="113"]');
-  assert.match(a.text(), /Felak suresi/);
+  const a = openApp({ state: st(), hash: "antrenman" });
+  a.click(`[data-tm="${a.ev(`TR_MODES.findIndex(m => m.id === "renkli")`)}"]`);
+  a.click('[data-s="113"]');
   const colored = a.$$(".mushaf [class^='tj-']").length;
   assert.ok(colored > 10);
   a.click('[data-tg="med"]');
   assert.ok(a.$$(".mushaf [class^='tj-']").length < colored);
-  assert.equal(a.ev("S.set.tj.med"), false);
   const w = a.$$("[data-w]").find(x => x.textContent.normalize("NFD") === "شَرِّ".normalize("NFD"));
   a.click(w);
   assert.match(a.$("#wd").textContent, /Râ ince/);
-  assert.ok(a.ev("S.rd[113]"));
-  assert.deepEqual(a.errors, []);
   a.close();
 });
 
-test("yedek: dışa aktarılan durum geri yüklenince aynı ilerleme gelir", () => {
-  const a = openApp({ state: lessonState(["giris"], true) });
-  a.ev("S.xp = 777; save()");
-  const txt = a.ev(`JSON.stringify({ app: "tilmiz-tecvid", v: 1, S })`);
+test("Gelişim: seri, dersler, rozetler ve mozaik; tema rozetle açılır", () => {
+  const les = Object.fromEntries(["h1", "h2", "h3", "h4"].map(id => [id, { n: 1, ok: 1, at: "2026-12-10" }]));
+  const a = openApp({ state: st({ les }), hash: "gelisim" });
+  assert.match(a.text(), /4\/21/);
+  assert.ok(a.ev("S.bd.ilk && S.bd.sec_harf"));
+  assert.ok(a.$("svg.mosaic"));
+  a.click('[data-bd="ilk"]');
+  assert.ok(a.$(".bmodal"));
+  a.close();
+});
+
+test("sözlük: Türkçe ve Arapça arama, örnekler Tanzil metninden", () => {
+  const a = openApp({ state: st(), hash: "sozluk" });
+  a.ev("dq = 'ihfa'; dictView()");
+  assert.match(a.text(), /İhfâ/);
+  a.ev("dq = 'إخفاء'; dictView()");
+  assert.match(a.text(), /İhfâ/);
+  assert.doesNotMatch(a.text(), /\[\[/);
+  a.close();
+});
+
+test("yedek: dışa aktarılan durum geri yüklenir; başka dosya reddedilir", () => {
+  const a = openApp({ state: st({ les: { h1: { n: 1, ok: 1 } } }) });
+  const txt = a.ev("exportText()");
   const b = openApp();
-  assert.equal(b.ev(`restoreBackup(${JSON.stringify(txt)})`), true);
-  assert.equal(b.ev("S.xp"), 777);
-  assert.equal(b.ev("lessonPassed(LESSONS[0])"), true);
-  assert.equal(JSON.parse(b.window.localStorage.getItem("tilmiz-tecvid-v1")).xp, 777);
-  assert.equal(b.ev(`restoreBackup('{"app":"baska"}')`), false);
-  assert.deepEqual(b.errors, []);
+  assert.equal(b.ev(`importText(${JSON.stringify(txt)})`), null);
+  assert.equal(b.ev("passed(LES[0])"), true);
+  assert.match(b.ev(`importText('{"app":"baska"}')`), /değil/);
   a.close(); b.close();
 });
 
-test("bütün dersler ve bütün öğe soruları hatasız üretilir; her soruda tek doğru", () => {
-  const a = openApp({ state: lessonState([], false) });
-  assert.ok(a.ev("ITEMS.length") > 300);
-  assert.equal(a.ev("EXAMPLES.length"), a.ev("DATA('ornekler').length"));
-  const bad = a.ev(`ITEMS.filter(it => { for (let i = 0; i < 5; i++) { const q = makeQ(it); if (!q || q.o.filter(o => o.ok).length !== 1 || q.o.length < 2 || new Set(q.o.map(o => o.h)).size !== q.o.length) return true; } return false; }).map(i => i.id)`);
-  assert.deepEqual([...bad], []);
-  // derslerdeki Kur'an alıntıları çözülmüş (işaretli span)
-  a.ev("S.set.seq = false");
-  for (let k = 0; k < a.ev("LESSONS.length"); k++) { a.ev(`dv = { mode: "lesson", k: ${k}, step: 99 }; view = "dersler"; render()`); assert.doesNotMatch(a.text(), /\[\[/); }
+test("1. sürüm kaydı taşınır: 8'de 6 ile geçilen dersler tamam, yıldızlı tekrar ve XP silinir", () => {
+  const old = { v: 1, xp: 500, p: { "nun1:0": [5, 0, 1, 0] }, ls: { nun1: { r: 1, b: 7 }, nun2: { r: 1, b: 3 }, giris: { r: 1, b: 8 } }, md: { kural: { r: 9, w: 1 } }, streak: { last: "2026-12-09", c: 2 } };
+  const a = openApp({ state: old });
+  assert.equal(a.ev("S.v"), 2);
+  assert.equal(a.ev("passed(LES[LIDX.nun1])"), true);
+  assert.equal(a.ev("passed(LES[LIDX.nun2])"), false);
+  assert.equal(a.ev("S.xp"), undefined);
+  assert.equal(a.ev("S.p"), undefined);
+  assert.equal(a.ev("S.pr.kural.r"), 9);
   assert.deepEqual(a.errors, []);
   a.close();
 });
 
-test("rozetler ve gelişim ekranı", () => {
-  const a = openApp({ state: Object.assign(lessonState(["giris", "mahrec1", "mahrec2", "mahrec3", "sifat1", "sifat2"], true), { xp: 600 }), hash: "gelisim" });
-  a.ev("save()");
-  assert.ok(a.ev("S.bd.grp_harf && S.bd.xp500 && S.bd.d6"));
-  assert.match(a.text(), /Rozetler/);
-  assert.match(a.text(), /6\/23/);
+test("hatırlatmalar: ders yokken plan boş; ders başlayınca 14 günlük plan, sessiz saat dışında", () => {
+  const a = openApp({ state: st() });
+  assert.equal(a.ev("buildPlan().length"), 0);
+  a.ev("S.les.h1 = { n: 0 }; S.streak = { last: dayStr(new Date(Date.now() - 864e5)), c: 3 }");
+  const plan = a.ev("buildPlan()");
+  assert.ok(plan.length >= 5);
+  for (const p of plan) { const m = new Date(p.at).getHours() * 60 + new Date(p.at).getMinutes(); assert.ok(m >= 8 * 60 && m < 21 * 60, "sessiz saat: " + p.title); }
+  a.go("ayarlar");
+  assert.match(a.text(), /Hatırlatmalar/);
   a.close();
 });

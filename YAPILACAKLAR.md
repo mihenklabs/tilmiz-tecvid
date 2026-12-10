@@ -1,6 +1,6 @@
 # Yapılacaklar: 2. büyük düzenleme
 
-Kullanıcının telefonda denedikten sonraki geri bildirimi (9 Aralık 2026). **Kullanıcı “başla” demeden yapılmaz.**
+Kullanıcının telefonda denedikten sonraki geri bildirimi (9 Aralık 2026). **10 Aralık 2026'da yapıldı** (kullanıcı “başla” dedi; ek istek: Osmanlıca'nın sadeliği, Tilmiz'in kapsamı: bildirimler, açılış).
 Sıra, sonraki adımların öncekilere dayanmasına göre konuldu. Her adım bitince test, derleme, commit ve push yapılır
 (push siteyi ve telefondaki uygulamayı günceller).
 
@@ -74,3 +74,12 @@ nasıl okunur, nerede uzatılır, nerede genizden okunur, nerede durulur. Genel 
 24. Rozetler Osmanlıca’daki düzene göre güncellenir; testler yeni akışa göre yeniden yazılır; CLAUDE.md güncellenir.
 25. Android tarafında değişiklik gerekmez (mikrofon izni TWA’da Chrome üzerinden istenir); yalnızca site güncellenir.
     Gerçek telefonda mikrofon ve ses paketi denenir.
+
+## Durum (10 Aralık 2026)
+- ✅ A (sadeleştirme), B (3 sekme, kilit onayı, Gelişim, önceki kart, sözlük), C (ustalık motoru), D (okuma soruları), G (antrenman), F 1. adım
+  (Ayeti oku: kaydet ve dinle), hatırlatmalar ve açılış sorusu. Testler 29/29.
+- ⏳ E (seslendirme): araştırma `docs/arastirma/ses-ve-tanima.md`. Ses dosyalarını barındırmaya izin veren kaynak bulunamadı.
+  **Kullanıcı kararı gerekiyor**: (a) bir hâfızın uygulama için izinli kaydı, (b) Husarî öğretici kıraati vb. için kayıt sahibinden yazılı izin,
+  (c) Quran Foundation geliştirici hesabı (yalnızca kullanıcı cihazına indirme). Kelime zamanlaması: quran-align (CC BY 4.0) uygun.
+- ⏳ F 2. adım: HisnLabs/tajweed-v2 (Apache-2.0, ONNX int8 23 MB) ile isteğe bağlı indirilen cihaz içi telaffuz kontrolü denemesi; sonuçlar “öneri” olarak.
+- ⏳ Play'de bildirimler için yeni Android paketi (enableNotifications ve gerekirse Tilmiz'deki yerel hatırlatma köprüsü); kullanıcı şifreyle derler.

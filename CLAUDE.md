@@ -9,15 +9,17 @@ Geliştirici Mihenk Labs. Lisans GPL-3.0-or-later. Şifre ya da anahtarlar asla 
 
 ### Depo yapısı
 - `src/index.html` (şablon), `src/style.css`, `src/app.js` (arayüz ve öğrenme motoru), `src/tecvid.js` (tecvid çözümleyici, `TJ`),
-  `src/ses.js` (ses paketi altyapısı, `SES`). Derlemede tecvid → ses → app sırasıyla tek betik olur. Veri `DATA("ad")` ile okunur.
-- `data/*.json`: `quran` (Tanzil metni), `kurallar` (30 kural: ad, grup, ders, kısa açıklama, şık olarak kullanılacak yanlış kurallar `sec`),
-  `ornekler` (193 doğrulanmış örnek: [kural, "sure:ayet", kelime]), `dersler` (4 grup, 23 ders: adımlar `adim`, sorular `sor`, üretilen sorular `gen`),
-  `harfler` (17 mahreç, 28 harf, sıfat grupları), `vakif` (Medine ve Türkiye mushafı işaretleri, sekte yerleri).
+  `src/ses.js` (ses paketi altyapısı, `SES`), `src/notify.js` (hatırlatmalar), `src/nudge.js` (bildirim izni / değerlendirme kartı; ikisi Osmanlıca'dan, o da Tilmiz'den).
+  Derlemede tecvid → ses → notify → nudge → app sırasıyla tek betik olur. Veri `DATA("ad")` ile okunur.
+- `data/*.json`: `quran` (Tanzil metni), `kurallar` (30 kural: ad, grup, ders, kısa açıklama, Kuralı bul şıkları `sec`; renkli okuma, sözlük ve özetlerde kullanılır),
+  `ornekler` (193 doğrulanmış örnek: [kural, "sure:ayet", kelime]), `dersler` (5 bölüm, 21 ders: anlatım `adim`, soru birimleri `units`),
+  `okunus` (35 elle yazılmış Latin harfli okunuş sorusu: doğru + tek tecvid hatasıyla ayrılan yanlışlar), `sozluk` (32 tecvid terimi),
+  `vakif` (Medine ve Türkiye mushafı işaretleri, sekte yerleri). `docs/arastirma/ses-ve-tanima.md`: ses kaynağı ve telaffuz modeli araştırması.
 - `app.config.json`: ad, kısa ad, geliştirici, GitHub kullanıcısı/depo (`tilmiz-tecvid`), paket kimliği, iletişim, `sesUrl` (boş).
   Metinlerde `{{APP_NAME}}`, `{{SES_URL}}` vb. yer tutucular derlemede doldurulur.
 - `tools/build.mjs` → `dist/tilmiz-tecvid.html` (tek dosya, yazı tipleri gömülü) ve `dist/site/` (PWA, içerik özetli dosya adları, otomatik sürümlenen service worker).
   `tools/quran-import.mjs` (Tanzil → data/quran.json), `tools/fonts.mjs` (@fontsource → src/fonts), `tools/icons.mjs` (PNG simgeler), `tools/serve.mjs` (yerel sunucu, 8095; launch.json "site").
-- `test/`: node:test + jsdom (27 test). `npm test` derler ve çalıştırır; `.githooks/pre-commit` commit öncesi çalıştırır (`git config core.hooksPath .githooks` yapıldı).
+- `test/`: node:test + jsdom (29 test). `npm test` derler ve çalıştırır; `.githooks/pre-commit` commit öncesi çalıştırır (`git config core.hooksPath .githooks` yapıldı).
 - `kaynak/` (git dışı): indirilen Tanzil dosyası `tanzil-uthmani-1.1.txt`; varsa bir test quran.json'un birebir aynı olduğunu denetler.
 - Node bash'te PATH'te değil: `export PATH="/c/Program Files/nodejs:$PATH"`. Windows'ta Python ile dosya yazarken `newline=""`.
 
@@ -36,20 +38,34 @@ Geliştirici Mihenk Labs. Lisans GPL-3.0-or-later. Şifre ya da anahtarlar asla 
 - Amme cüzünün bütün çıktısı kural kural gözden geçirildi (8 Aralık 2026). `ornekler.json`'daki her örnek elle seçildi ve test çözümleyicinin aynı kuralı bulduğunu denetler.
   Çözümleyici değişince tecvid testleri ve örnekler birlikte kontrol edilmeli. Hoca kontrolü önerilir.
 
-### Özellikler (jsdom testleriyle denendi)
-- Dört sekme: Çalış / Dersler / Pratik / Gelişim; ⚙ Ayarlar.
-- Öğe bazlı yıldızlı aralıklı tekrar (Tilmiz ile aynı kurallar: kutu 1–8, 1–4★, aralıklar 1 dk … 60 gün; doğru bilinen o gün sorulmaz, yanlış/“Bilmiyorum”
-  bir kademe düşer ve 3 soru sonra yeniden gelir). Öğeler (~330): elle yazılmış sorular, üretilen sorular (harf mahreci, sıfat grubu, nûn kuralı, kamerî/şemsî, vakıf işareti)
-  ve örnekler (ayette işaretli yer → hangi kural; şıklar kuralın `sec` listesinden, aynı yerde doğru olamayacak kurallar).
-- Yeni bilgiler yalnızca açılmış derslerden, günlük sınır (varsayılan 8) ile gelir. Ders alıştırması (8 soru, 6/8 geçer) bilgileri tekrara ekler.
-- Dersler sırayla açılır; Ayarlar → “Dersleri sırayla aç” kapatılabilir.
-- Günlük plan (tekrar, yeni bilgi, ders/pratik) ve “Ne çalışayım?”; XP (günlük hedef), seri, 53 rozet; yedekle/geri yükle (JSON dosyası); sıfırla; tema.
-- Pratik: Renkli okuma (Fâtiha + Amme; grup düğmeleri; kelimeye dokununca kurallar), Kuralı bul (grup seçimli), Vakıf işaretleri, Harf bilgisi.
-- Ses: cihaz TTS'i kullanılmaz, uygulama sessiz çalışır. `src/ses.js` ileride ses paketi için hazır (index.json + dosyalar, Cache Storage
-  `tilmiz-tecvid-ses-v1`; anahtarlar `ayet:s:a`, `harf:X`). `sesUrl` doldurulunca Ayarlar'da indirme düğmesi çıkar; dinle düğmeleri henüz arayüze eklenmedi (SES.has ile eklenecek).
+### Özellikler: 2. düzenleme (10 Aralık 2026, kullanıcı geri bildirimi; jsdom testleriyle denendi)
+Kurgu Tilmiz Osmanlıca'dan (sadelik), kapsam Tilmiz'den (hatırlatmalar, sözlük). Hedef **doğru okumak**; kural adı ezberletilmez.
+- **3 sekme: Dersler · Antrenman · Gelişim**; üstte kâmus (tecvid sözlüğü) ve ⚙. Çalış sekmesi, yıldızlı aralıklı tekrar, XP ve günlük plan kaldırıldı.
+- **Açılış**: “Kur’an’ı harekeli okuyabiliyor musun?”; hayırsa Tilmiz’in Elifbâ bölümüne bağlantı ya da “Yine de başla”.
+- **Dersler** (5 bölüm, 21 ders): Harflerin okunuşu (boğaz harfleri; ق/ك, peltek ve ıslıklı; kalın-ince; dudak ve ğunne), Nûn ve mîm, Uzatmalar,
+  Kalkale-kalın/ince okuma, Durma ve başlama. Kuram (sıfat adları, lahn türleri, mahreç numaraları, vakıf türü adları) çıkarıldı.
+  Sırayla açılır; kilitli derse dokununca onayla açılır (`S.unl`); Ayarlar'dan kilit kapatılabilir.
+- **Ustalık motoru** (Osmanlıca'daki): ders, her birim art arda 2 kez doğru cevaplanınca biter; yanlış birim sıfırlanır, 2 soru sonra yeniden gelir;
+  ilerleme çubuğu; doğruda kendiliğinden geçiş, yanlışta “Devam”; “Önceki” ile cevaplanmış kartlara salt okunur bakılır; “Bilmiyorum”.
+- **Okuma soruları** (`exQ` ve diğerleri, src/app.js): harfe dokun (uzatılan / ğunneli / okunmayan / kalkale yapılan / her zaman kalın harf;
+  doğru yerler çözümleyiciden), “işaretli nûn/mîm nasıl okunur?” (okunuş tarifleriyle), “ne kadar uzatılır?” (2 / 4–5 / 6 / durunca 2-4-6),
+  râ ve lafzatullah kalın/ince, lâm okunur mu, Latin harfli okunuş (okunus.json), benzer harf ayırt etme (tarifle), durunca nasıl bitirilir, durak işaretleri.
+  Test: derslerde hiçbir şık kural adı değil, her birim geçerli soru üretir.
+- **Antrenman**: Karışık okuma (açılan derslerin birimleri, zorlanılanlar `S.err` ağırlıklı), Ayeti oku (sesli oku, MediaRecorder ile kaydet ve
+  dinle, yalnızca bellekte; sonra kurallara göre renkli metin ve dikkat edilecek yerler, “Doğru okudum / Zorlandım” → `S.oku`), Renkli okuma,
+  Kuralı bul (kural adı soran tek yer, yan etkinlik), Durak işaretleri.
+- **Gelişim** (Osmanlıca'daki gibi): seri, ders, rozet sayıları; bugünün ve 30 günün doğru cevapları; bölüm çubukları; okuma; 51 rozet,
+  mozaik, rozet penceresi, rozetle açılan 7 tema; zorlandığın yerler.
+- **Hatırlatmalar** (notify.js): alışkanlığa göre günde en çok bir, sessiz saatler, seri hatırlatması; PWA'da service worker periyodik eşitlemesiyle.
+  Play (TWA) uygulamasında çalışması için yeni Android paketi gerekir (twa-manifest `enableNotifications: true` yapıldı; Tilmiz'deki yerel
+  AlarmManager köprüsü henüz eklenmedi). Bildirim izni kartı (nudge.js) Dersler ekranında.
+- Kayıt `v: 2`, anahtar `tilmiz-tecvid-v1`; 1. sürüm kaydı `normalize` ile taşınır (8'de 6 ile geçilen dersler tamam; S.p, xp silinir). Yedek/geri yükleme, sıfırlama, tema.
+- **Ses**: cihaz TTS'i yok. Hâfız okuyuşu için izinli kayıt gerekiyor (araştırma: ses dosyalarını barındırma izni olan kaynak bulunamadı;
+  kelime zamanlaması quran-align CC BY 4.0 uygun). `SES` hazır; `sesUrl` + paket gelince “Hâfızdan dinle” düğmeleri kendiliğinden görünür
+  (anahtarlar `ayet:<s>:<a>`). Otomatik telaffuz kontrolü için aday HisnLabs/tajweed-v2 (Apache-2.0, ONNX 23 MB), henüz eklenmedi.
 
 ## Sıradaki iş
-**`YAPILACAKLAR.md` (9 Aralık 2026 kullanıcı geri bildirimi, 2. büyük düzenleme): kullanıcı “başla” deyince sırayla yapılır.**
+**`YAPILACAKLAR.md`**: 2. düzenleme 10 Aralık 2026'da yapıldı; kalanlar orada “Kalanlar” başlığında (ses izni kullanıcı kararı bekliyor).
 
 ## Durum (9 Aralık 2026)
 - ✅ İlk sürüm 0.1.0, testler geçiyor, tarayıcıda (375 px) kontrol edildi.

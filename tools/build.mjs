@@ -12,9 +12,9 @@ const read = p => fs.readFileSync(r(p), "utf8");
 const hash = s => crypto.createHash("sha256").update(s).digest("hex").slice(0, 10);
 const cfg = JSON.parse(read("app.config.json"));
 const pkgVersion = JSON.parse(read("package.json")).version;
-export const DATA_ORDER = ["quran", "kurallar", "ornekler", "dersler", "harfler", "vakif"];
+export const DATA_ORDER = ["quran", "kurallar", "ornekler", "dersler", "vakif", "okunus", "sozluk"];
 // src/tecvid.js (çözümleyici) ve src/ses.js (ses paketi) uygulamadan önce eklenir
-const MODS = ["tecvid", "ses", "app"];
+const MODS = ["tecvid", "ses", "notify", "nudge", "app"];
 
 export function loadParts() {
   const tpl = read("src/index.html");
@@ -26,7 +26,7 @@ export function loadParts() {
   return { tpl, css, js, data, fontCss };
 }
 const names = s => s.replaceAll("{{APP_NAME}}", cfg.name).replaceAll("{{APP_SHORT}}", cfg.shortName).replaceAll("{{DEV_NAME}}", cfg.developer)
-  .replaceAll("{{GITHUB_USER}}", cfg.githubUser).replaceAll("{{REPO}}", cfg.repo).replaceAll("{{TAGLINE}}", cfg.tagline)
+  .replaceAll("{{GITHUB_USER}}", cfg.githubUser).replaceAll("{{REPO}}", cfg.repo).replaceAll("{{TAGLINE}}", cfg.tagline).replaceAll("{{PACKAGE_ID}}", cfg.packageId)
   .replaceAll("{{SES_URL}}", cfg.sesUrl || "").replaceAll("{{CONTACT_EMAIL}}", cfg.contactEmail || "").replaceAll("{{VERSION}}", pkgVersion);
 const fill = (tpl, head, scripts) => tpl.replace("<!-- @head -->\n", head).replace("<!-- @scripts -->\n", scripts);
 const safe = s => s.replace(/<\/(script)/gi, "<\\/$1");
@@ -95,7 +95,7 @@ export function buildTwa(out = r("dist/twa/twa-manifest.json")) {
     packageId: cfg.packageId, host, name: cfg.name, launcherName: cfg.shortName,
     display: "standalone", orientation: "portrait", themeColor: cfg.themeColor, themeColorDark: "#13181D",
     navigationColor: cfg.themeColor, navigationColorDark: "#13181D", navigationDividerColor: cfg.themeColor, navigationDividerColorDark: "#13181D",
-    backgroundColor: "#F1EFE9", enableNotifications: false, splashScreenFadeOutDuration: 300, startUrl: `/${cfg.repo}/`,
+    backgroundColor: "#F1EFE9", enableNotifications: true, splashScreenFadeOutDuration: 300, startUrl: `/${cfg.repo}/`,
     iconUrl: base + "icons/icon-512.png", maskableIconUrl: base + "icons/maskable-512.png", monochromeIconUrl: base + "icons/icon-192.png",
     webManifestUrl: base + "manifest.webmanifest", fallbackType: "customtabs",
     appVersion: pkgVersion, appVersionCode: maj * 10000 + min * 100 + pat,

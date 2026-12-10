@@ -7,7 +7,7 @@
   {"id":"izhar_s","ad":"İzhâr-ı şefevî","grup":"mim","ders":"mim","sec":["ihfa_s","idgam_mim","ihfa"],"kisa":"Mîm-i sâkinden sonra ب ve م dışında bir harf gelir; mîm açık okunur."},
   {"id":"ihfa_s","ad":"İhfâ-i şefevî","grup":"mim","ders":"mim","sec":["izhar_s","idgam_mim","iklab"],"kisa":"Mîm-i sâkinden sonra ب gelir; mîm dudaklar hafifçe kapanarak ğunneyle gizlenir."},
   {"id":"idgam_mim","ad":"İdğâm-ı misleyn (mîm)","grup":"mim","ders":"mim","sec":["izhar_s","ihfa_s","ihfa"],"kisa":"Mîm-i sâkinden sonra م gelir; iki mîm birleşir, şeddeli ve ğunneli okunur."},
-  {"id":"gunne","ad":"Ğunne","grup":"mim","ders":"gunne","sec":["izhar","ihfa","iklab"],"kisa":"Şeddeli nûn (نّ) ve şeddeli mîm (مّ) genizden ğunneyle okunur."},
+  {"id":"gunne","ad":"Ğunne","grup":"mim","ders":"h4","sec":["izhar","ihfa","iklab"],"kisa":"Şeddeli nûn (نّ) ve şeddeli mîm (مّ) genizden ğunneyle okunur."},
   {"id":"idgam_misl","ad":"İdğâm-ı misleyn","grup":"mim","ders":"gunne","sec":["idgam_mutecanis","idgam_mutekarib"],"kisa":"Aynı iki harf yan yana gelir; ilki sakin, ikincisine katılır."},
   {"id":"idgam_mutecanis","ad":"İdğâm-ı mütecâniseyn","grup":"mim","ders":"gunne","sec":["idgam_misl","idgam_mutekarib"],"kisa":"Mahreçleri aynı, sıfatları farklı iki harf: ilki sakin, ikincisine katılır (د-ت, ت-ط, ذ-ظ, ث-ذ, ب-م)."},
   {"id":"idgam_mutekarib","ad":"İdğâm-ı mütekâribeyn","grup":"mim","ders":"gunne","sec":["idgam_misl","idgam_mutecanis"],"kisa":"Mahreçleri ve sıfatları yakın iki harf: ilki sakin, ikincisine katılır (ل-ر, ق-ك)."},
