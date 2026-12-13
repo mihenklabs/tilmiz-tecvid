@@ -539,7 +539,7 @@ function readView() {
     app.querySelectorAll(".w.sel").forEach(x => x.classList.remove("sel"));
     const el = app.querySelector(`[data-w="${key}"]`); if (el) el.classList.add("sel");
     const wd = $("#wd"); wd.hidden = false;
-    wd.innerHTML = `<div class="ar" lang="ar">${A.an.words[wi].t}</div><div class="mut">${esc(Q.names[s])} ${k + 1}</div>${uniq.length ? `<ul>${uniq.map(r => `<li><b class="tj-${RCLS[r]}">${esc(RULE[r].ad)}</b>: ${rich(esc(RULE[r].kisa))}</li>`).join("")}</ul>` : `<p class="mut">Bu kelimede renklendirilen bir kural yok.</p>`}${sesBtn("ayet:" + s + ":" + (k + 1))}`;
+    wd.innerHTML = `<div class="ar" lang="ar">${A.an.words[wi].t}</div><div class="mut">${esc(Q.names[s])} ${k + 1}</div>${uniq.length ? `<ul>${uniq.map(r => `<li><i class="dot" style="background:var(--c-${RCLS[r]})"></i><b>${esc(RULE[r].ad)}</b>: ${rich(esc(RULE[r].kisa))}</li>`).join("")}</ul>` : `<p class="mut">Bu kelimede renklendirilen bir kural yok.</p>`}${sesBtn("ayet:" + s + ":" + (k + 1))}`;
   };
   app.querySelectorAll("[data-w]").forEach(el => el.onclick = () => { av.sel = el.dataset.w; showWord(av.sel); });
   if (av.sel) showWord(av.sel);
@@ -589,7 +589,7 @@ function okuView() {
     <p class="sub">Ayeti önce kendin, sesli ve tecvidle oku.</p>
     <div class="mushaf">${A.b ? `<span class="ar bsm" lang="ar">${A.b}</span>` : ""}<span class="ar" lang="ar">${av.show ? ayahHtml(an, clsOf(an, S.set.tj)) : ayahHtml(an, () => "")}</span></div>
     <div class="rec">${rec.on ? `<button class="btn primary" id="rStop"><span class="live">●</span> Kaydı bitir</button>` : `<button class="btn" id="rStart">🎙 Sesimi kaydet</button>`}${rec.url ? `<button class="btn" id="rPlay">▶ Kendi sesim</button>` : ""}${sesBtn("ayet:" + ref)}</div>
-    ${av.show ? `<div class="box"><h3>Dikkat edilecek yerler</h3>${uniq.length ? `<ul>${uniq.map(r => `<li><b class="tj-${RCLS[r]}">${esc(RULE[r].ad)}</b>: ${rich(esc(RULE[r].kisa))}</li>`).join("")}</ul>` : `<p class="mut">Bu ayette özel bir kural yok; harfleri doğru söylemeye dikkat et.</p>`}</div>
+    ${av.show ? `<div class="box"><h3>Dikkat edilecek yerler</h3>${uniq.length ? `<ul>${uniq.map(r => `<li><i class="dot" style="background:var(--c-${RCLS[r]})"></i><b>${esc(RULE[r].ad)}</b>: ${rich(esc(RULE[r].kisa))}</li>`).join("")}</ul>` : `<p class="mut">Bu ayette özel bir kural yok; harfleri doğru söylemeye dikkat et.</p>`}</div>
       <div class="row"><button class="btn" id="oHard">Zorlandım</button><button class="btn primary" id="oOk">Doğru okudum</button></div>` : `<div class="row"><button class="btn primary" id="oShow">Okudum, dikkat edilecek yerleri göster</button></div>`}
     <p class="note mut">Kayıt yalnızca bu ekranda, telefonunun belleğinde tutulur; hiçbir yere gönderilmez ve sonraki ayete geçince silinir.${SES.ready() ? "" : " Hâfız okuyuşu ses paketi hazırlanınca eklenecek."}</p>`;
   $("#back").onclick = () => { recClear(); av = { mode: "okuSec" }; render(); };

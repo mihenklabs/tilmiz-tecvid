@@ -17,6 +17,7 @@ jobs:
         with: { node-version: 24 }
       - run: npm ci
       - run: npm test
+      - run: node test/ui/ekran.mjs   # gerçek tarayıcıda taşma, %200 yazı, dokunma alanı, renk karşıtlığı
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist/site }
   deploy:

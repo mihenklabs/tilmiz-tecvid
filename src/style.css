@@ -358,3 +358,8 @@ details.rewards[open] .rwbody{animation:rwgrow .3s ease-out;transform-origin:top
 .bulw .twd:hover{background:rgba(31,122,98,.15)}
 .bulw .twd.ok{background:#bfe8d6}.bulw .twd.no{background:#f4c4bf}.bulw .twd.ans{background:#bfe8d6;outline:2px dashed #1E7A62}
 .bulw.done .twd{cursor:default}
+/* Ekran testi düzeltmeleri (%200 yazı, 320 px): başlık satırı kayar, ders satırı metni sarılır, küçük açılır başlıklar 44 px */
+.top{flex-wrap:wrap}.top .brand,.top h2{min-width:0}.hdi{margin-left:auto}
+.hub>span:last-child{min-width:0;overflow-wrap:anywhere}
+.bkp summary,.set details>summary{min-height:44px;display:flex;align-items:center}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:6px;vertical-align:middle}

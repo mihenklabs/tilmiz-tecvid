@@ -1,12 +1,12 @@
 // ================= DEĞERLENDİRME VE BİLDİRİM HATIRLATMASI (Tilmiz'den uyarlandı) =================
 // - Kullanım süresi: ekran açıkken ve son 2 dakikada dokunulduysa her dakika S.use bir artar.
-// - Değerlendirme: yalnızca Play sürümünde, 45 dakikadan sonra bir kez. Android uygulaması Google'ın
+// - Değerlendirme: yalnızca Play sürümünde, 60 dakikadan sonra bir kez. Android uygulaması Google'ın
 //   uygulama içi değerlendirme penceresini destekliyorsa (yerel köprü "caps" ile bildirir) bitiş ekranında
 //   doğrudan o açılır; Google kuralı gereği önüne soru ya da düğme konmaz. Desteklemiyorsa bir kez kart
 //   çıkar, düğme Play Store sayfasını açar (yıldız ve yorum orada).
 // - Bildirim izni: izin yoksa üç günde bir ana ekranda kart; "Bir daha gösterme" ile kalıcı kapanır.
 
-const USE_REVIEW = 45;      // dk
+const USE_REVIEW = 60;      // dk (Tilmiz ile aynı: 1 saat kullanımdan sonra bir kez)
 const NQ_EVERY = 3;         // gün
 const PLAY_ID = "{{PACKAGE_ID}}";
 let lastTouch = 0, natCaps = {};
