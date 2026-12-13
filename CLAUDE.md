@@ -19,6 +19,12 @@ Geliştirici Mihenk Labs. Lisans GPL-3.0-or-later. Şifre ya da anahtarlar asla 
   Metinlerde `{{APP_NAME}}`, `{{SES_URL}}` vb. yer tutucular derlemede doldurulur.
 - `tools/build.mjs` → `dist/tilmiz-tecvid.html` (tek dosya, yazı tipleri gömülü) ve `dist/site/` (PWA, içerik özetli dosya adları, otomatik sürümlenen service worker).
   `tools/quran-import.mjs` (Tanzil → data/quran.json), `tools/fonts.mjs` (@fontsource → src/fonts), `tools/icons.mjs` (PNG simgeler), `tools/serve.mjs` (yerel sunucu, 8095; launch.json "site").
+- `test/ui/ekran.mjs` (Tilmiz'den): gerçek tarayıcıda (Chrome/Edge başsız) 14 ekran × 320/412 px × %100/%200 yazı × açık/koyu; taşma, form yazısı,
+  dokunma alanı (ana düğme ≥44 px), renk karşıtlığı. `npm run test:ui`; Pages iş akışında da çalışır.
+- `tools/assets/magaza.mjs` → `store/` (Play simgesi, 1024x500 tanıtım görseli, 6 ekran görüntüsü 1080×1920). Metinler `docs/magaza-metinleri.md`,
+  Play beyan taslağı `docs/play-beyanlari.md`. `tools/hoca-paketi.mjs [bolme-raporu.json]` → `docs/hoca-paketi.html` (yazdırılabilir hoca kontrol paketi).
+- `android/` + `tools/android/integrate.mjs`: Tilmiz'in yerel hatırlatma köprüsü (PlanBridge postMessage + AlarmManager; widget yok); `aab.ps1` çağırır,
+  AAB'nin imzasını (META-INF + yükleme anahtarı parmak izi) denetler.
 - `test/`: node:test + jsdom (34 test). `npm test` derler ve çalıştırır; `.githooks/pre-commit` commit öncesi çalıştırır (`git config core.hooksPath .githooks` yapıldı).
 - `kaynak/` (git dışı): indirilen Tanzil dosyası `tanzil-uthmani-1.1.txt`; varsa bir test quran.json'un birebir aynı olduğunu denetler.
 - Node bash'te PATH'te değil: `export PATH="/c/Program Files/nodejs:$PATH"`. Windows'ta Python ile dosya yazarken `newline=""`.
