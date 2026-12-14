@@ -22,7 +22,7 @@ Geliştirici Mihenk Labs. Lisans GPL-3.0-or-later. Şifre ya da anahtarlar asla 
 - `test/ui/ekran.mjs` (Tilmiz'den): gerçek tarayıcıda (Chrome/Edge başsız) 14 ekran × 320/412 px × %100/%200 yazı × açık/koyu; taşma, form yazısı,
   dokunma alanı (ana düğme ≥44 px), renk karşıtlığı. `npm run test:ui`; Pages iş akışında da çalışır.
 - `tools/assets/magaza.mjs` → `store/` (Play simgesi, 1024x500 tanıtım görseli, 6 ekran görüntüsü 1080×1920). Metinler `docs/magaza-metinleri.md`,
-  Play beyan taslağı `docs/play-beyanlari.md`. `tools/hoca-paketi.mjs [bolme-raporu.json]` → `docs/hoca-paketi.html` (yazdırılabilir hoca kontrol paketi).
+  Play beyan taslağı `docs/play-beyanlari.md`.
 - `android/` + `tools/android/integrate.mjs`: Tilmiz'in yerel hatırlatma köprüsü (PlanBridge postMessage + AlarmManager; widget yok); `aab.ps1` çağırır,
   AAB'nin imzasını (META-INF + yükleme anahtarı parmak izi) denetler.
 - `test/`: node:test + jsdom (34 test). `npm test` derler ve çalıştırır; `.githooks/pre-commit` commit öncesi çalıştırır (`git config core.hooksPath .githooks` yapıldı).
@@ -66,8 +66,7 @@ Kurgu Tilmiz Osmanlıca'dan (sadelik), kapsam Tilmiz'den (hatırlatmalar, sözl�
 - **Gelişim** (Osmanlıca'daki gibi): seri, ders, rozet sayıları; bugünün ve 30 günün doğru cevapları; bölüm çubukları; okuma; 51 rozet,
   mozaik, rozet penceresi, rozetle açılan 7 tema; zorlandığın yerler.
 - **Hatırlatmalar** (notify.js): alışkanlığa göre günde en çok bir, sessiz saatler, seri hatırlatması; PWA'da service worker periyodik eşitlemesiyle.
-  Play (TWA) uygulamasında çalışması için yeni Android paketi gerekir (twa-manifest `enableNotifications: true` yapıldı; Tilmiz'deki yerel
-  AlarmManager köprüsü henüz eklenmedi). Bildirim izni kartı (nudge.js) Dersler ekranında.
+  Play (TWA) uygulamasında yerel AlarmManager köprüsüyle (android/, 0.2.0 paketiyle gelir; kullanıcı imzalayıp yükler). Bildirim izni kartı (nudge.js) Dersler ekranında.
 - Kayıt `v: 2`, anahtar `tilmiz-tecvid-v1`; 1. sürüm kaydı `normalize` ile taşınır (8'de 6 ile geçilen dersler tamam; S.p, xp silinir). Yedek/geri yükleme, sıfırlama, tema.
 - **Ses**: cihaz TTS'i yok. Hâfız okuyuşu için izinli kayıt gerekiyor (araştırma: ses dosyalarını barındırma izni olan kaynak bulunamadı;
   kelime zamanlaması quran-align CC BY 4.0 uygun). `SES` hazır; `sesUrl` + paket gelince “Hâfızdan dinle” düğmeleri kendiliğinden görünür
@@ -115,3 +114,15 @@ Kurgu Tilmiz Osmanlıca'dan (sadelik), kapsam Tilmiz'den (hatırlatmalar, sözl�
 
 ## Kullanıcının kendisinin yapması gerekenler
 Yayın kararı, GitHub deposu ve Play kaydı, imza anahtarının saklanması, içeriğin bir hocaya kontrol ettirilmesi.
+
+## Mihenk Labs ortak kuralları
+
+_Kullanıcının talimatıyla Proje Yöneticisi oturumu yazdı (14 Aralık 2026). Tüm Mihenk Labs projelerinde aynıdır; değiştirmek için kullanıcıya sor._
+
+1. **Yayın:** Değişiklikler yayınlanabilir (main'e push, GitHub Pages, Play dahili test). Ancak Play'de **kapalı test, açık test veya üretim** sürecini kullanıcı onay vermeden başlatma ya da bir üst kanala taşıma.
+2. **Klasörler:** Projeler `D:\Claude\` altında toplanıyor; eski `D:\` yolları gizli bağlantı (junction) ile çalışır. `D:\` köküne yeni klasör/dosya açma; geçici işler `D:\Claude\tmp`.
+3. **Gizli bilgiler:** Şifre, anahtar ve imza parolaları hiçbir dosyaya yazılmaz; imza şifresini kullanıcı girer.
+4. **Bildirimler:** Günde en fazla 1–2, 21:00–08:00 arası sessiz.
+5. **Koordinasyon:** Proje Yöneticisi oturumu portföyü takip eder ve kullanıcının isteğiyle görev iletir. Görevi bitirince ona kısa özet gönder. Talimat dosyası, izin ayarı veya test süreci başlatma gibi konularda yine kullanıcıya sor.
+6. **Bilgi paylaşımı:** Başka projelere de yarayacak bir özellik, araç veya karar çıkarsa özetinde belirt.
+7. **Hoca onayı yok:** İçerik için hoca/uzman kontrol paketi hazırlanmaz.
