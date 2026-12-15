@@ -59,13 +59,14 @@ button.p{background:#1E7A62;color:#fff;border-color:#1E7A62}.t{font-variant-nume
 const items = ${JSON.stringify(items)};
 const au = new Audio(); let stopAt = null, cur = null;
 au.ontimeupdate = () => { if (stopAt != null && au.currentTime >= stopAt) { au.pause(); stopAt = null; } };
-function play(it, a, b) { if (cur !== it.s) { au.src = "/sure/" + it.s; cur = it.s; } const go = () => { au.currentTime = a; stopAt = b; au.play(); }; au.readyState >= 1 ? go() : au.addEventListener("loadedmetadata", go, { once: true }); }
+// Parça sunucuda ffmpeg ile kesilir: duyulan yer, sonra kesilecek yerin aynısı (tarayıcı VBR MP3'te saniyeyi yaklaşık bulur)
+function play(it, a, b) { stopAt = null; au.src = "/parca/" + it.s + "?a=" + a.toFixed(2) + "&b=" + b.toFixed(2) + "&r=" + Math.random(); au.play(); }
 function save(it) { fetch("/kaydet", { method: "POST", body: JSON.stringify({ ref: it.ref, start: +it.start.toFixed(2), end: +it.end.toFixed(2), ok: it.ok, not: it.not }) }); sum(); }
 function sum() { document.getElementById("sum").textContent = items.filter(x => x.ok).length + " / " + items.length + " onaylı"; }
 const f = x => x.toFixed(2);
 function render() {
-  const only = new URLSearchParams(location.search).get("ref");
-  document.getElementById("list").innerHTML = items.map((it, i) => only && it.ref !== only ? "" : \`<div class="it \${it.ok ? "ok" : ""}" id="i\${i}"><b>\${it.name}</b> <span class="mut">\${it.oto ? "otomatik oran " + it.oto.oran + (it.oto.suphe ? ' · <span class="warn">şüpheli</span>' : "") : ""}</span>
+  const only = (new URLSearchParams(location.search).get("ref") || "").split(",").filter(Boolean);
+  document.getElementById("list").innerHTML = items.map((it, i) => only.length && !only.includes(it.ref) ? "" : \`<div class="it \${it.ok ? "ok" : ""}" id="i\${i}"><b>\${it.name}</b> <span class="mut">\${it.oto ? "otomatik oran " + it.oto.oran + (it.oto.suphe ? ' · <span class="warn">şüpheli</span>' : "") : ""}</span>
   <div class="ar">\${it.t}</div>
   <div class="row"><button class="p" data-a="play" data-i="\${i}">▶ Dinle</button><button data-a="head" data-i="\${i}">Baş 3 sn</button><button data-a="tail" data-i="\${i}">Son 3 sn</button><button data-a="stop">■</button></div>
   <div class="row">Baş: <button data-a="s" data-d="-30" data-i="\${i}">−30</button><button data-a="s" data-d="-5" data-i="\${i}">−5</button><button data-a="s" data-d="-0.5" data-i="\${i}">−0,5</button><button data-a="s" data-d="-0.1" data-i="\${i}">−0,1</button><span class="t">\${f(it.start)}</span><button data-a="s" data-d="0.1" data-i="\${i}">+0,1</button><button data-a="s" data-d="0.5" data-i="\${i}">+0,5</button><button data-a="s" data-d="5" data-i="\${i}">+5</button><button data-a="s" data-d="30" data-i="\${i}">+30</button>
@@ -85,6 +86,12 @@ http.createServer((req, res) => {
   if (req.method === "POST" && req.url === "/kaydet") {
     let body = ""; req.on("data", c => body += c); req.on("end", () => { const d = JSON.parse(body); K[d.ref] = { start: d.start, end: d.end, ok: d.ok, not: d.not }; fs.writeFileSync(kf, JSON.stringify(K, null, 1) + "\n"); res.end("ok"); });
     return;
+  }
+  const pm = req.url.match(/^\/parca\/(\d+)\?a=([\d.]+)&b=([\d.]+)/);
+  if (pm) { // istenen aralık ffmpeg ile (örnek doğruluğunda) kesilip WAV olarak verilir
+    const f = audioOf(+pm[1]); if (!f) { res.writeHead(404); return res.end(); }
+    const r = spawnSync(process.env.FFMPEG || "ffmpeg", ["-hide_banner", "-loglevel", "error", "-ss", pm[2], "-to", pm[3], "-i", f, "-ac", "1", "-ar", "24000", "-f", "wav", "-"], { maxBuffer: 256 << 20 });
+    res.writeHead(200, { "Content-Type": "audio/wav", "Content-Length": r.stdout.length }); return res.end(r.stdout);
   }
   const m = req.url.match(/^\/sure\/(\d+)$/);
   if (m) { // aralık (Range) destekli ses dosyası: uzun kayıtta istenen saniyeye atlanabilsin
