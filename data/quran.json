@@ -1,6 +1,6 @@
 {
   "src":{"name":"Tanzil Project","ver":"Tanzil Quran Text (Uthmani, Version 1.1)","url":"https://tanzil.net","license":"Creative Commons Attribution 3.0; metin değiştirilmeden kullanılır","notice":"PLEASE DO NOT REMOVE OR CHANGE THIS COPYRIGHT BLOCK\n====================================================================\n\n Tanzil Quran Text (Uthmani, Version 1.1)\n Copyright (C) 2007-2026 Tanzil Project\n License: Creative Commons Attribution 3.0\n\n This copy of the Quran text is carefully produced, highly \n verified and continuously monitored by a group of specialists \n at Tanzil Project.\n\n TERMS OF USE:\n\n - Permission is granted to copy and distribute verbatim copies \n   of this text, but CHANGING IT IS NOT ALLOWED.\n\n - This Quran text can be used in any website or application, \n   provided that its source (Tanzil Project) is clearly indicated, \n   and a link is made to tanzil.net to enable users to keep\n   track of changes.\n\n - This copyright notice shall be included in all verbatim copies \n   of the text, and shall be reproduced appropriately in all files \n   derived from or containing substantial portion of this text.\n\n Please check updates at: http://tanzil.net/updates/\n\n===================================================================="},
-  "names":{"1":"Fâtiha","2":"Bakara","3":"Âl-i İmrân","4":"Nisâ","6":"En‘âm","7":"A‘râf","11":"Hûd","18":"Kehf","23":"Mü’minûn","36":"Yâsîn","75":"Kıyâme","77":"Mürselât","78":"Nebe’","79":"Nâziât","80":"Abese","81":"Tekvîr","82":"İnfitâr","83":"Mutaffifîn","84":"İnşikâk","85":"Bürûc","86":"Târık","87":"A‘lâ","88":"Gâşiye","89":"Fecr","90":"Beled","91":"Şems","92":"Leyl","93":"Duhâ","94":"İnşirâh","95":"Tîn","96":"Alak","97":"Kadir","98":"Beyyine","99":"Zilzâl","100":"Âdiyât","101":"Kâria","102":"Tekâsür","103":"Asr","104":"Hümeze","105":"Fîl","106":"Kureyş","107":"Mâûn","108":"Kevser","109":"Kâfirûn","110":"Nasr","111":"Tebbet","112":"İhlâs","113":"Felak","114":"Nâs"},
+  "names":{"1":"Fâtiha","2":"Bakara","3":"Âl-i İmrân","4":"Nisâ","6":"En‘âm","7":"A‘râf","11":"Hûd","15":"Hicr","18":"Kehf","23":"Mü’minûn","36":"Yâsîn","37":"Sâffât","54":"Kamer","75":"Kıyâme","77":"Mürselât","78":"Nebe’","79":"Nâziât","80":"Abese","81":"Tekvîr","82":"İnfitâr","83":"Mutaffifîn","84":"İnşikâk","85":"Bürûc","86":"Târık","87":"A‘lâ","88":"Gâşiye","89":"Fecr","90":"Beled","91":"Şems","92":"Leyl","93":"Duhâ","94":"İnşirâh","95":"Tîn","96":"Alak","97":"Kadir","98":"Beyyine","99":"Zilzâl","100":"Âdiyât","101":"Kâria","102":"Tekâsür","103":"Asr","104":"Hümeze","105":"Fîl","106":"Kureyş","107":"Mâûn","108":"Kevser","109":"Kâfirûn","110":"Nasr","111":"Tebbet","112":"İhlâs","113":"Felak","114":"Nâs"},
   "s":{
     "1":[
       "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ",
@@ -668,6 +668,9 @@
     "36:52":"قَالُوا۟ يَـٰوَيْلَنَا مَنۢ بَعَثَنَا مِن مَّرْقَدِنَا ۜ ۗ هَـٰذَا مَا وَعَدَ ٱلرَّحْمَـٰنُ وَصَدَقَ ٱلْمُرْسَلُونَ",
     "75:27":"وَقِيلَ مَنْ ۜ رَاقٍ",
     "77:20":"أَلَمْ نَخْلُقكُّم مِّن مَّآءٍ مَّهِينٍ",
-    "83:14":"كَلَّا ۖ بَلْ ۜ رَانَ عَلَىٰ قُلُوبِهِم مَّا كَانُوا۟ يَكْسِبُونَ"
+    "83:14":"كَلَّا ۖ بَلْ ۜ رَانَ عَلَىٰ قُلُوبِهِم مَّا كَانُوا۟ يَكْسِبُونَ",
+    "15:60":"إِلَّا ٱمْرَأَتَهُۥ قَدَّرْنَآ ۙ إِنَّهَا لَمِنَ ٱلْغَـٰبِرِينَ",
+    "37:138":"وَبِٱلَّيْلِ ۗ أَفَلَا تَعْقِلُونَ",
+    "54:6":"فَتَوَلَّ عَنْهُمْ ۘ يَوْمَ يَدْعُ ٱلدَّاعِ إِلَىٰ شَىْءٍ نُّكُرٍ"
   }
 }

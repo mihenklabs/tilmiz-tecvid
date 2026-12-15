@@ -31,6 +31,9 @@ export function recordingList() {
     const A = TJ.splitBasmala(s, k + 1, t);
     rows.push({ p: s === 1 || s >= 93 ? 1 : 2, f: `ayet_${p3(s)}_${p3(k + 1)}`, ar: A.t, how: `${Q.names[s]} ${k + 1}${A.b ? " (besmelesiz; besmele ayrı dosyada)" : ""}${s === 1 && k === 0 ? " (Fâtiha’da besmele 1. ayettir; “besmele” dosyasıyla aynı kayıt olabilir)" : ""}. Ayet sonunda dur.` });
   });
+  // Alıştırmalarda kullanılan, Fâtiha ve Amme dışındaki tek ayetler (quran.json x)
+  for (const ref of Object.keys(Q.x)) { const [s, k] = ref.split(":").map(Number); if (Q.s[s]) continue; const A = TJ.splitBasmala(s, k, Q.x[ref]);
+    rows.push({ p: 2, f: `ayet_${p3(s)}_${p3(k)}`, ar: A.t, how: `${Q.names[s] || "Sure " + s} ${k} (alıştırma örneği)${A.b ? " (besmelesiz)" : ""}` }); }
   OKN.forEach((o, i) => {
     const m = o.q.match(/^\[\[([\d:]+)\|(.+)\]\]$/), ar = quote(m[1], m[2]);
     rows.push({ p: 3, f: `okunus_${p3(i + 1)}`, ar, how: `${o.s || "Kelimeleri bağlayarak"}. Doğru okunuş: ${o.r}` });

@@ -16,6 +16,9 @@ const Q = JSON.parse(fs.readFileSync(path.join(root, "data/quran.json"), "utf8")
 const ctx = {}; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(root, "src/tecvid.js"), "utf8") + ";this.TJ=TJ", ctx);
 const TJ = ctx.TJ; TJ.setBasmala(Q.s[1][0]);
 const p3 = n => String(n).padStart(3, "0");
+// Uygulamada olmayan sureler (bütün Kur’an yerel bölme) için metin kaynak/tanzil-uthmani-1.1.txt dosyasından okunur (değiştirilmeden)
+let TZ = null;
+const suraText = s => { if (Q.s[s]) return Q.s[s]; if (!TZ) { TZ = {}; const f = path.join(root, "kaynak/tanzil-uthmani-1.1.txt"); if (!fs.existsSync(f)) throw new Error("kaynak/tanzil-uthmani-1.1.txt yok"); for (const l of fs.readFileSync(f, "utf8").split("\n")) { const m = l.split("|"); if (m.length === 3) (TZ[m[0]] = TZ[m[0]] || []).push(m[2].replace(/\r$/, "")); } } return TZ[s]; };
 const FF = process.env.FFMPEG || "ffmpeg";
 
 // Metnin okunma süresine kaba ölçü: okunan harf sayısı + uzatmalar (med harfi 1, uzun med 3 birim daha), ayet sonu durağı
@@ -55,8 +58,8 @@ export function chooseCuts(sil, dur, weights) {
   return { cuts: idx.map(i => cand[i - 1]), lead, tail, exp, score: best };
 }
 
-export function splitSura(file, s, outDir, { withBasmala = s !== 1, istiaze = false } = {}) {
-  const ayahs = Q.s[s].map((t, k) => TJ.splitBasmala(s, k + 1, t).t);
+export function splitSura(file, s, outDir, { withBasmala = s !== 1 && s !== 9, istiaze = false } = {}) {
+  const ayahs = suraText(s).map((t, k) => TJ.splitBasmala(s, k + 1, t).t);
   const units = [...(istiaze ? [{ key: "istiaze", w: weight("أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيْطَـٰنِ ٱلرَّجِيمِ") }] : []), ...(withBasmala ? [{ key: "besmele", w: weight(Q.s[1][0]) }] : []), ...ayahs.map((t, k) => ({ key: `ayet_${p3(s)}_${p3(k + 1)}`, w: weight(t) }))];
   // Eşik uyarlanır: birim sayısının en az 1,3 katı sessizlik bulunana kadar gürültü eşiği yükseltilir; en iyi puanlı bölme seçilir
   let best = null;
@@ -94,17 +97,17 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const [inDir, outDir] = pos.map(p => path.resolve(p));
   if (!inDir || !outDir) { console.error("Kullanım: node tools/ses-bol.mjs <sure-klasörü> <çıktı-klasörü> [--sure 1,112] [--istiaze 1]"); process.exit(1); }
   fs.mkdirSync(outDir, { recursive: true });
-  const files = fs.readdirSync(inDir).filter(f => /^\d{3}\.mp3$/.test(f)).map(f => +f.slice(0, 3)).filter(s => !opt.sure || opt.sure.includes(s)).sort((a, b) => a - b);
+  const files = fs.readdirSync(inDir).filter(f => /^\d{3}\.(mp3|wav)$/.test(f)).map(f => +f.slice(0, 3)).filter(s => !opt.sure || opt.sure.includes(s)).sort((a, b) => a - b);
   const all = [];
   for (const s of files) {
     // Kayıt başında euzü besmele (istiâze) olabilir: iki ihtimal de denenir; net olan, değilse oranları daha tutarlı olan seçilir
-    const f = path.join(inDir, p3(s) + ".mp3"), spread = x => x.ok ? Math.max(...x.birimler.map(b => Math.abs(Math.log(b.oran)))) : 1e9;
+    const f = [".mp3", ".wav"].map(e => path.join(inDir, p3(s) + e)).find(x => fs.existsSync(x)), spread = x => x.ok ? Math.max(...x.birimler.map(b => Math.abs(Math.log(b.oran)))) : 1e9;
     const cands = (opt.ist ? [opt.ist.has(s)] : [false, true]).map(ist => ({ ist, r: splitSura(f, s, null, { istiaze: ist }) })).filter(c => c.r.ok);
     cands.sort((x, y) => (y.r.net - x.r.net) || (spread(x.r) - spread(y.r)));
     const pickIst = cands.length ? cands[0].ist : false;
     const r = Object.assign(splitSura(f, s, outDir, { istiaze: pickIst }), { istiaze: pickIst });
     all.push(r);
-    console.log(`${s} ${Q.names[s]}: ${r.ok ? `${r.istiaze ? "istiâzeli, " : ""}${r.birim} birim, ${r.sessizlik} sessizlik, ${r.net ? "net" : `belirsiz (seçilen en kısa ${r.secilenMin} sn, atlanan en uzun ${r.atlananMax} sn)`}${r.suphe.length ? ", şüpheli: " + r.suphe.join(" ") : ""}` : "BÖLÜNEMEDİ: " + r.why}`);
+    console.log(`${s} ${Q.names[s] || ""}: ${r.ok ? `${r.istiaze ? "istiâzeli, " : ""}${r.birim} birim, ${r.sessizlik} sessizlik, ${r.net ? "net" : `belirsiz (seçilen en kısa ${r.secilenMin} sn, atlanan en uzun ${r.atlananMax} sn)`}${r.suphe.length ? ", şüpheli: " + r.suphe.join(" ") : ""}` : "BÖLÜNEMEDİ: " + r.why}`);
   }
   fs.writeFileSync(path.join(outDir, "bolme-raporu.json"), JSON.stringify(all, null, 1) + "\n");
 }

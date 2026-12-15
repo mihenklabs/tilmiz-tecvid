@@ -87,7 +87,7 @@ function sesCard() {
   if (!SES.available() || SES.ready() || S.sesNo === 1 || (S.sesNo && S.sesNo > Date.now())) return "";
   if (!sesInfo) SES.info().then(i => { sesInfo = i || { bytes: 0 }; if (i && $("#sesCard")) render(); });
   return `<section class="nudge" id="sesCard"><b>🔊 Hâfız okuyuşunu indir</b>
-    <p>${esc(sesInfo && sesInfo.okuyan || "Hâfız")} okuyuşuyla Fâtiha ve Amme cüzünün ayetlerini dinleyebilirsin: derslerde, renkli okumada ve “Ayeti oku”da.${sesInfo && sesInfo.bytes ? ` Bir kez indirilir (${mb(sesInfo.bytes)}), sonra internetsiz çalışır.` : ""}</p>
+    <p>${esc(sesInfo && sesInfo.okuyan || "Hâfız")} okuyuşuyla Fâtiha, Amme cüzü ve alıştırmalardaki bütün ayetleri dinleyebilirsin: her soruda, renkli okumada ve “Ayeti oku”da.${sesInfo && sesInfo.bytes ? ` Bir kez indirilir (${mb(sesInfo.bytes)}), sonra internetsiz çalışır.` : ""}</p>
     ${sesBusy ? `<div class="meter"><i style="width:${Math.round(100 * sesBusy.i / sesBusy.n)}%"></i></div><p class="note mut">İndiriliyor: ${sesBusy.i}/${sesBusy.n}</p>` : `<div class="row"><button class="btn primary" id="sesGo">İndir</button><button class="btn" id="sesLater">Sonra</button></div><div class="links"><button class="linkbtn" id="sesNever">Bir daha sorma</button></div>`}</section>`;
 }
 function bindSesCard() {
@@ -236,11 +236,36 @@ function kalinTapQ() {
   an.words[wi].cl.forEach((c, ci) => { if (ISTILA.includes(c.b) && TJ.spoken(an.words[wi].cl, ci)) t.add(wi + ":" + ci); });
   return { kind: "tap", rule: "kalin", ref, ws: [wi], targets: [...t], q: "Her zaman kalın okunan harfe dokun.", info: "Her zaman kalın okunan harfler: خ ص ض غ ط ق ظ" };
 }
-function kalinOptQ() { const ch = pick1([...ISTILA]); return { rule: "kalin", q: "Hangisi her zaman kalın okunan bir harftir?", opts: opts4(`<span class="ar">${ch}</span>`, shuffle([..."سهتدذكز"]).map(x => `<span class="ar">${x}</span>`)), info: "Her zaman kalın okunan harfler: خ ص ض غ ط ق ظ" }; }
-function nunHarfQ() { const ch = pick1([...LETTERS].filter(x => x !== "ن")), r = "ءهعحغخ".includes(ch) ? "izhar" : "ينمو".includes(ch) ? "idgam_g" : "لر".includes(ch) ? "idgam_bg" : ch === "ب" ? "iklab" : "ihfa"; return { rule: r, q: "Nûn-i sâkin ya da tenvinden sonra bu harf gelirse nûn nasıl okunur?", show: ch, opts: opts4(NUN_HOW[r], shuffle(Object.values(NUN_HOW))), info: RULE[r].kisa }; }
+// Soyut sorular (harf, işaret) için Kur’an’dan örnek yer: geri bildirimde gösterilir, hâfız okuyuşu o ayetten dinletilir.
+// Yalnızca ses paketindeki ayetler aranır (Fâtiha, Amme ve ders örneklerinin tek ayetleri).
+const EXREFS = [...SURAS.flatMap(s => Q.s[s].map((_, k) => s + ":" + (k + 1))), ...Object.keys(Q.x)];
+const EXC = {};
+const bkey = c => HAMZA.includes(c.b) || c.hz ? "ء" : c.b;
+function exFind(key, test) { // test(an, wi) → konum listesi ya da null
+  if (!EXC[key]) { const out = []; for (const ref of EXREFS) { const an = anOf(ref); an.words.forEach((w, wi) => { const pos = test(an, wi); if (pos) out.push([ref, pos]); }); } EXC[key] = out; }
+  return EXC[key].length ? pick1(EXC[key]) : null;
+}
+const ruleAt = (an, wi, rules, next) => { for (const x of an.rules) if (rules.includes(x.r) && x.p[0][0] === wi && (!next || next(x))) return x.p; return null; };
+function exAt(f, label = "Örnek") {
+  if (!f) return {};
+  const [ref, pos] = f, ws = wordSpan(anOf(ref), pos.map(p => p[0]));
+  return { ref, ex: `${esc(label)}: <span class="ar">${hlHtml(ref, pos, ws)}</span> <span class="mut">(${esc(refName(ref))})</span>` };
+}
+function kalinOptQ() { const ch = pick1([...ISTILA]); return { rule: "kalin", q: "Hangisi her zaman kalın okunan bir harftir?", opts: opts4(`<span class="ar">${ch}</span>`, shuffle([..."سهتدذكز"]).map(x => `<span class="ar">${x}</span>`)), info: "Her zaman kalın okunan harfler: خ ص ض غ ط ق ظ",
+  ...exAt(exFind("k:" + ch, (an, wi) => { const cl = an.words[wi].cl, ci = cl.findIndex((c, i) => c.b === ch && TJ.spoken(cl, i)); return ci < 0 ? null : [[wi, ci]]; })) }; }
+function nunHarfQ() { const ch = pick1([...LETTERS].filter(x => x !== "ن")), r = "ءهعحغخ".includes(ch) ? "izhar" : "ينمو".includes(ch) ? "idgam_g" : "لر".includes(ch) ? "idgam_bg" : ch === "ب" ? "iklab" : "ihfa"; return { rule: r, q: "Nûn-i sâkin ya da tenvinden sonra bu harf gelirse nûn nasıl okunur?", show: ch, opts: opts4(NUN_HOW[r], shuffle(Object.values(NUN_HOW))), info: RULE[r].kisa,
+  ...exAt(exFind("n:" + ch, (an, wi) => ruleAt(an, wi, ["izhar", "idgam_g", "idgam_bg", "iklab", "ihfa"], x => x.p[1] && bkey(an.words[x.p[1][0]].cl[x.p[1][1]]) === ch)) || exFind("n:" + r, (an, wi) => ruleAt(an, wi, [r]))) }; }
 const KAMERI = "ءبجحخعغفقكمهوي";
-function lamHarfQ() { const ch = pick1([...LETTERS]), k = KAMERI.includes(ch), A = "Lâm okunur", B = "Lâm okunmaz, bu harf şeddeli okunur"; return { rule: k ? "lam_kamer" : "lam_sems", q: "ٱلْ’dan sonra bu harf gelirse lâm okunur mu?", show: ch, opts: opts4(k ? A : B, [k ? B : A]), info: "Kamerî harfler (lâm okunur): " + [...KAMERI].join(" ") }; }
-function vakifQ(set, x) { const lbl = set === "medine" ? "Medine mushafı" : "Türkiye’de basılan mushaflar"; return { q: `${lbl}: bu işareti görünce ne yaparsın?`, show: `<span class="mk">${x.s}</span>`, opts: opts4(x.m, shuffle(VKF[set].filter(y => y.m !== x.m).map(y => y.m))), info: `${x.ad}: ${x.m}` }; }
+function lamHarfQ() { const ch = pick1([...LETTERS]), k = KAMERI.includes(ch), A = "Lâm okunur", B = "Lâm okunmaz, bu harf şeddeli okunur"; return { rule: k ? "lam_kamer" : "lam_sems", q: "ٱلْ’dan sonra bu harf gelirse lâm okunur mu?", show: ch, opts: opts4(k ? A : B, [k ? B : A]), info: "Kamerî harfler (lâm okunur): " + [...KAMERI].join(" "),
+  ...exAt(exFind("l:" + ch, (an, wi) => { const p = ruleAt(an, wi, ["lam_kamer", "lam_sems"]); if (!p) return null; const L = p[0][1], nx = an.words[wi].cl[L + 1]; return nx && bkey(nx) === ch ? [[wi, L], [wi, L + 1]] : null; }) || exFind("l:" + (k ? "k" : "s"), (an, wi) => ruleAt(an, wi, [k ? "lam_kamer" : "lam_sems"]))) }; }
+// Türkiye mushafı işaretinin Medine yazımındaki karşılığı (ses örneği o işaretli ayetten; kezâlik ve kıf için en yakın: durmak evlâ)
+const VK_MED = { t_m: "ۘ", t_t: "ۗ", t_c: "ۚ", t_z: "ۖ", t_s: "ۖ", t_la: "ۙ", t_k: "ۗ", t_kif: "ۗ" };
+function vakifQ(set, x) {
+  const lbl = set === "medine" ? "Medine mushafı" : "Türkiye’de basılan mushaflar", sym = set === "medine" ? x.s : VK_MED[x.id];
+  const f = sym && exFind("v:" + sym, (an, wi) => an.words[wi].mk.some(m => m.includes(sym)) ? an.words[wi].cl.map((c, ci) => [wi, ci]) : null);
+  return { q: `${lbl}: bu işareti görünce ne yaparsın?`, show: `<span class="mk">${x.s}</span>`, opts: opts4(x.m, shuffle(VKF[set].filter(y => y.m !== x.m).map(y => y.m))), info: `${x.ad}: ${x.m}`,
+    ...exAt(f, set === "medine" ? "Örnek (işaretten önceki kelime)" : `Medine yazımında benzeri (${sym})`) };
+}
 // Durunca son harf: ayet sonu kelimeleri
 const STOP_POOL = (() => { const out = []; for (const s of SURAS) Q.s[s].forEach((t, k) => { const ref = s + ":" + (k + 1), an = anOf(ref), w = an.words.length - 1, cl = an.words[w].cl.filter(c => !c.sil), L = cl[cl.length - 1], P = cl[cl.length - 2];
   if (!L || !P) return; let kind = null;
@@ -328,6 +353,8 @@ function qOpts(q, a) {
   if (q.kind === "tap" || q.kind === "word") return "";
   return `<div class="opts${q.long || q.opts.some(o => o.h.length > 34) ? " one" : ""}">${q.opts.map((o, k) => { let c = ""; if (a !== null) c = o.ok ? "ok" : k === a ? "no" : "dim"; return `<button class="${c}" data-qo="${k}" ${a !== null ? "disabled" : ""}>${o.h.startsWith("<") ? o.h : arWrap(esc(o.h))}</button>`; }).join("")}</div>`;
 }
+// Sorunun hâfız sesi: harf kaydı varsa o, yoksa sorunun ayeti. Ses varken doğru cevapta kendiliğinden geçilmez (dinleme fırsatı).
+const qSes = q => q.sesKey && SES.has(q.sesKey) ? q.sesKey : q.ref && SES.has("ayet:" + q.ref) ? "ayet:" + q.ref : "";
 const isOk = (q, a) => q.kind === "tap" ? a !== -1 && q.targets.includes(a) : q.kind === "word" ? a !== -1 && q.targets.map(String).includes(String(a)) : a >= 0 && q.opts[a].ok;
 function quizView() {
   const peek = gq.peek !== null, c = peek ? gq.hist[gq.peek] : gq.cur, q = c.q, a = c.a;
@@ -338,12 +365,12 @@ function quizView() {
   h += qCard(q, a) + qOpts(q, a);
   if (a !== null) {
     const ok = isOk(q, a), right = q.kind === "tap" || q.kind === "word" ? "" : q.opts.find(o => o.ok).h;
-    h += `<div class="fb" role="status"><div class="verdict ${ok ? "good" : "bad"}">${ok ? "Doğru!" : a === -1 ? "Bilmiyorum dedin." : "Yanlış."}</div>${ok || q.kind === "tap" || q.kind === "word" ? "" : `<div class="m">Doğrusu: ${right.startsWith("<") ? right : arWrap(esc(right))}</div>`}${!ok && q.kind === "tap" ? `<div class="m">Doğru harf yeşil çerçeveyle gösterildi.</div>` : ""}${!ok && q.kind === "word" ? `<div class="m">Doğru kelime(ler) yeşil çerçeveyle gösterildi.</div>` : ""}${q.info && !ok ? `<div class="t">${arWrap(esc(q.info))}</div>` : ""}</div>`;
+    h += `<div class="fb" role="status"><div class="verdict ${ok ? "good" : "bad"}">${ok ? "Doğru!" : a === -1 ? "Bilmiyorum dedin." : "Yanlış."}</div>${ok || q.kind === "tap" || q.kind === "word" ? "" : `<div class="m">Doğrusu: ${right.startsWith("<") ? right : arWrap(esc(right))}</div>`}${!ok && q.kind === "tap" ? `<div class="m">Doğru harf yeşil çerçeveyle gösterildi.</div>` : ""}${!ok && q.kind === "word" ? `<div class="m">Doğru kelime(ler) yeşil çerçeveyle gösterildi.</div>` : ""}${q.info && !ok ? `<div class="t">${arWrap(esc(q.info))}</div>` : ""}${q.ex ? `<div class="t exq">${q.ex}</div>` : ""}</div>`;
   }
   const canPrev = peek ? gq.peek > 0 : gq.hist.length > 0;
   h += `<div class="row qnav">${canPrev ? `<button class="btn" id="qPrev">‹ Önceki</button>` : ""}`;
   if (peek) h += `<button class="btn primary" id="qFwd">${gq.peek < gq.hist.length - 1 ? "Sonraki ›" : "Soruya dön ›"}</button>`;
-  else if (a !== null) h += `${q.sesKey && SES.has(q.sesKey) ? sesBtn(q.sesKey) : q.ref ? sesBtn("ayet:" + q.ref) : ""}<button class="btn primary" id="qNext">Devam</button>`;
+  else if (a !== null) h += `${qSes(q) ? sesBtn(qSes(q)) : ""}<button class="btn primary" id="qNext">Devam</button>`;
   h += `</div>`;
   if (!peek && a === null) h += `<div class="links"><button class="linkbtn" id="qDunno">Bilmiyorum</button>${gq.units ? "" : `<button class="linkbtn" id="qEnd">Bitir</button>`}</div>`;
   else if (!peek && !gq.units) h += `<div class="links"><button class="linkbtn" id="qEnd">Bitir</button></div>`;
@@ -362,7 +389,7 @@ function quizView() {
     if (gq.id) { const o = S.pr[gq.id] = S.pr[gq.id] || { r: 0, w: 0 }; o[ok ? "r" : "w"]++; }
     if (cur.u) { const u = cur.u; if (ok) { u.st++; if (u.st >= NEED) u.done = true; } else { u.st = 0; u.wait = 2; u.miss++; } }
     save(); checkBadges(); render();
-    if (ok && !q.audio) setTimeout(() => { if (gq && gq.cur === cur && gq.peek === null) quizNext(); }, AUTO_MS);
+    if (ok && !q.audio && !qSes(q)) setTimeout(() => { if (gq && gq.cur === cur && gq.peek === null) quizNext(); }, AUTO_MS);
     if (!ok || q.audio) { const n = $("#qNext"); if (n) n.focus({ preventScroll: true }); }
   };
   app.querySelectorAll("[data-qo]").forEach(b => b.onclick = () => answer(+b.dataset.qo));
@@ -713,7 +740,7 @@ function settings() {
   app.innerHTML = `<div class="top"><button class="linkbtn" id="setBack">← Geri</button></div><h2>Ayarlar</h2>
   <div class="set"><h3>Ders kilidi</h3><p>Açıkken dersler sırayla açılır. Kapatırsan bütün dersler açık olur. Tek bir dersi açmak için kilitli derse dokunman da yeter.</p>${pills("seq", [[true, "Sırayla aç"], [false, "Kilidi kapat"]])}</div>
   ${remCard()}
-  <div class="set"><h3>Hâfız okuyuşu (ses paketi)</h3><p>${SES.available() ? (SES.ready() ? `Yüklü: ${esc((SES.meta() || {}).okuyan || "hâfız")} okuyuşu, Fâtiha ve Amme cüzü (Fecr suresi henüz yok).` : `İndirilmedi. Fâtiha ve Amme cüzünün ayetleri hâfız okuyuşuyla${sesInfo && sesInfo.bytes ? ` (${mb(sesInfo.bytes)})` : ""}; bir kez indirilir, sonra internetsiz çalışır.`) : "Ses paketi bu sürümde yok."}</p>${SES.available() ? `<div class="row"><button class="btn" id="sesI">${SES.ready() ? "Güncelle" : "İndir"}</button>${SES.ready() ? `<button class="btn" id="sesDel">Sil</button>` : ""}</div>` : ""}</div>
+  <div class="set"><h3>Hâfız okuyuşu (ses paketi)</h3><p>${SES.available() ? (SES.ready() ? `Yüklü: ${esc((SES.meta() || {}).okuyan || "hâfız")} okuyuşu, Fâtiha, Amme cüzü ve alıştırmalardaki ayetler.` : `İndirilmedi. Fâtiha, Amme cüzü ve alıştırmalardaki ayetler hâfız okuyuşuyla${sesInfo && sesInfo.bytes ? ` (${mb(sesInfo.bytes)})` : ""}; bir kez indirilir, sonra internetsiz çalışır.`) : "Ses paketi bu sürümde yok."}</p>${SES.available() ? `<div class="row"><button class="btn" id="sesI">${SES.ready() ? "Güncelle" : "İndir"}</button>${SES.ready() ? `<button class="btn" id="sesDel">Sil</button>` : ""}</div>` : ""}</div>
   <div class="set"><h3>Ses efektleri ve titreşim</h3>${pills("fx", [[true, "Ses efektleri açık"], [false, "Kapalı"]])}<div style="height:8px"></div>${pills("hap", [[true, "Titreşim açık"], [false, "Kapalı"]])}</div>
   <div class="set"><h3>Görünüm</h3>${pills("theme", [["auto", "Sistem"], ["light", "Açık"], ["dark", "Koyu"]])}</div>
   <div class="set"><h3>Yedekle ve geri yükle</h3><p>İlerlemen yalnızca bu cihazda saklanır. Telefon değiştirirken yedek dosyası alıp yeni cihazda geri yükleyebilirsin.</p>

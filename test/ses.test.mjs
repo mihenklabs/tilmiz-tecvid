@@ -8,10 +8,10 @@ import { recordingList } from "../tools/ses-liste.mjs";
 import { buildPack, keyOf } from "../tools/ses-paketi.mjs";
 import { openApp } from "./helpers.mjs";
 
-test("kayıt listesi: besmele, Fâtiha + Amme'nin bütün ayetleri, okunuşlar, harfler; dosya adları tek ve anahtara çevrilir", () => {
+test("kayıt listesi: besmele, Fâtiha + Amme'nin bütün ayetleri ve alıştırma ayetleri, okunuşlar, harfler; dosya adları tek ve anahtara çevrilir", () => {
   const { rows } = recordingList();
   assert.equal(new Set(rows.map(r => r.f)).size, rows.length);
-  assert.equal(rows.filter(r => r.f.startsWith("ayet_")).length, 7 + 564);
+  assert.equal(rows.filter(r => r.f.startsWith("ayet_")).length, 7 + 564 + 20); // + alıştırmalardaki 20 tek ayet (Amme dışı)
   assert.equal(rows.filter(r => r.f.startsWith("harf_")).length, 28);
   for (const r of rows) { assert.ok(keyOf(r.f), r.f); assert.ok(r.ar && r.how, r.f); }
   assert.equal(keyOf("ayet_113_002"), "ayet:113:2");

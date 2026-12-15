@@ -1,0 +1,98 @@
+// Ses bölmesini kulakla denetleme ve düzeltme sayfası (yerel; yalnızca bu bilgisayarda çalışır).
+// Uygulamanın ihtiyaç duyduğu, Fâtiha/Amme dışındaki ayetler (+ verilen sureler) sure kaydından çalınır; başlangıç ve bitiş
+// ±0,1 / ±0,5 sn kaydırılabilir, “Doğru” işaretlenir. Kararlar <ham>/kontrol.json'a yazılır.
+// Kullanım:
+//   node tools/ses-kontrol.mjs <ham-klasörü> [--sure 89] [--port 8096]     → http://localhost:8096/ (sayfa)
+//   node tools/ses-kontrol.mjs <ham-klasörü> --uygula <ayet-klasörü>       → bütün ayetleri (düzeltilmiş sürelerle) kesip ayet_SSS_AAA.wav yazar
+// <ham-klasörü>: commons/ (sure kayıtları) ve bolum/bolme-raporu.json (tools/ses-bol.mjs çıktısı) içerir.
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const Q = JSON.parse(fs.readFileSync(path.join(root, "data/quran.json"), "utf8"));
+const args = process.argv.slice(2), opt = { port: 8096 }, pos = [];
+for (let i = 0; i < args.length; i++) { if (args[i] === "--sure") opt.sure = args[++i].split(",").map(Number); else if (args[i] === "--port") opt.port = +args[++i]; else if (args[i] === "--uygula") opt.uygula = path.resolve(args[++i]); else pos.push(args[i]); }
+const ham = path.resolve(pos[0] || "D:/Tilmiz/tilmiz-tecvid-ses-ham");
+const p3 = n => String(n).padStart(3, "0");
+const kf = path.join(ham, "kontrol.json");
+const K = fs.existsSync(kf) ? JSON.parse(fs.readFileSync(kf, "utf8")) : {};
+const rapor = JSON.parse(fs.readFileSync(path.join(ham, "bolum/bolme-raporu.json"), "utf8"));
+const audioOf = s => [".mp3", ".wav"].map(e => path.join(ham, "commons", p3(s) + e)).find(f => fs.existsSync(f));
+
+// Denetlenecek ayetler: quran.json'daki tek ayetler (x) + istenen surelerin bütün ayetleri
+const want = [...Object.keys(Q.x)];
+for (const s of opt.sure || []) { const r = rapor.find(x => x.s === s); if (r) for (const b of r.birimler) if (b.key.startsWith("ayet_")) want.push(`${s}:${+b.key.slice(-3)}`); }
+const BSM = Q.s[1][0];
+const text = ref => { const [s, a] = ref.split(":").map(Number); const t = (Q.s[s] && Q.s[s][a - 1]) || Q.x[ref] || ""; return a === 1 && s !== 1 && t.startsWith(BSM) ? t.slice(BSM.length).trim() : t; }; // besmele ayrı birim
+const items = [...new Set(want)].map(ref => {
+  const [s, a] = ref.split(":").map(Number), r = rapor.find(x => x.s === s), b = r && r.birimler.find(x => x.key === `ayet_${p3(s)}_${p3(a)}`);
+  const k = K[ref] || {};
+  return { ref, s, a, t: text(ref), name: (Q.names[s] || "Sure " + s) + " " + a, start: k.start ?? (b && b.a), end: k.end ?? (b && b.b), oto: b ? { a: b.a, b: b.b, oran: b.oran, suphe: b.suphe } : null, ok: !!k.ok, not: k.not || "" };
+}).filter(x => x.start != null).sort((x, y) => x.s - y.s || x.a - y.a);
+
+if (opt.uygula) {
+  const FF = process.env.FFMPEG || "ffmpeg"; fs.mkdirSync(opt.uygula, { recursive: true }); let n = 0;
+  for (const it of items) {
+    if (it.end <= it.start + 0.5) { console.log("atlandı (süre geçersiz):", it.ref); continue; }
+    const out = path.join(opt.uygula, `ayet_${p3(it.s)}_${p3(it.a)}.wav`);
+    const r = spawnSync(FF, ["-hide_banner", "-loglevel", "error", "-y", "-ss", String(it.start), "-to", String(it.end), "-i", audioOf(it.s), "-ac", "1", "-ar", "48000", out]);
+    if (r.status !== 0) throw new Error("ffmpeg: " + it.ref); n++;
+  }
+  console.log(`${n} ayet kesildi → ${opt.uygula} (hiç dokunulmayan, otomatik kesimle: ${items.filter(x => !K[x.ref]).map(x => x.ref).join(" ") || "yok"})`);
+  process.exit(0);
+}
+
+const page = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ses kontrolü</title>
+<style>body{font-family:system-ui,sans-serif;max-width:860px;margin:16px auto;padding:0 12px;background:#F1EFE9;color:#1D2328}
+.it{background:#fff;border:1px solid #DAD6CC;border-radius:12px;padding:10px 14px;margin:10px 0}.it.ok{border-color:#1E7A62;box-shadow:inset 4px 0 #1E7A62}
+.ar{font-family:"Amiri Quran","Amiri","Traditional Arabic",serif;font-size:1.6em;direction:rtl;line-height:2}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}button{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #bbb;background:#fff;cursor:pointer}
+button.p{background:#1E7A62;color:#fff;border-color:#1E7A62}.t{font-variant-numeric:tabular-nums;min-width:68px;text-align:center}.mut{color:#5E6870;font-size:.9em}
+.warn{color:#B8433A}input[type=text]{flex:1;min-width:160px;padding:6px;border-radius:8px;border:1px solid #bbb;font:inherit}</style></head><body>
+<h2>Ses kontrolü <span class="mut" id="sum"></span></h2>
+<p class="mut">Her ayeti ▶ ile dinle. Başı ya da sonu kesikse ya da başka ayetten parça varsa düğmelerle kaydır (saniye; çok kaymışsa ±5). “Baş/son 3 sn” yalnızca kesim yerini dinletir. Doğruysa ✓ işaretle. Her değişiklik kendiliğinden kaydedilir.</p>
+<div id="list"></div>
+<script>
+const items = ${JSON.stringify(items)};
+const au = new Audio(); let stopAt = null, cur = null;
+au.ontimeupdate = () => { if (stopAt != null && au.currentTime >= stopAt) { au.pause(); stopAt = null; } };
+function play(it, a, b) { if (cur !== it.s) { au.src = "/sure/" + it.s; cur = it.s; } const go = () => { au.currentTime = a; stopAt = b; au.play(); }; au.readyState >= 1 ? go() : au.addEventListener("loadedmetadata", go, { once: true }); }
+function save(it) { fetch("/kaydet", { method: "POST", body: JSON.stringify({ ref: it.ref, start: +it.start.toFixed(2), end: +it.end.toFixed(2), ok: it.ok, not: it.not }) }); sum(); }
+function sum() { document.getElementById("sum").textContent = items.filter(x => x.ok).length + " / " + items.length + " onaylı"; }
+const f = x => x.toFixed(2);
+function render() {
+  const only = new URLSearchParams(location.search).get("ref");
+  document.getElementById("list").innerHTML = items.map((it, i) => only && it.ref !== only ? "" : \`<div class="it \${it.ok ? "ok" : ""}" id="i\${i}"><b>\${it.name}</b> <span class="mut">\${it.oto ? "otomatik oran " + it.oto.oran + (it.oto.suphe ? ' · <span class="warn">şüpheli</span>' : "") : ""}</span>
+  <div class="ar">\${it.t}</div>
+  <div class="row"><button class="p" data-a="play" data-i="\${i}">▶ Dinle</button><button data-a="head" data-i="\${i}">Baş 3 sn</button><button data-a="tail" data-i="\${i}">Son 3 sn</button><button data-a="stop">■</button></div>
+  <div class="row">Baş: <button data-a="s" data-d="-30" data-i="\${i}">−30</button><button data-a="s" data-d="-5" data-i="\${i}">−5</button><button data-a="s" data-d="-0.5" data-i="\${i}">−0,5</button><button data-a="s" data-d="-0.1" data-i="\${i}">−0,1</button><span class="t">\${f(it.start)}</span><button data-a="s" data-d="0.1" data-i="\${i}">+0,1</button><button data-a="s" data-d="0.5" data-i="\${i}">+0,5</button><button data-a="s" data-d="5" data-i="\${i}">+5</button><button data-a="s" data-d="30" data-i="\${i}">+30</button>
+  &nbsp; Son: <button data-a="e" data-d="-30" data-i="\${i}">−30</button><button data-a="e" data-d="-5" data-i="\${i}">−5</button><button data-a="e" data-d="-0.5" data-i="\${i}">−0,5</button><button data-a="e" data-d="-0.1" data-i="\${i}">−0,1</button><span class="t">\${f(it.end)}</span><button data-a="e" data-d="0.1" data-i="\${i}">+0,1</button><button data-a="e" data-d="0.5" data-i="\${i}">+0,5</button><button data-a="e" data-d="5" data-i="\${i}">+5</button><button data-a="e" data-d="30" data-i="\${i}">+30</button></div>
+  <div class="row"><label><input type="checkbox" data-a="ok" data-i="\${i}" \${it.ok ? "checked" : ""}> ✓ Doğru</label><input type="text" data-a="not" data-i="\${i}" placeholder="Not (ör. sonunda sonraki ayetin başı var)" value="\${it.not.replace(/"/g, "&quot;")}"></div></div>\`).join("");
+  sum();
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || b.type === "checkbox" || b.type === "text") return; const it = items[b.dataset.i], a = b.dataset.a;
+  if (a === "stop") { au.pause(); return; }
+  if (a === "play") play(it, it.start, it.end); else if (a === "head") play(it, Math.max(0, it.start - 0.5), it.start + 3); else if (a === "tail") play(it, Math.max(it.start, it.end - 3), it.end + 0.7);
+  else if (a === "s" || a === "e") { const d = +b.dataset.d; if (a === "s") it.start = Math.max(0, it.start + d); else it.end = Math.max(it.start + 0.5, it.end + d); it.ok = false; save(it); render(); play(it, a === "s" ? it.start : Math.max(it.start, it.end - 3), a === "s" ? it.start + 3 : it.end); } });
+document.addEventListener("change", e => { const b = e.target; const it = items[b.dataset.i]; if (!it) return; if (b.dataset.a === "ok") { it.ok = b.checked; b.closest(".it").classList.toggle("ok", it.ok); } else if (b.dataset.a === "not") it.not = b.value; save(it); });
+render();
+</script></body></html>`;
+
+http.createServer((req, res) => {
+  if (req.method === "POST" && req.url === "/kaydet") {
+    let body = ""; req.on("data", c => body += c); req.on("end", () => { const d = JSON.parse(body); K[d.ref] = { start: d.start, end: d.end, ok: d.ok, not: d.not }; fs.writeFileSync(kf, JSON.stringify(K, null, 1) + "\n"); res.end("ok"); });
+    return;
+  }
+  const m = req.url.match(/^\/sure\/(\d+)$/);
+  if (m) { // aralık (Range) destekli ses dosyası: uzun kayıtta istenen saniyeye atlanabilsin
+    const f = audioOf(+m[1]); if (!f) { res.writeHead(404); return res.end(); }
+    const size = fs.statSync(f).size, type = f.endsWith(".wav") ? "audio/wav" : "audio/mpeg", r = /bytes=(\d*)-(\d*)/.exec(req.headers.range || "");
+    if (r) { const a = r[1] ? +r[1] : 0, b = r[2] ? +r[2] : size - 1; res.writeHead(206, { "Content-Type": type, "Content-Range": `bytes ${a}-${b}/${size}`, "Accept-Ranges": "bytes", "Content-Length": b - a + 1 }); fs.createReadStream(f, { start: a, end: b }).pipe(res); }
+    else { res.writeHead(200, { "Content-Type": type, "Content-Length": size, "Accept-Ranges": "bytes" }); fs.createReadStream(f).pipe(res); }
+    return;
+  }
+  res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); res.end(page);
+}).listen(opt.port, () => console.log(`Ses kontrolü: http://localhost:${opt.port}/  (${items.length} ayet, kararlar: ${kf})`));

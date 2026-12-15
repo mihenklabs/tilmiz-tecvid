@@ -20,8 +20,8 @@ for (const l of lines) { const m = l.match(/^(\d+)\|(\d+)\|(.*)$/); if (m) (A[m[
 // Bütün olarak alınan sureler: Fâtiha ve Amme cüzü (78–114)
 const FULL = [1, ...Array.from({ length: 37 }, (_, i) => 78 + i)];
 // Ders örnekleri için tek ayetler (sure:ayet)
-const EXTRA = ["2:1", "2:2", "2:21", "2:60", "2:256", "3:69", "4:64", "4:86", "4:158", "6:7", "7:176", "11:42", "18:1", "23:93", "36:52", "75:27", "77:20", "83:14"];
-const NAMES = { 1: "Fâtiha", 2: "Bakara", 3: "Âl-i İmrân", 4: "Nisâ", 6: "En‘âm", 7: "A‘râf", 11: "Hûd", 18: "Kehf", 23: "Mü’minûn", 36: "Yâsîn", 75: "Kıyâme", 77: "Mürselât",
+const EXTRA = ["2:1", "2:2", "2:21", "2:60", "2:256", "3:69", "4:64", "4:86", "4:158", "6:7", "7:176", "11:42", "18:1", "23:93", "36:52", "75:27", "77:20", "83:14", "15:60", "37:138", "54:6"];  // son üçü: durak işareti örnekleri (ۙ ۗ ۘ)
+const NAMES = { 1: "Fâtiha", 2: "Bakara", 3: "Âl-i İmrân", 4: "Nisâ", 6: "En‘âm", 7: "A‘râf", 11: "Hûd", 15: "Hicr", 18: "Kehf", 23: "Mü’minûn", 36: "Yâsîn", 37: "Sâffât", 54: "Kamer", 75: "Kıyâme", 77: "Mürselât",
   78: "Nebe’", 79: "Nâziât", 80: "Abese", 81: "Tekvîr", 82: "İnfitâr", 83: "Mutaffifîn", 84: "İnşikâk", 85: "Bürûc", 86: "Târık", 87: "A‘lâ", 88: "Gâşiye", 89: "Fecr", 90: "Beled",
   91: "Şems", 92: "Leyl", 93: "Duhâ", 94: "İnşirâh", 95: "Tîn", 96: "Alak", 97: "Kadir", 98: "Beyyine", 99: "Zilzâl", 100: "Âdiyât", 101: "Kâria", 102: "Tekâsür", 103: "Asr",
   104: "Hümeze", 105: "Fîl", 106: "Kureyş", 107: "Mâûn", 108: "Kevser", 109: "Kâfirûn", 110: "Nasr", 111: "Tebbet", 112: "İhlâs", 113: "Felak", 114: "Nâs" };

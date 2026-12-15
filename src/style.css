@@ -363,3 +363,4 @@ details.rewards[open] .rwbody{animation:rwgrow .3s ease-out;transform-origin:top
 .hub>span:last-child{min-width:0;overflow-wrap:anywhere}
 .bkp summary,.set details>summary{min-height:44px;display:flex;align-items:center}
 .dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:6px;vertical-align:middle}
+.exq .ar{font-size:1.45em;line-height:1.9}

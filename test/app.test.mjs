@@ -88,6 +88,20 @@ test("derslerde kural adı sorulmaz; her birim geçerli bir soru üretir (tek do
   a.close();
 });
 
+test("her soruda hâfız sesi için bir ayet var (dersler ve antrenman); ayetler ses paketinde (paket yerelde varsa)", async () => {
+  const fs = await import("node:fs");
+  const les = {}; for (const id of ["h1", "h2", "h3", "h4", "nun1", "nun2", "nun3", "nun4", "mim", "gunne", "med1", "med2", "med3", "med4", "kalkale", "lam", "ra", "celal", "vakif", "isaret", "ibtida"]) les[id] = { n: 1, ok: 1, at: "2026-12-10" };
+  const a = openApp({ state: st({ les }) });
+  const r = a.ev(`(() => { const miss = [], refs = new Set(), chk = (src, q) => { if (!q.ref) miss.push(src); else refs.add(q.ref); };
+    for (const L of LES) for (const u of lessonUnits(L)) for (let i = 0; i < 8; i++) chk(L.id + " " + u.key, u.gen());
+    for (const m of TR_MODES) if (m.gen && m.id !== "oku" && m.id !== "renkli") { const g = m.gen(); for (let i = 0; i < 120; i++) chk(m.id, g()); }
+    return { miss: [...new Set(miss)], refs: [...refs] }; })()`);
+  assert.deepEqual([...r.miss], []);
+  const idx = "D:/Tilmiz/tilmiz-tecvid-ses/index.json";
+  if (fs.existsSync(idx)) { const files = JSON.parse(fs.readFileSync(idx, "utf8")).files; assert.deepEqual([...r.refs].filter(x => !files["ayet:" + x]), []); }
+  a.close();
+});
+
 test("dokunma sorusu: doğru harf doğru, başka harf yanlış sayılır", () => {
   const a = openApp({ state: st({ set: { seq: false } }) });
   const ex = a.ev(`EXAMPLES.find(e => e.r === "kalkale_k" && e.ref === "113:1")`);

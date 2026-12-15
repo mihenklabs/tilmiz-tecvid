@@ -21,7 +21,7 @@ DERSLER
 
 ANTRENMAN
 • Renkli okuma: Fâtiha ve Amme cüzü, tecvid kurallarına göre renklendirilmiş; bir kelimeye dokununca o kelimedeki kurallar.
-• Hâfız okuyuşu: ayetleri dinle, okunan ayet vurgulansın (isteğe bağlı indirilir, sonra internetsiz çalışır).
+• Hâfız okuyuşu: her alıştırmada ilgili ayeti hâfızdan dinle; renkli okumada okunan ayet vurgulanır (isteğe bağlı indirilir, sonra internetsiz çalışır).
 • Ayeti oku: kendin oku, sesini kaydedip dinle (kayıt telefonundan çıkmaz), sonra dikkat edilecek yerlere bak.
 • Karışık okuma, kuralı bul, durak işaretleri. Zorlandığın kurallar daha sık sorulur.
 

@@ -84,7 +84,14 @@ Kurgu Tilmiz Osmanlıca'dan (sadelik), kapsam Tilmiz'den (hatırlatmalar, sözl�
   Uygulamada: Dersler/Antrenman'da indirme kartı (Sonra: 7 gün, Bir daha sorma), Ayarlar'da indir/güncelle/sil, renkli okumada “▶ Dinle” (besmele +
   ayet ayet, okunan ayet vurgulanır), soru geri bildiriminde ve Ayeti oku'da “Hâfızdan dinle”, Hakkında'da okuyan, lisans ve LISANS.md bağlantısı.
   SW kapsam dışı (`/tilmiz-tecvid-ses/`) dosyaları uygulama önbelleğine kopyalamaz. Yerelde serve.mjs paketi D:/Tilmiz/tilmiz-tecvid-ses'ten sunar.
-  Henüz yok: okunuş/harf kayıtları (okunus:, harf:, okunusY: anahtarları), Fecr; kârînin okuyuşunu bir hocanın dinlemesi önerilir.
+  Henüz yok: okunuş/harf kayıtları (okunus:, harf:, okunusY: anahtarları); bu sorularda ayetin kaydı çalar.
+- **Alıştırma sesleri (15 Aralık 2026, kullanıcı kararı: “bütün Kur’an yalnızca bilgisayarımda, uygulamada alıştırma ayetleri; her alıştırmada ses”)**:
+  Commons'ta Aaqib Azeez'in 114 surenin hepsi var (Fecr dahil; 104 CC0, 10 CC BY-SA). `ses-commons.mjs <klasör> --all` hepsini indirir (5,7 GB,
+  `D:\Tilmiz\tilmiz-tecvid-ses-ham\commons`, git dışı); `ayet-tum-opus/` bütün Kur’an'ın otomatik (denetlenmemiş) ayet bölmesi, yalnızca yerel.
+  Her soru bir ayete bağlı (`q.ref`; harf, nûn-harf, lâm ve durak işareti sorularına `exFind` ile Kur’an'dan örnek yer bulunur, geri bildirimde
+  gösterilir); test her ders/antrenman sorusunun ayetinin pakette olduğunu denetler. Paket: Fâtiha + Amme + `quran.json x` tek ayetleri (592 kayıt).
+  Amme dışı ayetler `tools/ses-kontrol.mjs` sayfasında kullanıcı tarafından kulakla kesildi (`ham/kontrol.json`; `--uygula` keser). Ses varken doğru
+  cevapta kendiliğinden geçilmez (“Hâfızdan dinle” + Devam).
 - **Hâfız kaydı (kullanıcı kararı, 10 Aralık 2026: izinli hâfız kaydı; 11 Aralık'ta yerine Commons kaydı seçildi, belgeler gelecekteki kayıtlar için duruyor)**: `docs/ses-kaydi/` → `YONERGE.md` (okuyuş, ortam, dosya adları, öncelik),
   `IZIN.md` (taslak izin ve KVKK açık rıza metni; A: CC BY 4.0 önerilen, B: yalnızca Mihenk Labs), `liste.md`/`liste.csv` (670 dosya: besmele, 571 ayet,
   35 okunuş, 28 harf, 35 isteğe bağlı bilerek yanlış okunuş; `node tools/ses-liste.mjs` üretir). `node tools/ses-paketi.mjs <klasör>` paketi `dist/ses`'e
