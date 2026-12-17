@@ -12,7 +12,7 @@ const read = p => fs.readFileSync(r(p), "utf8");
 const hash = s => crypto.createHash("sha256").update(s).digest("hex").slice(0, 10);
 const cfg = JSON.parse(read("app.config.json"));
 const pkgVersion = JSON.parse(read("package.json")).version;
-export const DATA_ORDER = ["quran", "kurallar", "ornekler", "dersler", "vakif", "okunus", "sozluk"];
+export const DATA_ORDER = ["quran", "kurallar", "ornekler", "dersler", "vakif", "okunus", "sozluk", "elifba"];
 // src/tecvid.js (çözümleyici) ve src/ses.js (ses paketi) uygulamadan önce eklenir
 const MODS = ["tecvid", "ses", "notify", "nudge", "app"];
 

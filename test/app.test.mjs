@@ -14,14 +14,15 @@ function answer(a, right = true) {
   return true;
 }
 
-test("ilk açılış: hoş geldin sorusu; Evet ilk derse, Henüz değil Tilmiz Elifbâ'ya yönlendirir; sekmeler hatasız", async () => {
+test("ilk açılış: hoş geldin sorusu; Evet ilk tecvid dersine, Henüz değil Elifbâ'ya; sekmeler hatasız", async () => {
   const a = openApp();
   assert.match(a.text(), /Hoş geldin/);
   assert.match(a.text(), /harekeli Arap harfleriyle okuyabiliyor musun/);
-  a.click("#wNo");
-  assert.ok(a.$('a[href^="https://mihenklabs.github.io/tilmiz/"]'));
-  a.click("#wAnyway"); await tick();
+  a.click("#wNo"); await tick();
   assert.equal(a.ev("lv.mode"), "les");
+  assert.equal(a.ev("LES[lv.k].g"), "elifba");
+  const b = openApp(); b.click("#wYes"); await tick();
+  assert.equal(b.ev("LES[lv.k].id"), "h1"); assert.equal(b.ev("LES[nextLesson()].id"), "h1"); b.close();
   for (const t of ["dersler", "antrenman", "gelisim", "ayarlar", "sozluk"]) { a.go(t); assert.ok(a.text().length > 40, t); }
   assert.equal(a.$$("nav.tabs a").length, 3);
   assert.deepEqual(a.errors, []);
@@ -91,11 +92,11 @@ test("derslerde kural adı sorulmaz; her birim geçerli bir soru üretir (tek do
 
 test("her soruda hâfız sesi için bir ayet var (dersler ve antrenman); ayetler ses paketinde (paket yerelde varsa)", async () => {
   const fs = await import("node:fs");
-  const les = {}; for (const id of ["h1", "h2", "h3", "h4", "nun1", "nun2", "nun3", "nun4", "mim", "gunne", "med1", "med2", "med3", "med4", "kalkale", "lam", "ra", "celal", "vakif", "isaret", "ibtida"]) les[id] = { n: 1, ok: 1, at: "2026-12-10" };
+  const les = {}; for (const id of ["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "h1", "h2", "h3", "h4", "nun1", "nun2", "nun3", "nun4", "mim", "gunne", "med1", "med2", "med3", "med4", "kalkale", "lam", "ra", "celal", "vakif", "isaret", "ibtida"]) les[id] = { n: 1, ok: 1, at: "2026-12-10" };
   const a = openApp({ state: st({ les }) });
-  const r = a.ev(`(() => { const miss = [], refs = new Set(), chk = (src, q) => { if (!q.ref) miss.push(src); else refs.add(q.ref); };
+  const r = a.ev(`(() => { const miss = [], refs = new Set(), chk = (src, q) => { if (!q.ref) { if (!/^(harfad|hece):/.test(q.sesKey || "")) miss.push(src); } else refs.add(q.ref); }; // Elifbâ harf adı ve hece soruları kullanıcının kaydını çalar
     for (const L of LES) for (const u of lessonUnits(L)) for (let i = 0; i < 8; i++) chk(L.id + " " + u.key, u.gen());
-    for (const m of TR_MODES) if (m.gen && m.id !== "oku" && m.id !== "renkli") { const g = m.gen(); for (let i = 0; i < 120; i++) chk(m.id, g()); }
+    for (const m of TR_MODES) if (m.gen && m.ok()) { const g = m.gen(); for (let i = 0; i < 120; i++) chk(m.id, g()); }
     return { miss: [...new Set(miss)], refs: [...refs] }; })()`);
   assert.deepEqual([...r.miss], []);
   const idx = "D:/Tilmiz/tilmiz-tecvid-ses/index.json";
@@ -159,7 +160,7 @@ test("Kur’an’dan oku: renkler, grup düğmeleri, kelimeye dokununca altında
 test("Gelişim: seri, dersler, rozetler ve mozaik; tema rozetle açılır", () => {
   const les = Object.fromEntries(["h1", "h2", "h3", "h4"].map(id => [id, { n: 1, ok: 1, at: "2026-12-10" }]));
   const a = openApp({ state: st({ les }), hash: "gelisim" });
-  assert.match(a.text(), /4\/21/);
+  assert.match(a.text(), /4\/30/);
   for (const f of ["cal", "ders", "tab", "rw"]) assert.ok(a.$(`details.fold[data-f="${f}"]`), f);
   assert.match(a.$('details[data-f="tab"]').textContent, /Harflerin okunuşu.*%50/);
   assert.ok(a.ev("S.bd.ilk && S.bd.sec_harf"));
@@ -184,7 +185,7 @@ test("yedek: dışa aktarılan durum geri yüklenir; başka dosya reddedilir", (
   const txt = a.ev("exportText()");
   const b = openApp();
   assert.equal(b.ev(`importText(${JSON.stringify(txt)})`), null);
-  assert.equal(b.ev("passed(LES[0])"), true);
+  assert.equal(b.ev("passed(LES[LIDX.h1])"), true);
   assert.match(b.ev(`importText('{"app":"baska"}')`), /değil/);
   a.close(); b.close();
 });

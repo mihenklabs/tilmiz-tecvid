@@ -1,6 +1,10 @@
 {
  "gruplar": [
   [
+   "elifba",
+   "Kur’an’ı okumayı öğren"
+  ],
+  [
    "harf",
    "Harflerin okunuşu"
   ],
@@ -22,6 +26,131 @@
   ]
  ],
  "dersler": [
+  {
+   "id": "e1",
+   "g": "elifba",
+   "t": "Harfler (1): ا ب ت ث ج ح خ",
+   "adim": [
+    "Kur’an Arap harfleriyle yazılır. Yazı <b>sağdan sola</b> okunur. Alfabede 28 harf vardır; bu bölümde hepsini sırayla tanıyacaksın.",
+    "Bu derste yedi harf var: <b>ا</b> Elif, <b>ب</b> Be, <b>ت</b> Te, <b>ث</b> Se, <b>ج</b> Cîm, <b>ح</b> Hâ, <b>خ</b> Hı.",
+    "ب ت ث aynı biçimdedir; noktalarıyla ayrılır: ب’nin altında bir, ت’nin üstünde iki, ث’nin üstünde üç nokta vardır. ج ح خ de öyle: ج’nin içinde bir nokta, ح’de nokta yok, خ’nin üstünde bir nokta.",
+    "Örnek: [[1:1|بِسْمِ]] kelimesi ب ile başlar. Harflerin sesini “Dinle” düğmesiyle duyabilirsin."
+   ],
+   "units": [
+    "elf:ابتثجحخ",
+    "elfb:بتجحخ"
+   ]
+  },
+  {
+   "id": "e2",
+   "g": "elifba",
+   "t": "Harfler (2): د ذ ر ز س ش ص ض",
+   "adim": [
+    "Bu derste sekiz harf var: <b>د</b> Dâl, <b>ذ</b> Zel, <b>ر</b> Râ, <b>ز</b> Ze, <b>س</b> Sîn, <b>ش</b> Şîn, <b>ص</b> Sâd, <b>ض</b> Dâd.",
+    "Yine çiftler noktayla ayrılır: د–ذ, ر–ز, س–ش, ص–ض. Noktalı olanlar ikincisidir.",
+    "ص ve ض kalın harflerdir: ağız içi dolgun, kalın okunur. Örnek: [[112:2|ٱلصَّمَدُ]]."
+   ],
+   "units": [
+    "elf:دذرزسشصض",
+    "elfb:درسشصض"
+   ]
+  },
+  {
+   "id": "e3",
+   "g": "elifba",
+   "t": "Harfler (3): ط ظ ع غ ف ق ك ل",
+   "adim": [
+    "Bu derste sekiz harf var: <b>ط</b> Tı, <b>ظ</b> Zı, <b>ع</b> Ayn, <b>غ</b> Ğayn, <b>ف</b> Fe, <b>ق</b> Kaf, <b>ك</b> Kef, <b>ل</b> Lâm.",
+    "Çiftler: ط–ظ, ع–غ (noktalısı ğayn). ف’nin üstünde bir, ق’nin üstünde iki nokta vardır.",
+    "ق kalın ve derin bir k’dir, ك ise Türkçedeki ince k: [[112:1|قُلْ]] ile [[112:4|كُفُوًا]]."
+   ],
+   "units": [
+    "elf:طظعغفقكل",
+    "elfb:طعفقكل"
+   ]
+  },
+  {
+   "id": "e4",
+   "g": "elifba",
+   "t": "Harfler (4): م ن و ه ي ء",
+   "adim": [
+    "Son harfler: <b>م</b> Mîm, <b>ن</b> Nûn, <b>و</b> Vav, <b>ه</b> He, <b>ي</b> Ye ve <b>ء</b> hemze.",
+    "Hemze (ء) kısa bir kesintidir; çoğu zaman bir elif, vav ya da ye’nin üstünde yazılır: أ إ ؤ ئ.",
+    "Örnek: [[114:2|مَلِكِ]] (mîm ile başlar), [[112:1|أَحَدٌ]] (hemze ile başlar)."
+   ],
+   "units": [
+    "elf:منوهيء",
+    "elfb:منوهي"
+   ]
+  },
+  {
+   "id": "e5",
+   "g": "elifba",
+   "t": "Harflerin bitişik yazılışı",
+   "adim": [
+    "Arap yazısında harfler kelime içinde birbirine bitişir. Bir harfin başta, ortada ve sonda biçimi biraz değişir; ama noktaları ve ana çizgisi aynı kalır.",
+    "Altı harf kendinden sonrakine bitişmez: <b>ا د ذ ر ز و</b>. Bunlardan sonra gelen harf yeni bir başlangıç gibi yazılır.",
+    "Örnek: [[114:1|ٱلنَّاسِ]] kelimesinde ا’dan sonra gelen س ayrı yazılmıştır. [[1:2|ٱلْحَمْدُ]] kelimesindeki harfleri tek tek bulmaya çalış."
+   ],
+   "units": [
+    "ebic:"
+   ]
+  },
+  {
+   "id": "e6",
+   "g": "elifba",
+   "t": "Harekeler: üstün, esre, ötre",
+   "adim": [
+    "Harflerin üstüne ya da altına konan küçük işaretlere <b>hareke</b> denir. Harekeler harfe ses verir.",
+    "<b>Üstün</b> (ـَ) harfin üstünde eğik bir çizgidir: بَ “be”. <b>Esre</b> (ـِ) harfin altında eğik bir çizgidir: بِ “bi”. <b>Ötre</b> (ـُ) harfin üstünde küçük bir vav gibidir: بُ “bu”.",
+    "Kalın harflerde üstün “a”, esre “ı” okunur: صَ “sa”, طِ “tı”. Örnek: [[114:2|مَلِكِ]] “me-li-ki”."
+   ],
+   "units": [
+    "hece:",
+    "hrk:"
+   ]
+  },
+  {
+   "id": "e7",
+   "g": "elifba",
+   "t": "Cezm ve şedde",
+   "adim": [
+    "<b>Cezm</b> (sükûn, ـْ) harfin üstünde küçük bir halkadır: harf harekesiz, sakin okunur ve önceki harfe bağlanır: [[112:1|قُلْ]] “kul”.",
+    "<b>Şedde</b> (ـّ) harfin üstünde küçük bir “w” gibidir: harf iki kez okunur, biri sakin biri harekeli: [[1:2|رَبِّ]] “rab-bi”.",
+    "Şeddenin harekesi şeddenin üstünde ya da altında yazılır. Örnek: [[1:5|إِيَّاكَ]]."
+   ],
+   "units": [
+    "isr:sukun",
+    "isr:sedde"
+   ]
+  },
+  {
+   "id": "e8",
+   "g": "elifba",
+   "t": "Tenvin",
+   "adim": [
+    "<b>Tenvin</b>, kelime sonundaki çift harekedir: iki üstün (ـً), iki esre (ـٍ), iki ötre (ـٌ). Okunurken kelimenin sonuna bir “n” eklenir.",
+    "Örnek: [[112:1|أَحَدٌ]] “ehadün”, [[112:4|كُفُوًا]] “küfüven”.",
+    "Tenvinden sonra gelen harfe göre okunuşun nasıl değiştiğini tecvid derslerinde öğreneceksin."
+   ],
+   "units": [
+    "isr:tenvin"
+   ]
+  },
+  {
+   "id": "e9",
+   "g": "elifba",
+   "t": "Uzatma harfleri ve Mushaf işaretleri",
+   "adim": [
+    "<b>ا</b>, <b>و</b> ve <b>ي</b> harekesiz gelip kendinden önceki harfin harekesine uyunca sesi uzatır: üstünden sonra ا, ötreden sonra و, esreden sonra ي: [[114:1|ٱلنَّاسِ]] “nââs”.",
+    "Mushafta harfin üstünde küçük, dik bir elif (ـٰ) de uzatma demektir: [[114:3|إِلَـٰهِ]] “ilââhi”.",
+    "Bazı harflerin üstünde küçük bir halka (۟) vardır: bu harf okunmaz. Kelimenin başındaki ٱ (vasl hemzesi) de önceki kelimeye bağlanınca okunmaz: [[1:2|ٱلْعَـٰلَمِينَ]]."
+   ],
+   "units": [
+    "isr:med",
+    "isr:sil"
+   ]
+  },
   {
    "id": "h1",
    "g": "harf",

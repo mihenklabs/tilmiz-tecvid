@@ -99,6 +99,18 @@ Kurgu Tilmiz Osmanlıca'dan (sadelik), kapsam Tilmiz'den (hatırlatmalar, sözl�
   `tilmiz-tecvid-ses/` gibi bir klasöre, sonra `app.config.json sesUrl`; yalnızca imzalı izin ve kullanıcı onayıyla. Paket gelince: ayet, okunuş ve harf
   sorularında “Hâfızdan dinle”, okunuş derslerinde “iki okuyuşu dinle, hangisi doğru?” soruları kendiliğinden açılır; Hakkında'da okuyan ve lisans görünür.
 
+### 3. düzenleme (17 Aralık 2026, kullanıcı geri bildirimi)
+- **Kur’an’ı okumayı öğren (Elifbâ)**: ilk bölüm (`elifba`, 9 ders: harfler, bitişik yazılış, harekeler, cezm/şedde, tenvin, uzatma ve Mushaf işaretleri;
+  `data/elifba.json`). Ayrı başlangıç yolu: açılışta “Henüz değil” → Elifbâ, “Evet” → ilk tecvid dersi (`S.elf`, `FIRST_TJ` her zaman açık).
+  Sesler: harf adı `harfad:X`, hece `hece:بَ` (kullanıcı kaydeder: `node tools/ses-kayit.mjs` → `ham/kayit/*.webm`, liste öncelik 5); kelimelerde hâfız.
+- **Sorularda doğru/yanlış yazısı ve sayaç yok**; arka planda soru türü başına ustalık `S.ms` (doğruda +%12 kalan yol, yanlışta −%25).
+  Bölüm yüzdesi = dersleri bitirmek %50 + pratik ustalığı %50 (`secPct`). **Antrenman → Pratik**: her bölümün ayrı pratiği, Kur’an’dan oku
+  (eski renkli okuma; kelimeye dokununca altında baloncuk, en üstte Dinle), Kuralı bul, Durak işaretleri. Ayeti oku ve karışık okuma kaldırıldı.
+- Dersler: bölümler dokununca açılır (çubuk/sayı yok). Gelişim: takvim, dersler, ilerleme tablosu, rozetler (hepsi açılır). Sözlük düğmesinde 📖.
+- **Kelime sesleri**: `tools/ses-kelime.mjs liste` (derslerdeki kelimeler, `kelime:S:A:i-j`) → `tools/ses-kelime.py` (Whisper small, Tilmiz'in
+  .venv-tts ortamı) → `ham/kelime-zaman.json` → `node tools/ses-kontrol.mjs <ham> --kelime` (kulakla düzelt; parça sunucuda ffmpeg ile kesilir,
+  VBR MP3'te tarayıcı saniyeyi yanlış bulduğu için) → `--uygula <ham>/kelime` → `ses-paketi.mjs ayet,kelime,kayit` (klasörler virgülle).
+
 ## Sıradaki iş
 **`YAPILACAKLAR.md`**: 2. düzenleme 10 Aralık 2026'da yapıldı; kalanlar orada “Kalanlar” başlığında (ses izni kullanıcı kararı bekliyor).
 

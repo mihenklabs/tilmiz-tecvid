@@ -14,11 +14,13 @@ import { fileURLToPath } from "node:url";
 import { recordingList } from "./ses-liste.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const EXT = new Set([".m4a", ".mp3", ".ogg", ".opus", ".wav", ".aac"]);
+const EXT = new Set([".m4a", ".mp3", ".ogg", ".opus", ".wav", ".aac", ".webm"]);
 const { rows, harf } = recordingList();
 // Dosya adı → uygulamadaki ses anahtarı
+const ROWKEY = new Map(rows.filter(r => r.k).map(r => [r.f, r.k]));
 export function keyOf(base) {
   let m;
+  if (ROWKEY.has(base)) return ROWKEY.get(base);
   if (base === "besmele") return "besmele";
   if ((m = base.match(/^ayet_(\d{3})_(\d{3})$/))) return `ayet:${+m[1]}:${+m[2]}`;
   if ((m = base.match(/^okunus_(\d{3})_yanlis$/))) return `okunusY:${+m[1]}`;
@@ -46,19 +48,20 @@ Okuyan: ${okuyan || "—"}. Kayıtlar Wikimedia Commons'tan alındı (yükleyen 
 }
 export function buildPack(inDir, outDir, { okuyan = "", lisans = "", ffmpeg = hasFfmpeg(), kaynak = null } = {}) {
   const want = new Map(rows.map(r => [r.f, r])), report = { tamam: [], tanınmayan: [], tekrar: [], uyari: [], eksik: {} };
-  const files = fs.readdirSync(inDir).filter(f => EXT.has(path.extname(f).toLowerCase())).sort();
+  // Birden çok klasör virgülle verilebilir (ör. ayet kayıtları, kesilmiş kelimeler, Elifbâ kayıtları)
+  const files = String(inDir).split(",").flatMap(d => fs.readdirSync(d).map(f => path.join(d, f))).filter(f => EXT.has(path.extname(f).toLowerCase())).sort((a, b) => path.basename(a).localeCompare(path.basename(b)));
   const seen = new Map();
   for (const f of files) {
     const base = path.basename(f, path.extname(f)).trim().toLowerCase();
-    if (!want.has(base) || !keyOf(base)) { report.tanınmayan.push(f); continue; }
-    if (seen.has(base)) { report.tekrar.push(f); continue; }
+    if (!want.has(base) || !keyOf(base)) { report.tanınmayan.push(path.basename(f)); continue; }
+    if (seen.has(base)) { report.tekrar.push(path.basename(f)); continue; }
     seen.set(base, f);
   }
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(path.join(outDir, "f"), { recursive: true });
   const index = {};
   for (const [base, f] of seen) {
-    const src = path.join(inDir, f);
+    const src = f;
     let ext = path.extname(f).toLowerCase(), data;
     if (ffmpeg) {
       const tmp = path.join(outDir, "f", base + ".tmp.opus");
@@ -88,9 +91,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const out = path.resolve(pos[1] || path.join(root, "dist/ses"));
   const ff = hasFfmpeg();
   console.log(ff ? "ffmpeg bulundu: kayıtlar Opus'a çevrilecek." : "ffmpeg yok: kayıtlar olduğu gibi kopyalanacak.");
-  const { ver, report, count } = buildPack(path.resolve(pos[0]), out, Object.assign(opt, { ffmpeg: ff }));
+  const { ver, report, count } = buildPack(pos[0].split(",").map(d => path.resolve(d)).join(","), out, Object.assign(opt, { ffmpeg: ff }));
   console.log(`Paket: ${out} · sürüm ${ver} · ${count} kayıt`);
-  for (const p of [1, 2, 3, 4]) if (report.eksik[p]) console.log(`Eksik (öncelik ${p}): ${report.eksik[p].length}${report.eksik[p].length <= 12 ? " → " + report.eksik[p].join(", ") : ""}`);
+  for (const p of [1, 2, 3, 4, 5, 6]) if (report.eksik[p]) console.log(`Eksik (öncelik ${p}): ${report.eksik[p].length}${report.eksik[p].length <= 12 ? " → " + report.eksik[p].join(", ") : ""}`);
   if (report.tanınmayan.length) console.log("Adı tanınmayan dosyalar:", report.tanınmayan.join(", "));
   if (report.tekrar.length) console.log("Aynı adla birden çok dosya (ilki alındı):", report.tekrar.join(", "));
   for (const u of report.uyari) console.log("Uyarı:", u);

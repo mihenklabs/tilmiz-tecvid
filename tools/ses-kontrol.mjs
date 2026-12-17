@@ -14,10 +14,10 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const Q = JSON.parse(fs.readFileSync(path.join(root, "data/quran.json"), "utf8"));
 const args = process.argv.slice(2), opt = { port: 8096 }, pos = [];
-for (let i = 0; i < args.length; i++) { if (args[i] === "--sure") opt.sure = args[++i].split(",").map(Number); else if (args[i] === "--port") opt.port = +args[++i]; else if (args[i] === "--uygula") opt.uygula = path.resolve(args[++i]); else pos.push(args[i]); }
+for (let i = 0; i < args.length; i++) { if (args[i] === "--sure") opt.sure = args[++i].split(",").map(Number); else if (args[i] === "--port") opt.port = +args[++i]; else if (args[i] === "--uygula") opt.uygula = path.resolve(args[++i]); else if (args[i] === "--kelime") opt.kelime = true; else pos.push(args[i]); }
 const ham = path.resolve(pos[0] || "D:/Tilmiz/tilmiz-tecvid-ses-ham");
 const p3 = n => String(n).padStart(3, "0");
-const kf = path.join(ham, "kontrol.json");
+const kf = path.join(ham, opt.kelime ? "kelime-zaman.json" : "kontrol.json");
 const K = fs.existsSync(kf) ? JSON.parse(fs.readFileSync(kf, "utf8")) : {};
 const rapor = JSON.parse(fs.readFileSync(path.join(ham, "bolum/bolme-raporu.json"), "utf8"));
 const audioOf = s => [".mp3", ".wav"].map(e => path.join(ham, "commons", p3(s) + e)).find(f => fs.existsSync(f));
@@ -27,12 +27,21 @@ const want = [...Object.keys(Q.x)];
 for (const s of opt.sure || []) { const r = rapor.find(x => x.s === s); if (r) for (const b of r.birimler) if (b.key.startsWith("ayet_")) want.push(`${s}:${+b.key.slice(-3)}`); }
 const BSM = Q.s[1][0];
 const text = ref => { const [s, a] = ref.split(":").map(Number); const t = (Q.s[s] && Q.s[s][a - 1]) || Q.x[ref] || ""; return a === 1 && s !== 1 && t.startsWith(BSM) ? t.slice(BSM.length).trim() : t; }; // besmele ayrı birim
-const items = [...new Set(want)].map(ref => {
+let items = opt.kelime
+  // Kelime kipi (--kelime): tools/ses-kelime.py'nin Whisper zamanları; ses kaynağı ayet kaydı (ham/ayet), kararlar kelime-zaman.json'a
+  ? Object.entries(K).map(([key, z]) => { const [s, a] = z.ref.split(":").map(Number); return { key, ref: z.ref, s, a, t: z.t, sub: text(z.ref), name: (Q.names[s] || "Sure " + s) + " " + a, start: z.start, end: z.end, src: path.join(ham, "ayet", `ayet_${p3(s)}_${p3(a)}.wav`), oto: { oran: z.guven, suphe: z.guven < 0.8 }, ok: !!z.ok, not: z.not || "" }; }).sort((x, y) => (x.oto.oran - y.oto.oran) || x.s - y.s || x.a - y.a) // güveni düşük olanlar önce
+  : [...new Set(want)].map(ref => {
   const [s, a] = ref.split(":").map(Number), r = rapor.find(x => x.s === s), b = r && r.birimler.find(x => x.key === `ayet_${p3(s)}_${p3(a)}`);
   const k = K[ref] || {};
-  return { ref, s, a, t: text(ref), name: (Q.names[s] || "Sure " + s) + " " + a, start: k.start ?? (b && b.a), end: k.end ?? (b && b.b), oto: b ? { a: b.a, b: b.b, oran: b.oran, suphe: b.suphe } : null, ok: !!k.ok, not: k.not || "" };
-}).filter(x => x.start != null).sort((x, y) => x.s - y.s || x.a - y.a);
+  return { key: ref, ref, s, a, src: audioOf(s), t: text(ref), name: (Q.names[s] || "Sure " + s) + " " + a, start: k.start ?? (b && b.a), end: k.end ?? (b && b.b), oto: b ? { a: b.a, b: b.b, oran: b.oran, suphe: b.suphe } : null, ok: !!k.ok, not: k.not || "" };
+}).filter(x => x.start != null).sort((x, y) => x.s - y.s || x.a - y.a);;
+items.forEach((it, i) => it.id = i);
 
+if (opt.uygula && opt.kelime) {
+  const FF = process.env.FFMPEG || "ffmpeg"; fs.mkdirSync(opt.uygula, { recursive: true }); let n = 0;
+  for (const it of items) { if (it.end <= it.start + 0.1) continue; const r = spawnSync(FF, ["-hide_banner", "-loglevel", "error", "-y", "-ss", String(it.start), "-to", String(it.end), "-i", it.src, "-ac", "1", "-ar", "48000", path.join(opt.uygula, K[it.key].f + ".wav")]); if (r.status === 0) n++; }
+  console.log(`${n} kelime kesildi → ${opt.uygula} (hiç dokunulmayan: ${items.filter(x => !K[x.key].el).length})`); process.exit(0);
+}
 if (opt.uygula) {
   const FF = process.env.FFMPEG || "ffmpeg"; fs.mkdirSync(opt.uygula, { recursive: true }); let n = 0;
   for (const it of items) {
@@ -50,24 +59,24 @@ const page = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta n
 .it{background:#fff;border:1px solid #DAD6CC;border-radius:12px;padding:10px 14px;margin:10px 0}.it.ok{border-color:#1E7A62;box-shadow:inset 4px 0 #1E7A62}
 .ar{font-family:"Amiri Quran","Amiri","Traditional Arabic",serif;font-size:1.6em;direction:rtl;line-height:2}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}button{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #bbb;background:#fff;cursor:pointer}
-button.p{background:#1E7A62;color:#fff;border-color:#1E7A62}.t{font-variant-numeric:tabular-nums;min-width:68px;text-align:center}.mut{color:#5E6870;font-size:.9em}
+button.p{background:#1E7A62;color:#fff;border-color:#1E7A62}.t{font-variant-numeric:tabular-nums;min-width:68px;text-align:center}.mut{color:#5E6870;font-size:.9em}.ar.sub{font-size:1.05em;color:#5E6870;line-height:1.7}
 .warn{color:#B8433A}input[type=text]{flex:1;min-width:160px;padding:6px;border-radius:8px;border:1px solid #bbb;font:inherit}</style></head><body>
 <h2>Ses kontrolü <span class="mut" id="sum"></span></h2>
 <p class="mut">Her ayeti ▶ ile dinle. Başı ya da sonu kesikse ya da başka ayetten parça varsa düğmelerle kaydır (saniye; çok kaymışsa ±5). “Baş/son 3 sn” yalnızca kesim yerini dinletir. Doğruysa ✓ işaretle. Her değişiklik kendiliğinden kaydedilir.</p>
 <div id="list"></div>
 <script>
-const items = ${JSON.stringify(items)};
+const items = ${JSON.stringify(items.map(({ src, ...x }) => x))};
 const au = new Audio(); let stopAt = null, cur = null;
 au.ontimeupdate = () => { if (stopAt != null && au.currentTime >= stopAt) { au.pause(); stopAt = null; } };
 // Parça sunucuda ffmpeg ile kesilir: duyulan yer, sonra kesilecek yerin aynısı (tarayıcı VBR MP3'te saniyeyi yaklaşık bulur)
-function play(it, a, b) { stopAt = null; au.src = "/parca/" + it.s + "?a=" + a.toFixed(2) + "&b=" + b.toFixed(2) + "&r=" + Math.random(); au.play(); }
-function save(it) { fetch("/kaydet", { method: "POST", body: JSON.stringify({ ref: it.ref, start: +it.start.toFixed(2), end: +it.end.toFixed(2), ok: it.ok, not: it.not }) }); sum(); }
+function play(it, a, b) { stopAt = null; au.src = "/parca/" + it.id + "?a=" + a.toFixed(2) + "&b=" + b.toFixed(2) + "&r=" + Math.random(); au.play(); }
+function save(it) { fetch("/kaydet", { method: "POST", body: JSON.stringify({ key: it.key, start: +it.start.toFixed(2), end: +it.end.toFixed(2), ok: it.ok, not: it.not }) }); sum(); }
 function sum() { document.getElementById("sum").textContent = items.filter(x => x.ok).length + " / " + items.length + " onaylı"; }
 const f = x => x.toFixed(2);
 function render() {
   const only = (new URLSearchParams(location.search).get("ref") || "").split(",").filter(Boolean);
-  document.getElementById("list").innerHTML = items.map((it, i) => only.length && !only.includes(it.ref) ? "" : \`<div class="it \${it.ok ? "ok" : ""}" id="i\${i}"><b>\${it.name}</b> <span class="mut">\${it.oto ? "otomatik oran " + it.oto.oran + (it.oto.suphe ? ' · <span class="warn">şüpheli</span>' : "") : ""}</span>
-  <div class="ar">\${it.t}</div>
+  document.getElementById("list").innerHTML = items.map((it, i) => only.length && !only.includes(it.ref) && !only.includes(it.key) ? "" : \`<div class="it \${it.ok ? "ok" : ""}" id="i\${i}"><b>\${it.name}</b> <span class="mut">\${it.oto ? "otomatik oran " + it.oto.oran + (it.oto.suphe ? ' · <span class="warn">şüpheli</span>' : "") : ""}</span>
+  <div class="ar">\${it.t}</div>\${it.sub ? '<div class="ar sub">' + it.sub + '</div>' : ""}
   <div class="row"><button class="p" data-a="play" data-i="\${i}">▶ Dinle</button><button data-a="head" data-i="\${i}">Baş 3 sn</button><button data-a="tail" data-i="\${i}">Son 3 sn</button><button data-a="stop">■</button></div>
   <div class="row">Baş: <button data-a="s" data-d="-30" data-i="\${i}">−30</button><button data-a="s" data-d="-5" data-i="\${i}">−5</button><button data-a="s" data-d="-0.5" data-i="\${i}">−0,5</button><button data-a="s" data-d="-0.1" data-i="\${i}">−0,1</button><span class="t">\${f(it.start)}</span><button data-a="s" data-d="0.1" data-i="\${i}">+0,1</button><button data-a="s" data-d="0.5" data-i="\${i}">+0,5</button><button data-a="s" data-d="5" data-i="\${i}">+5</button><button data-a="s" data-d="30" data-i="\${i}">+30</button>
   &nbsp; Son: <button data-a="e" data-d="-30" data-i="\${i}">−30</button><button data-a="e" data-d="-5" data-i="\${i}">−5</button><button data-a="e" data-d="-0.5" data-i="\${i}">−0,5</button><button data-a="e" data-d="-0.1" data-i="\${i}">−0,1</button><span class="t">\${f(it.end)}</span><button data-a="e" data-d="0.1" data-i="\${i}">+0,1</button><button data-a="e" data-d="0.5" data-i="\${i}">+0,5</button><button data-a="e" data-d="5" data-i="\${i}">+5</button><button data-a="e" data-d="30" data-i="\${i}">+30</button></div>
@@ -84,12 +93,12 @@ render();
 
 http.createServer((req, res) => {
   if (req.method === "POST" && req.url === "/kaydet") {
-    let body = ""; req.on("data", c => body += c); req.on("end", () => { const d = JSON.parse(body); K[d.ref] = { start: d.start, end: d.end, ok: d.ok, not: d.not }; fs.writeFileSync(kf, JSON.stringify(K, null, 1) + "\n"); res.end("ok"); });
+    let body = ""; req.on("data", c => body += c); req.on("end", () => { const d = JSON.parse(body); K[d.key] = Object.assign(K[d.key] || {}, { start: d.start, end: d.end, ok: d.ok, not: d.not, el: 1 }); fs.writeFileSync(kf, JSON.stringify(K, null, 1) + "\n"); res.end("ok"); });
     return;
   }
   const pm = req.url.match(/^\/parca\/(\d+)\?a=([\d.]+)&b=([\d.]+)/);
   if (pm) { // istenen aralık ffmpeg ile (örnek doğruluğunda) kesilip WAV olarak verilir
-    const f = audioOf(+pm[1]); if (!f) { res.writeHead(404); return res.end(); }
+    const it = items[+pm[1]], f = it && it.src; if (!f || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
     const r = spawnSync(process.env.FFMPEG || "ffmpeg", ["-hide_banner", "-loglevel", "error", "-ss", pm[2], "-to", pm[3], "-i", f, "-ac", "1", "-ar", "24000", "-f", "wav", "-"], { maxBuffer: 256 << 20 });
     res.writeHead(200, { "Content-Type": "audio/wav", "Content-Length": r.stdout.length }); return res.end(r.stdout);
   }

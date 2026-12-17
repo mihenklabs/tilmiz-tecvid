@@ -3,7 +3,7 @@
 // Kurgu Tilmiz Osmanlıca'dan (Dersler · Antrenman · Gelişim, ustalık motoru, rozetler), kapsam Tilmiz'den (hatırlatmalar, sözlük).
 const DATA = id => { const D = window.__TT_DATA; if (D) return D[id]; return JSON.parse(document.getElementById(id).textContent); };
 // ---------- veri ----------
-const Q = DATA("quran"), KR = DATA("kurallar"), ORN = DATA("ornekler"), DRS = DATA("dersler"), VKF = DATA("vakif"), OKN = DATA("okunus"), SOZ = DATA("sozluk");
+const Q = DATA("quran"), KR = DATA("kurallar"), ORN = DATA("ornekler"), DRS = DATA("dersler"), VKF = DATA("vakif"), OKN = DATA("okunus"), SOZ = DATA("sozluk"), ELF = DATA("elifba");
 TJ.setBasmala(Q.s[1][0]);
 const RULE = Object.fromEntries(KR.map(r => [r.id, r]));
 const LES = DRS.dersler, LIDX = Object.fromEntries(LES.map((L, k) => [L.id, k]));
@@ -118,9 +118,13 @@ function tick(ok) { logDay("a", 1); if (ok) logDay("c", 1); markStudy(); }
 const NEED = 2;
 const lesOf = L => S.les[L.id] || null;
 const passed = L => !!(lesOf(L) || {}).ok;
-const lesUnlocked = k => S.set.seq === false || k === 0 || passed(LES[k - 1]) || !!S.unl[LES[k].id] || !!lesOf(LES[k]);
+const lesUnlocked = k => S.set.seq === false || k === 0 || k === FIRST_TJ || passed(LES[k - 1]) || !!S.unl[LES[k].id] || !!lesOf(LES[k]);
 const lesOpen = L => S.set.seq === false || !!lesOf(L) || passed(L) || !!S.unl[L.id];
-function nextLesson() { return LES.findIndex(L => !passed(L)); }
+// Elifbâ (Kur’an’ı okumayı öğren) ayrı bir başlangıç yolu: harekeli okuyabilen doğrudan tecvide geçer
+const isElf = L => L.g === "elifba";
+const FIRST_TJ = LES.findIndex(L => !isElf(L));
+const elfSkip = () => S.elf === "gec" || (S.elf !== "ogren" && LES.some(L => !isElf(L) && lesOf(L)));
+function nextLesson() { return LES.findIndex(L => !passed(L) && !(elfSkip() && isElf(L))); }
 function lesDone(L) {
   const s = S.les[L.id] = S.les[L.id] || { n: 0 }, first = !s.ok;
   s.n = (s.n || 0) + 1; s.ok = 1; s.at = dayStr();
@@ -287,6 +291,55 @@ function dinleQ(o) {
 }
 
 // Ders birimleri: her birim art arda NEED kez doğru cevaplanınca öğrenilmiş sayılır
+// ---------- Elifbâ soruları ----------
+// Harf adı, kelimede harf bulma, bitişik yazılışta harfi tanıma, hece okuma, hareke ve işaretler. Kelimeler Fâtiha ve Amme'den;
+// ses: harf adı (harfad:X) ve hece (hece:بَ) kayıtları kullanıcı tarafından yapılır, kelimelerde hâfız okuyuşu çalar.
+const HARF_ROW = Object.fromEntries(ELF.harfler.map(r => [r[0], r]));
+const HRK = { "\u064E": [2, "Üstün"], "\u0650": [3, "Esre"], "\u064F": [4, "Ötre"] };
+const ELF_WORDS = (() => { const out = []; for (const s of SURAS) Q.s[s].forEach((t, k) => { const ref = s + ":" + (k + 1); anOf(ref).words.forEach((w, wi) => out.push([ref, wi])); }); return out; })();
+const EXC2 = {};
+// Koşula uyan kelime ve harf konumları; kelimesi ayrı kesilmiş (sesi olan) kelimeler daha sık seçilir
+function elfPick(key, test) {
+  const L = EXC2[key] || (EXC2[key] = ELF_WORDS.map(([ref, wi]) => { const pos = test(anOf(ref).words[wi], wi); return pos && pos.length ? [ref, wi, pos] : null; }).filter(Boolean));
+  return L.length ? pickW(L, x => SES.has(`kelime:${x[0]}:${x[1]}-${x[1]}`) ? 6 : 1) : null;
+}
+const bkeyC = c => HAMZA.includes(c.b) || c.hz ? "ء" : c.b;
+const harfOpt = ch => `<span class="ar">${ch}</span> ${HARF_ROW[ch] ? HARF_ROW[ch][1] : "Hemze"}`;
+function harfAdQ(ch, group) {
+  const others = shuffle([...group].filter(x => x !== ch)).concat(shuffle(ELF.harfler.map(r => r[0]).filter(x => x !== ch && !group.includes(x))));
+  return { letter: ch, sesKey: "harfad:" + ch, q: "Bu harfin adı ne?", show: ch, opts: opts4(HARF_ROW[ch] ? HARF_ROW[ch][1] : "Hemze", others.map(x => HARF_ROW[x] ? HARF_ROW[x][1] : "Hemze")), info: `${ch}: ${HARF_ROW[ch] ? HARF_ROW[ch][1] : "Hemze"}` };
+}
+function harfBulQ(ch) {
+  const f = elfPick("b:" + ch, (w, wi) => w.cl.map((c, ci) => bkeyC(c) === ch && TJ.spoken(w.cl, ci) ? wi + ":" + ci : null).filter(Boolean)); if (!f) return harfAdQ(ch, ch);
+  return { letter: ch, kind: "tap", ref: f[0], ws: [f[1]], wk: [f[1], f[1]], targets: f[2], q: `${HARF_ROW[ch] ? HARF_ROW[ch][1] : "Hemze"} (${ch}) harfine dokun.`, info: "" };
+}
+function bitisikQ() {
+  const f = elfPick("bic", (w, wi) => w.cl.length >= 3 ? w.cl.map((c, ci) => HARF_ROW[c.b] && TJ.spoken(w.cl, ci) ? [wi, ci] : null).filter(Boolean) : null); const [ref, wi, list] = f, [, ci] = pick1(list);
+  const ch = anOf(ref).words[wi].cl[ci].b, wrong = shuffle(ELF.harfler.map(r => r[0]).filter(x => x !== ch)).slice(0, 6);
+  return { letter: ch, ref, wk: [wi, wi], q: "İşaretli harf hangisi?", show: hlHtml(ref, [[wi, ci]], [wi]), opts: opts4(harfOpt(ch), wrong.map(harfOpt)), info: "" };
+}
+function heceQ() {
+  const r = pick1(ELF.harfler), h = pick1([2, 3, 4]), mk = ["", "", "\u064E", "\u0650", "\u064F"][h], base = r[0] === "ا" ? (h === 3 ? "إ" : "أ") : r[0], syl = base + mk;
+  const wrong = [r[2], r[3], r[4]].filter((x, i) => i + 2 !== h).concat(shuffle(ELF.harfler.filter(x => x !== r)).slice(0, 3).map(x => x[h]));
+  return { letter: r[0], sesKey: "hece:" + syl, q: "Nasıl okunur?", show: syl, opts: opts4(r[h], wrong), info: `${syl}: “${r[h]}”` };
+}
+function harekeQ() {
+  const f = elfPick("hrk", (w, wi) => w.cl.map((c, ci) => { const k = Object.keys(HRK).find(m => c.m.includes(m)); return k && !c.m.includes("\u0651") && TJ.spoken(w.cl, ci) ? [wi, ci, k] : null; }).filter(Boolean)); const [ref, wi, list] = f, [, ci, k] = pick1(list);
+  return { ref, wk: [wi, wi], q: "İşaretli harfin harekesi hangisi?", show: hlHtml(ref, [[wi, ci]], [wi]), opts: opts4(HRK[k][1], ["Üstün", "Esre", "Ötre", "Cezm (sükûn)"]), info: "Üstün harfin üstünde, esre altında eğik bir çizgi; ötre üstte küçük bir vav." };
+}
+const ISR = {
+  sukun: ["Cezimli (sakin, harekesiz) harfe dokun.", c => c.m.includes("\u0652")],
+  sedde: ["Şeddeli (iki kez okunan) harfe dokun.", c => c.m.includes("\u0651")],
+  tenvin: ["Tenvinli harfe dokun (sonuna “n” eklenen).", c => /[\u064B-\u064D]/.test(c.m)],
+};
+function isaretQ(kind) {
+  if (kind === "med" || kind === "sil") {
+    if (kind === "med") { const e = pick1(EXAMPLES.filter(x => x.r === "med_tabii")), an = anOf(e.ref), ws = [e.pos[0][0]]; return { kind: "tap", ref: e.ref, ws, wk: [ws[0], ws[0]], q: "Sesi uzatan harfe (uzatma harfine) dokun.", targets: [...posOf(an, ws, x => x === "med_tabii", maddPos)], info: "Üstünden sonra ا, ötreden sonra و, esreden sonra ي sesi uzatır." }; }
+    const f = elfPick("sil", (w, wi) => w.cl.map((c, ci) => c.m.includes("\u06DF") ? wi + ":" + ci : null).filter(Boolean)); return { kind: "tap", ref: f[0], ws: [f[1]], wk: [f[1], f[1]], targets: f[2], q: "Okunmayan harfe dokun (üstünde küçük halka olan).", info: "Üstünde ۟ işareti olan harf okunmaz." };
+  }
+  const [qt, test] = ISR[kind], f = elfPick("isr:" + kind, (w, wi) => w.cl.map((c, ci) => test(c) ? wi + ":" + ci : null).filter(Boolean));
+  return { kind: "tap", ref: f[0], ws: [f[1]], wk: [f[1], f[1]], targets: f[2], q: qt, info: "" };
+}
 function lessonUnits(L) {
   const units = [];
   for (const spec of L.units) {
@@ -296,6 +349,12 @@ function lessonUnits(L) {
       const rules = [...new Set(exs.map(e => e.r))], cats = [...new Set(rules.map(bulCat).filter(Boolean))];
       for (const c of cats) { const rs = rules.filter(r => bulCat(r) === c); if (bulQ(c, rs)) units.push({ key: "bul:" + c + ":" + L.id, err: rs[0], gen: () => bulQ(c, rs) }); }
     }
+    else if (k === "elf") { for (const ch of v) units.push({ key: "elf:" + ch, err: ch, gen: () => harfAdQ(ch, v) }); }
+    else if (k === "elfb") { for (const ch of v) units.push({ key: "elfb:" + ch, err: ch, gen: () => harfBulQ(ch) }); }
+    else if (k === "ebic") for (let i = 0; i < 6; i++) units.push({ key: "ebic" + i, err: "bitisik", gen: bitisikQ });
+    else if (k === "hece") for (let i = 0; i < 6; i++) units.push({ key: "hece" + i, err: "hece", gen: heceQ });
+    else if (k === "hrk") for (let i = 0; i < 4; i++) units.push({ key: "hrk" + i, err: "hareke", gen: harekeQ });
+    else if (k === "isr") for (let i = 0; i < 3; i++) units.push({ key: "isr_" + v + i, err: v, gen: () => isaretQ(v) });
     else if (k === "harf") { for (const ch of v) if (LETTER_POOL[ch]) units.push({ key: "harf:" + ch, err: ch, gen: () => harfQ(ch, v) }); }
     else if (k === "kalin") units.push({ key: "kalin1", err: "kalin", gen: kalinTapQ }, { key: "kalin2", err: "kalin", gen: kalinTapQ });
     else if (k === "kalin2") units.push({ key: "kalin3", err: "kalin", gen: kalinOptQ });
@@ -449,7 +508,7 @@ function lessonsView() {
   let h = `<div class="top"><div class="brand"><span class="ar" lang="ar">۞</span>{{APP_NAME}}</div><div class="streak">${streakTxt()}</div>${hdr}</div>`;
   if (fresh) h += `<section class="welcome askl"><b>Hoş geldin!</b><p>Burada Kur’an’ı tecvidle, yani her harfin hakkını vererek doğru okumayı öğreneceksin: harflerin doğru söylenişi, nûn ve mîm, uzatmalar, kalın ve ince okuma, durma ve başlama.</p>
     <div class="askq"><span class="ar" lang="ar">بِسْمِ</span><b>Kur’an’ı harekeli Arap harfleriyle okuyabiliyor musun?</b></div>
-    <div class="askb"><button class="btn primary" id="wYes"><b>Evet</b><small>Tecvide başlayayım</small></button><button class="btn" id="wNo"><b>Henüz değil</b><small>Önce harfleri öğrenmeliyim</small></button></div></section>`;
+    <div class="askb"><button class="btn primary" id="wYes"><b>Evet</b><small>Tecvide başlayayım</small></button><button class="btn" id="wNo"><b>Henüz değil</b><small>Önce harfleri ve harekeleri öğreneyim</small></button></div></section>`;
   else if (nk >= 0) h += `<div class="nextc"><span>Kaldığın yerden devam · ${esc(SECS.find(s => s.id === LES[nk].g).t)}</span><b>${esc(LES[nk].t)}</b><p>${esc(lesDesc(LES[nk]))}</p><button class="btn" data-les="${nk}">${lesOf(LES[nk]) ? "Devam et" : "Başla"}</button></div>`;
   else h += `<div class="nextc"><span>Bütün dersler bitti</span><b>Aferin!</b><p>Artık pratikle okumanı pekiştirebilirsin.</p><button class="btn" id="goTrain">Pratiğe git</button></div>`;
   h += sesCard() || nudgeCard();
@@ -462,8 +521,8 @@ function lessonsView() {
   bindNudge(render); bindSesCard();
   app.querySelectorAll("details.lsec").forEach(d => d.addEventListener("toggle", () => { lsecTouched = true; if (d.open) lsecOpen.add(d.dataset.ls); else lsecOpen.delete(d.dataset.ls); }));
   const gt = $("#goTrain"); if (gt) gt.onclick = () => nav("antrenman");
-  const wy = $("#wYes"); if (wy) wy.onclick = () => { S.welcomed = 1; save(); goLesson(0); };
-  const wn = $("#wNo"); if (wn) wn.onclick = () => { S.welcomed = 1; save(); app.querySelector(".welcome").outerHTML = `<section class="welcome"><b>Önce Elifbâ</b><p>Tecvid, harfleri ve harekeleri okuyabilenler içindir. Kardeş uygulamamız Tilmiz’in Elifbâ bölümünde harfleri ve okumayı adım adım öğrenebilirsin; sonra buraya dönersin.</p><div class="row"><a class="btn primary" href="https://mihenklabs.github.io/tilmiz/#dersler" rel="noopener">Tilmiz’de Elifbâ’ya git</a><button class="btn" id="wAnyway">Yine de başla</button></div></section>`; $("#wAnyway").onclick = () => goLesson(0); };
+  const wy = $("#wYes"); if (wy) wy.onclick = () => { S.welcomed = 1; S.elf = "gec"; save(); goLesson(FIRST_TJ); };
+  const wn = $("#wNo"); if (wn) wn.onclick = () => { S.welcomed = 1; S.elf = "ogren"; save(); goLesson(0); };
   app.querySelectorAll("[data-les]").forEach(b => b.onclick = () => {
     const k = +b.dataset.les, L = LES[k];
     if (!lesUnlocked(k)) {
@@ -474,7 +533,7 @@ function lessonsView() {
   });
 }
 const lesDesc = L => L.adim[0].replace(/<[^>]*>/g, "").replace(/\[\[[^|]*\|([^\]]+)\]\]/g, "$1").slice(0, 110) + (L.adim[0].length > 110 ? "…" : "");
-const LES_ICON = { h1: "ع ح", h2: "ق ص", h3: "ط ظ", h4: "نّ", nun1: "نْ", nun2: "مَن يَ", nun3: "نۢب", nun4: "مِن شَ", mim: "مْ", gunne: "قُل رَّ", med1: "ـَا", med2: "جَآءَ", med3: "ـآ", med4: "هُۥ", kalkale: "قْ", lam: "ٱلْ", ra: "رَ", celal: "ٱللَّه", vakif: "ـْ", isaret: "ۚ", ibtida: "ٱ" };
+const LES_ICON = { e1: "ا ب ت", e2: "د ر س", e3: "ط ع ق", e4: "م ن ه", e5: "بـ ـبـ ـب", e6: "بَ بِ بُ", e7: "بْ بّ", e8: "بً بٍ بٌ", e9: "بَا بُو بِي", h1: "ع ح", h2: "ق ص", h3: "ط ظ", h4: "نّ", nun1: "نْ", nun2: "مَن يَ", nun3: "نۢب", nun4: "مِن شَ", mim: "مْ", gunne: "قُل رَّ", med1: "ـَا", med2: "جَآءَ", med3: "ـآ", med4: "هُۥ", kalkale: "قْ", lam: "ٱلْ", ra: "رَ", celal: "ٱللَّه", vakif: "ـْ", isaret: "ۚ", ibtida: "ٱ" };
 function lesRow(L, k) {
   const s = lesOf(L), open = lesUnlocked(k), ok = passed(L);
   const sub = !open ? "🔒 Önceki dersi bitir" : ok ? "Tamamlandı" : s ? "Başlandı" : "Başlanmadı";
@@ -656,7 +715,7 @@ const BADGES = [];
 const badge = (id, i, t, d, cat, val, n = 1) => BADGES.push({ id, i, t, d, cat, val, n });
 const tier = (cat, idf, i, title, desc, val, list) => list.forEach(n => badge(idf + n, i, title(n), desc(n), cat, val, n));
 badge("ilk", "🌱", "İlk adım", "İlk dersi bitir", "ders", () => LES.filter(passed).length);
-const SEC_BADGE = { harf: ["ع", "Mahreç ehli"], nunmim: ["نْ", "Ğunne ustası"], med: ["ـٓ", "Uzatmaları bilen"], kalin: ["قْ", "Kalın ve ince"], vakif: ["ۚ", "Durağını bilen"] };
+const SEC_BADGE = { elifba: ["ا", "Elifbâ"], harf: ["ع", "Mahreç ehli"], nunmim: ["نْ", "Ğunne ustası"], med: ["ـٓ", "Uzatmaları bilen"], kalin: ["قْ", "Kalın ve ince"], vakif: ["ۚ", "Durağını bilen"] };
 for (const sec of SECS) badge("sec_" + sec.id, SEC_BADGE[sec.id][0], SEC_BADGE[sec.id][1], `“${sec.t}” bölümünü bitir`, "ders", () => +secDone(sec.id));
 tier("ders", "L", "📗", n => n === LES.length ? "Bütün dersler" : n + " ders", n => n === LES.length ? "Bütün dersleri bitir" : n + " ders bitir", () => LES.filter(passed).length, [5, 10, 15, LES.length]);
 tier("ders", "pf", "💎", n => n === 1 ? "Kusursuz" : n + " kusursuz ders", n => n === 1 ? "Bir dersi hiç yanlış yapmadan bitir" : n + " dersi hiç yanlış yapmadan bitir", () => Object.keys(S.pf).length, [1, 5, 10]);

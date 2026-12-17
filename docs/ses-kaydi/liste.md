@@ -711,3 +711,339 @@
 | okunus_033_yanlis | ٱعْبُدُوا۟ | BİLEREK YANLIŞ okunacak: “i‘budû”. Uygulamada “yanlış okunuş” diye dinletilir, ayırt etme alıştırması için. |
 | okunus_034_yanlis | ٱسْمَ | BİLEREK YANLIŞ okunacak: “esme”. Uygulamada “yanlış okunuş” diye dinletilir, ayırt etme alıştırması için. |
 | okunus_035_yanlis | وَٱلْفَتْحُ | BİLEREK YANLIŞ okunacak: “ve el-feth”. Uygulamada “yanlış okunuş” diye dinletilir, ayırt etme alıştırması için. |
+
+## Öncelik 5: Elifbâ — harf adları ve heceler (kendi kaydın, tools/ses-kayit.mjs) (113 dosya)
+
+| Dosya | Okunacak | Not |
+|---|---|---|
+| harfad_01 | ا | Harfin adı: “Elif” |
+| harfad_02 | ب | Harfin adı: “Be” |
+| harfad_03 | ت | Harfin adı: “Te” |
+| harfad_04 | ث | Harfin adı: “Se” |
+| harfad_05 | ج | Harfin adı: “Cîm” |
+| harfad_06 | ح | Harfin adı: “Hâ” |
+| harfad_07 | خ | Harfin adı: “Hı” |
+| harfad_08 | د | Harfin adı: “Dâl” |
+| harfad_09 | ذ | Harfin adı: “Zel” |
+| harfad_10 | ر | Harfin adı: “Râ” |
+| harfad_11 | ز | Harfin adı: “Ze” |
+| harfad_12 | س | Harfin adı: “Sîn” |
+| harfad_13 | ش | Harfin adı: “Şîn” |
+| harfad_14 | ص | Harfin adı: “Sâd” |
+| harfad_15 | ض | Harfin adı: “Dâd” |
+| harfad_16 | ط | Harfin adı: “Tı” |
+| harfad_17 | ظ | Harfin adı: “Zı” |
+| harfad_18 | ع | Harfin adı: “Ayn” |
+| harfad_19 | غ | Harfin adı: “Ğayn” |
+| harfad_20 | ف | Harfin adı: “Fe” |
+| harfad_21 | ق | Harfin adı: “Kaf” |
+| harfad_22 | ك | Harfin adı: “Kef” |
+| harfad_23 | ل | Harfin adı: “Lâm” |
+| harfad_24 | م | Harfin adı: “Mîm” |
+| harfad_25 | ن | Harfin adı: “Nûn” |
+| harfad_26 | و | Harfin adı: “Vav” |
+| harfad_27 | ه | Harfin adı: “He” |
+| harfad_28 | ي | Harfin adı: “Ye” |
+| harfad_29 | ء | Harfin adı: “Hemze” |
+| hece_01_u | أَ | “e” (kısa, tek hece) |
+| hece_01_e | إِ | “i” (kısa, tek hece) |
+| hece_01_o | أُ | “u” (kısa, tek hece) |
+| hece_02_u | بَ | “be” (kısa, tek hece) |
+| hece_02_e | بِ | “bi” (kısa, tek hece) |
+| hece_02_o | بُ | “bu” (kısa, tek hece) |
+| hece_03_u | تَ | “te” (kısa, tek hece) |
+| hece_03_e | تِ | “ti” (kısa, tek hece) |
+| hece_03_o | تُ | “tu” (kısa, tek hece) |
+| hece_04_u | ثَ | “se” (kısa, tek hece) |
+| hece_04_e | ثِ | “si” (kısa, tek hece) |
+| hece_04_o | ثُ | “su” (kısa, tek hece) |
+| hece_05_u | جَ | “ce” (kısa, tek hece) |
+| hece_05_e | جِ | “ci” (kısa, tek hece) |
+| hece_05_o | جُ | “cu” (kısa, tek hece) |
+| hece_06_u | حَ | “ha” (kısa, tek hece) |
+| hece_06_e | حِ | “hı” (kısa, tek hece) |
+| hece_06_o | حُ | “hu” (kısa, tek hece) |
+| hece_07_u | خَ | “ha” (kısa, tek hece) |
+| hece_07_e | خِ | “hı” (kısa, tek hece) |
+| hece_07_o | خُ | “hu” (kısa, tek hece) |
+| hece_08_u | دَ | “de” (kısa, tek hece) |
+| hece_08_e | دِ | “di” (kısa, tek hece) |
+| hece_08_o | دُ | “du” (kısa, tek hece) |
+| hece_09_u | ذَ | “ze” (kısa, tek hece) |
+| hece_09_e | ذِ | “zi” (kısa, tek hece) |
+| hece_09_o | ذُ | “zu” (kısa, tek hece) |
+| hece_10_u | رَ | “ra” (kısa, tek hece) |
+| hece_10_e | رِ | “ri” (kısa, tek hece) |
+| hece_10_o | رُ | “ru” (kısa, tek hece) |
+| hece_11_u | زَ | “ze” (kısa, tek hece) |
+| hece_11_e | زِ | “zi” (kısa, tek hece) |
+| hece_11_o | زُ | “zu” (kısa, tek hece) |
+| hece_12_u | سَ | “se” (kısa, tek hece) |
+| hece_12_e | سِ | “si” (kısa, tek hece) |
+| hece_12_o | سُ | “su” (kısa, tek hece) |
+| hece_13_u | شَ | “şe” (kısa, tek hece) |
+| hece_13_e | شِ | “şi” (kısa, tek hece) |
+| hece_13_o | شُ | “şu” (kısa, tek hece) |
+| hece_14_u | صَ | “sa” (kısa, tek hece) |
+| hece_14_e | صِ | “sı” (kısa, tek hece) |
+| hece_14_o | صُ | “su” (kısa, tek hece) |
+| hece_15_u | ضَ | “da” (kısa, tek hece) |
+| hece_15_e | ضِ | “dı” (kısa, tek hece) |
+| hece_15_o | ضُ | “du” (kısa, tek hece) |
+| hece_16_u | طَ | “ta” (kısa, tek hece) |
+| hece_16_e | طِ | “tı” (kısa, tek hece) |
+| hece_16_o | طُ | “tu” (kısa, tek hece) |
+| hece_17_u | ظَ | “za” (kısa, tek hece) |
+| hece_17_e | ظِ | “zı” (kısa, tek hece) |
+| hece_17_o | ظُ | “zu” (kısa, tek hece) |
+| hece_18_u | عَ | “‘a” (kısa, tek hece) |
+| hece_18_e | عِ | “‘i” (kısa, tek hece) |
+| hece_18_o | عُ | “‘u” (kısa, tek hece) |
+| hece_19_u | غَ | “ğa” (kısa, tek hece) |
+| hece_19_e | غِ | “ğı” (kısa, tek hece) |
+| hece_19_o | غُ | “ğu” (kısa, tek hece) |
+| hece_20_u | فَ | “fe” (kısa, tek hece) |
+| hece_20_e | فِ | “fi” (kısa, tek hece) |
+| hece_20_o | فُ | “fu” (kısa, tek hece) |
+| hece_21_u | قَ | “ka” (kısa, tek hece) |
+| hece_21_e | قِ | “kı” (kısa, tek hece) |
+| hece_21_o | قُ | “ku” (kısa, tek hece) |
+| hece_22_u | كَ | “ke” (kısa, tek hece) |
+| hece_22_e | كِ | “ki” (kısa, tek hece) |
+| hece_22_o | كُ | “ku” (kısa, tek hece) |
+| hece_23_u | لَ | “le” (kısa, tek hece) |
+| hece_23_e | لِ | “li” (kısa, tek hece) |
+| hece_23_o | لُ | “lu” (kısa, tek hece) |
+| hece_24_u | مَ | “me” (kısa, tek hece) |
+| hece_24_e | مِ | “mi” (kısa, tek hece) |
+| hece_24_o | مُ | “mu” (kısa, tek hece) |
+| hece_25_u | نَ | “ne” (kısa, tek hece) |
+| hece_25_e | نِ | “ni” (kısa, tek hece) |
+| hece_25_o | نُ | “nu” (kısa, tek hece) |
+| hece_26_u | وَ | “ve” (kısa, tek hece) |
+| hece_26_e | وِ | “vi” (kısa, tek hece) |
+| hece_26_o | وُ | “vu” (kısa, tek hece) |
+| hece_27_u | هَ | “he” (kısa, tek hece) |
+| hece_27_e | هِ | “hi” (kısa, tek hece) |
+| hece_27_o | هُ | “hu” (kısa, tek hece) |
+| hece_28_u | يَ | “ye” (kısa, tek hece) |
+| hece_28_e | يِ | “yi” (kısa, tek hece) |
+| hece_28_o | يُ | “yu” (kısa, tek hece) |
+
+## Öncelik 6: Kelimeler — hâfız okuyuşundan otomatik kesilir, kaydetme (213 dosya)
+
+| Dosya | Okunacak | Not |
+|---|---|---|
+| kelime_001_007_02_02 | أَنْعَمْتَ | Hâfız kaydından kesilir (1:7) |
+| kelime_106_004_05_06 | مِّنْ خَوْفٍۭ | Hâfız kaydından kesilir (106:4) |
+| kelime_105_003_02_03 | طَيْرًا أَبَابِيلَ | Hâfız kaydından kesilir (105:3) |
+| kelime_113_003_02_03 | غَاسِقٍ إِذَا | Hâfız kaydından kesilir (113:3) |
+| kelime_113_005_02_03 | حَاسِدٍ إِذَا | Hâfız kaydından kesilir (113:5) |
+| kelime_080_010_01_01 | عَنْهُ | Hâfız kaydından kesilir (80:10) |
+| kelime_079_040_01_02 | مَنْ خَافَ | Hâfız kaydından kesilir (79:40) |
+| kelime_084_025_06_07 | أَجْرٌ غَيْرُ | Hâfız kaydından kesilir (84:25) |
+| kelime_104_002_02_03 | مَالًا وَعَدَّدَهُۥ | Hâfız kaydından kesilir (104:2) |
+| kelime_104_009_01_02 | عَمَدٍ مُّمَدَّدَةٍۭ | Hâfız kaydından kesilir (104:9) |
+| kelime_105_004_01_02 | بِحِجَارَةٍ مِّن | Hâfız kaydından kesilir (105:4) |
+| kelime_105_005_01_02 | كَعَصْفٍ مَّأْكُولٍۭ | Hâfız kaydından kesilir (105:5) |
+| kelime_106_004_03_04 | جُوعٍ وَءَامَنَهُم | Hâfız kaydından kesilir (106:4) |
+| kelime_099_007_00_01 | فَمَن يَعْمَلْ | Hâfız kaydından kesilir (99:7) |
+| kelime_099_007_04_05 | خَيْرًا يَرَهُۥ | Hâfız kaydından kesilir (99:7) |
+| kelime_099_008_04_05 | شَرًّا يَرَهُۥ | Hâfız kaydından kesilir (99:8) |
+| kelime_104_001_00_01 | وَيْلٌ لِّكُلِّ | Hâfız kaydından kesilir (104:1) |
+| kelime_104_001_02_03 | هُمَزَةٍ لُّمَزَةٍ | Hâfız kaydından kesilir (104:1) |
+| kelime_112_004_01_02 | يَكُن لَّهُۥ | Hâfız kaydından kesilir (112:4) |
+| kelime_002_002_05_06 | هُدًى لِّلْمُتَّقِينَ | Hâfız kaydından kesilir (2:2) |
+| kelime_078_036_01_02 | مِّن رَّبِّكَ | Hâfız kaydından kesilir (78:36) |
+| kelime_079_033_00_01 | مَتَـٰعًا لَّكُمْ | Hâfız kaydından kesilir (79:33) |
+| kelime_104_004_01_01 | لَيُنۢبَذَنَّ | Hâfız kaydından kesilir (104:4) |
+| kelime_002_256_12_13 | وَيُؤْمِنۢ بِٱللَّهِ | Hâfız kaydından kesilir (2:256) |
+| kelime_080_016_00_01 | كِرَامٍۭ بَرَرَةٍ | Hâfız kaydından kesilir (80:16) |
+| kelime_080_027_00_00 | فَأَنۢبَتْنَا | Hâfız kaydından kesilir (80:27) |
+| kelime_086_007_01_02 | مِنۢ بَيْنِ | Hâfız kaydından kesilir (86:7) |
+| kelime_092_008_01_02 | مَنۢ بَخِلَ | Hâfız kaydından kesilir (92:8) |
+| kelime_096_015_04_05 | لَنَسْفَعًۢا بِٱلنَّاصِيَةِ | Hâfız kaydından kesilir (96:15) |
+| kelime_098_004_06_07 | مِنۢ بَعْدِ | Hâfız kaydından kesilir (98:4) |
+| kelime_113_002_00_01 | مِن شَرِّ | Hâfız kaydından kesilir (113:2) |
+| kelime_105_004_02_03 | مِّن سِجِّيلٍ | Hâfız kaydından kesilir (105:4) |
+| kelime_106_004_02_03 | مِّن جُوعٍ | Hâfız kaydından kesilir (106:4) |
+| kelime_078_014_00_00 | وَأَنزَلْنَا | Hâfız kaydından kesilir (78:14) |
+| kelime_078_018_01_01 | يُنفَخُ | Hâfız kaydından kesilir (78:18) |
+| kelime_078_012_02_03 | سَبْعًا شِدَادًا | Hâfız kaydından kesilir (78:12) |
+| kelime_003_069_10_10 | أَنفُسَهُمْ | Hâfız kaydından kesilir (3:69) |
+| kelime_007_176_13_14 | إِن تَحْمِلْ | Hâfız kaydından kesilir (7:176) |
+| kelime_001_002_00_00 | ٱلْحَمْدُ | Hâfız kaydından kesilir (1:2) |
+| kelime_105_001_00_01 | أَلَمْ تَرَ | Hâfız kaydından kesilir (105:1) |
+| kelime_105_002_02_03 | كَيْدَهُمْ فِى | Hâfız kaydından kesilir (105:2) |
+| kelime_105_003_01_02 | عَلَيْهِمْ طَيْرًا | Hâfız kaydından kesilir (105:3) |
+| kelime_112_003_00_01 | لَمْ يَلِدْ | Hâfız kaydından kesilir (112:3) |
+| kelime_106_002_00_01 | إِۦلَـٰفِهِمْ رِحْلَةَ | Hâfız kaydından kesilir (106:2) |
+| kelime_105_004_00_01 | تَرْمِيهِم بِحِجَارَةٍ | Hâfız kaydından kesilir (105:4) |
+| kelime_004_086_01_02 | حُيِّيتُم بِتَحِيَّةٍ | Hâfız kaydından kesilir (4:86) |
+| kelime_079_014_01_02 | هُم بِٱلسَّاهِرَةِ | Hâfız kaydından kesilir (79:14) |
+| kelime_081_022_01_02 | صَاحِبُكُم بِمَجْنُونٍ | Hâfız kaydından kesilir (81:22) |
+| kelime_084_024_00_01 | فَبَشِّرْهُم بِعَذَابٍ | Hâfız kaydından kesilir (84:24) |
+| kelime_088_022_01_02 | عَلَيْهِم بِمُصَيْطِرٍ | Hâfız kaydından kesilir (88:22) |
+| kelime_096_014_01_02 | يَعْلَم بِأَنَّ | Hâfız kaydından kesilir (96:14) |
+| kelime_104_008_01_02 | عَلَيْهِم مُّؤْصَدَةٌ | Hâfız kaydından kesilir (104:8) |
+| kelime_106_004_01_02 | أَطْعَمَهُم مِّن | Hâfız kaydından kesilir (106:4) |
+| kelime_083_014_04_05 | قُلُوبِهِم مَّا | Hâfız kaydından kesilir (83:14) |
+| kelime_083_004_03_04 | أَنَّهُم مَّبْعُوثُونَ | Hâfız kaydından kesilir (83:4) |
+| kelime_085_020_02_03 | وَرَآئِهِم مُّحِيطٌۢ | Hâfız kaydından kesilir (85:20) |
+| kelime_097_004_05_06 | رَبِّهِم مِّن | Hâfız kaydından kesilir (97:4) |
+| kelime_104_003_01_01 | أَنَّ | Hâfız kaydından kesilir (104:3) |
+| kelime_108_003_00_00 | إِنَّ | Hâfız kaydından kesilir (108:3) |
+| kelime_114_001_03_03 | ٱلنَّاسِ | Hâfız kaydından kesilir (114:1) |
+| kelime_114_004_03_03 | ٱلْخَنَّاسِ | Hâfız kaydından kesilir (114:4) |
+| kelime_110_003_04_04 | إِنَّهُۥ | Hâfız kaydından kesilir (110:3) |
+| kelime_078_005_00_00 | ثُمَّ | Hâfız kaydından kesilir (78:5) |
+| kelime_078_001_00_00 | عَمَّ | Hâfız kaydından kesilir (78:1) |
+| kelime_080_005_00_00 | أَمَّا | Hâfız kaydından kesilir (80:5) |
+| kelime_002_060_05_06 | ٱضْرِب بِّعَصَاكَ | Hâfız kaydından kesilir (2:60) |
+| kelime_079_018_01_02 | هَل لَّكَ | Hâfız kaydından kesilir (79:18) |
+| kelime_089_017_01_02 | بَل لَّا | Hâfız kaydından kesilir (89:17) |
+| kelime_090_008_01_02 | نَجْعَل لَّهُۥ | Hâfız kaydından kesilir (90:8) |
+| kelime_002_256_04_05 | قَد تَّبَيَّنَ | Hâfız kaydından kesilir (2:256) |
+| kelime_003_069_00_01 | وَدَّت طَّآئِفَةٌ | Hâfız kaydından kesilir (3:69) |
+| kelime_004_064_10_11 | إِذ ظَّلَمُوٓا۟ | Hâfız kaydından kesilir (4:64) |
+| kelime_007_176_19_20 | يَلْهَث ذَّٰلِكَ | Hâfız kaydından kesilir (7:176) |
+| kelime_011_042_13_14 | ٱرْكَب مَّعَنَا | Hâfız kaydından kesilir (11:42) |
+| kelime_109_004_04_04 | عَبَدتُّمْ | Hâfız kaydından kesilir (109:4) |
+| kelime_004_158_00_01 | بَل رَّفَعَهُ | Hâfız kaydından kesilir (4:158) |
+| kelime_023_093_00_01 | قُل رَّبِّ | Hâfız kaydından kesilir (23:93) |
+| kelime_077_020_01_01 | نَخْلُقكُّم | Hâfız kaydından kesilir (77:20) |
+| kelime_001_004_00_00 | مَـٰلِكِ | Hâfız kaydından kesilir (1:4) |
+| kelime_113_001_01_01 | أَعُوذُ | Hâfız kaydından kesilir (113:1) |
+| kelime_110_002_04_04 | دِينِ | Hâfız kaydından kesilir (110:2) |
+| kelime_113_003_02_02 | غَاسِقٍ | Hâfız kaydından kesilir (113:3) |
+| kelime_001_005_00_00 | إِيَّاكَ | Hâfız kaydından kesilir (1:5) |
+| kelime_114_005_03_03 | صُدُورِ | Hâfız kaydından kesilir (114:5) |
+| kelime_106_003_02_02 | هَـٰذَا | Hâfız kaydından kesilir (106:3) |
+| kelime_110_001_01_01 | جَآءَ | Hâfız kaydından kesilir (110:1) |
+| kelime_106_002_02_02 | ٱلشِّتَآءِ | Hâfız kaydından kesilir (106:2) |
+| kelime_078_014_03_03 | مَآءً | Hâfız kaydından kesilir (78:14) |
+| kelime_078_019_01_01 | ٱلسَّمَآءُ | Hâfız kaydından kesilir (78:19) |
+| kelime_078_036_03_03 | عَطَآءً | Hâfız kaydından kesilir (78:36) |
+| kelime_003_069_01_01 | طَّآئِفَةٌ | Hâfız kaydından kesilir (3:69) |
+| kelime_108_001_00_00 | إِنَّآ | Hâfız kaydından kesilir (108:1) |
+| kelime_104_005_00_00 | وَمَآ | Hâfız kaydından kesilir (104:5) |
+| kelime_106_004_00_00 | ٱلَّذِىٓ | Hâfız kaydından kesilir (106:4) |
+| kelime_082_006_00_00 | يَـٰٓأَيُّهَا | Hâfız kaydından kesilir (82:6) |
+| kelime_002_256_00_00 | لَآ | Hâfız kaydından kesilir (2:256) |
+| kelime_080_017_02_02 | مَآ | Hâfız kaydından kesilir (80:17) |
+| kelime_001_007_08_08 | ٱلضَّآلِّينَ | Hâfız kaydından kesilir (1:7) |
+| kelime_079_034_02_02 | ٱلطَّآمَّةُ | Hâfız kaydından kesilir (79:34) |
+| kelime_080_033_02_02 | ٱلصَّآخَّةُ | Hâfız kaydından kesilir (80:33) |
+| kelime_093_007_01_01 | ضَآلًّا | Hâfız kaydından kesilir (93:7) |
+| kelime_089_018_01_01 | تَحَـٰٓضُّونَ | Hâfız kaydından kesilir (89:18) |
+| kelime_083_032_05_05 | لَضَآلُّونَ | Hâfız kaydından kesilir (83:32) |
+| kelime_001_002_03_03 | ٱلْعَـٰلَمِينَ | Hâfız kaydından kesilir (1:2) |
+| kelime_001_005_03_03 | نَسْتَعِينُ | Hâfız kaydından kesilir (1:5) |
+| kelime_105_001_06_06 | ٱلْفِيلِ | Hâfız kaydından kesilir (105:1) |
+| kelime_105_004_03_03 | سِجِّيلٍ | Hâfız kaydından kesilir (105:4) |
+| kelime_001_004_02_02 | ٱلدِّينِ | Hâfız kaydından kesilir (1:4) |
+| kelime_106_001_01_01 | قُرَيْشٍ | Hâfız kaydından kesilir (106:1) |
+| kelime_106_002_03_03 | وَٱلصَّيْفِ | Hâfız kaydından kesilir (106:2) |
+| kelime_106_003_03_03 | ٱلْبَيْتِ | Hâfız kaydından kesilir (106:3) |
+| kelime_106_004_06_06 | خَوْفٍۭ | Hâfız kaydından kesilir (106:4) |
+| kelime_090_008_03_03 | عَيْنَيْنِ | Hâfız kaydından kesilir (90:8) |
+| kelime_090_010_01_01 | ٱلنَّجْدَيْنِ | Hâfız kaydından kesilir (90:10) |
+| kelime_110_002_06_06 | أَفْوَاجًا | Hâfız kaydından kesilir (110:2) |
+| kelime_110_003_06_06 | تَوَّابًۢا | Hâfız kaydından kesilir (110:3) |
+| kelime_078_006_03_03 | مِهَـٰدًا | Hâfız kaydından kesilir (78:6) |
+| kelime_078_007_01_01 | أَوْتَادًا | Hâfız kaydından kesilir (78:7) |
+| kelime_078_009_02_02 | سُبَاتًا | Hâfız kaydından kesilir (78:9) |
+| kelime_078_010_02_02 | لِبَاسًا | Hâfız kaydından kesilir (78:10) |
+| kelime_112_004_02_02 | لَّهُۥ | Hâfız kaydından kesilir (112:4) |
+| kelime_078_039_07_07 | رَبِّهِۦ | Hâfız kaydından kesilir (78:39) |
+| kelime_079_016_02_02 | رَبُّهُۥ | Hâfız kaydından kesilir (79:16) |
+| kelime_078_015_01_01 | بِهِۦ | Hâfız kaydından kesilir (78:15) |
+| kelime_104_003_02_02 | مَالَهُۥٓ | Hâfız kaydından kesilir (104:3) |
+| kelime_090_007_03_03 | يَرَهُۥٓ | Hâfız kaydından kesilir (90:7) |
+| kelime_092_011_03_03 | مَالُهُۥٓ | Hâfız kaydından kesilir (92:11) |
+| kelime_089_025_03_03 | عَذَابَهُۥٓ | Hâfız kaydından kesilir (89:25) |
+| kelime_083_012_02_02 | بِهِۦٓ | Hâfız kaydından kesilir (83:12) |
+| kelime_106_004_04_04 | وَءَامَنَهُم | Hâfız kaydından kesilir (106:4) |
+| kelime_083_029_06_06 | ءَامَنُوا۟ | Hâfız kaydından kesilir (83:29) |
+| kelime_084_007_02_02 | أُوتِىَ | Hâfız kaydından kesilir (84:7) |
+| kelime_084_021_03_03 | ٱلْقُرْءَانُ | Hâfız kaydından kesilir (84:21) |
+| kelime_088_005_03_03 | ءَانِيَةٍ | Hâfız kaydından kesilir (88:5) |
+| kelime_106_001_00_00 | لِإِيلَـٰفِ | Hâfız kaydından kesilir (106:1) |
+| kelime_110_002_02_02 | يَدْخُلُونَ | Hâfız kaydından kesilir (110:2) |
+| kelime_105_002_01_01 | يَجْعَلْ | Hâfız kaydından kesilir (105:2) |
+| kelime_106_004_01_01 | أَطْعَمَهُم | Hâfız kaydından kesilir (106:4) |
+| kelime_112_003_01_01 | يَلِدْ | Hâfız kaydından kesilir (112:3) |
+| kelime_096_001_00_00 | ٱقْرَأْ | Hâfız kaydından kesilir (96:1) |
+| kelime_078_012_02_02 | سَبْعًا | Hâfız kaydından kesilir (78:12) |
+| kelime_113_001_03_03 | ٱلْفَلَقِ | Hâfız kaydından kesilir (113:1) |
+| kelime_113_002_03_03 | خَلَقَ | Hâfız kaydından kesilir (113:2) |
+| kelime_112_001_03_03 | أَحَدٌ | Hâfız kaydından kesilir (112:1) |
+| kelime_112_002_01_01 | ٱلصَّمَدُ | Hâfız kaydından kesilir (112:2) |
+| kelime_085_001_02_02 | ٱلْبُرُوجِ | Hâfız kaydından kesilir (85:1) |
+| kelime_086_003_01_01 | ٱلثَّاقِبُ | Hâfız kaydından kesilir (86:3) |
+| kelime_108_001_02_02 | ٱلْكَوْثَرَ | Hâfız kaydından kesilir (108:1) |
+| kelime_110_001_04_04 | وَٱلْفَتْحُ | Hâfız kaydından kesilir (110:1) |
+| kelime_104_007_03_03 | ٱلْأَفْـِٔدَةِ | Hâfız kaydından kesilir (104:7) |
+| kelime_001_006_01_01 | ٱلصِّرَٰطَ | Hâfız kaydından kesilir (1:6) |
+| kelime_113_004_02_02 | ٱلنَّفَّـٰثَـٰتِ | Hâfız kaydından kesilir (113:4) |
+| kelime_001_003_00_00 | ٱلرَّحْمَـٰنِ | Hâfız kaydından kesilir (1:3) |
+| kelime_001_002_02_02 | رَبِّ | Hâfız kaydından kesilir (1:2) |
+| kelime_104_006_00_00 | نَارُ | Hâfız kaydından kesilir (104:6) |
+| kelime_108_002_02_02 | وَٱنْحَرْ | Hâfız kaydından kesilir (108:2) |
+| kelime_110_001_02_02 | نَصْرُ | Hâfız kaydından kesilir (110:1) |
+| kelime_089_028_00_00 | ٱرْجِعِىٓ | Hâfız kaydından kesilir (89:28) |
+| kelime_006_007_05_05 | قِرْطَاسٍ | Hâfız kaydından kesilir (6:7) |
+| kelime_097_001_08_08 | ٱلْقَدْرِ | Hâfız kaydından kesilir (97:1) |
+| kelime_103_002_03_03 | خُسْرٍ | Hâfız kaydından kesilir (103:2) |
+| kelime_105_004_00_00 | تَرْمِيهِم | Hâfız kaydından kesilir (105:4) |
+| kelime_001_007_04_04 | غَيْرِ | Hâfız kaydından kesilir (1:7) |
+| kelime_106_002_01_01 | رِحْلَةَ | Hâfız kaydından kesilir (106:2) |
+| kelime_110_003_03_03 | وَٱسْتَغْفِرْهُ | Hâfız kaydından kesilir (110:3) |
+| kelime_113_002_01_01 | شَرِّ | Hâfız kaydından kesilir (113:2) |
+| kelime_079_017_02_02 | فِرْعَوْنَ | Hâfız kaydından kesilir (79:17) |
+| kelime_085_011_13_13 | ٱلْكَبِيرُ | Hâfız kaydından kesilir (85:11) |
+| kelime_086_008_03_03 | لَقَادِرٌ | Hâfız kaydından kesilir (86:8) |
+| kelime_087_009_00_00 | فَذَكِّرْ | Hâfız kaydından kesilir (87:9) |
+| kelime_112_001_02_02 | ٱللَّهُ | Hâfız kaydından kesilir (112:1) |
+| kelime_104_006_01_01 | ٱللَّهِ | Hâfız kaydından kesilir (104:6) |
+| kelime_110_001_03_03 | ٱللَّهِ | Hâfız kaydından kesilir (110:1) |
+| kelime_112_002_00_00 | ٱللَّهُ | Hâfız kaydından kesilir (112:2) |
+| kelime_002_256_21_21 | وَٱللَّهُ | Hâfız kaydından kesilir (2:256) |
+| kelime_001_001_01_01 | ٱللَّهِ | Hâfız kaydından kesilir (1:1) |
+| kelime_001_002_01_01 | لِلَّهِ | Hâfız kaydından kesilir (1:2) |
+| kelime_110_002_05_05 | ٱللَّهِ | Hâfız kaydından kesilir (110:2) |
+| kelime_002_256_13_13 | بِٱللَّهِ | Hâfız kaydından kesilir (2:256) |
+| kelime_112_004_03_04 | كُفُوًا أَحَدٌۢ | Hâfız kaydından kesilir (112:4) |
+| kelime_110_003_04_05 | إِنَّهُۥ كَانَ | Hâfız kaydından kesilir (110:3) |
+| kelime_104_005_03_03 | ٱلْحُطَمَةُ | Hâfız kaydından kesilir (104:5) |
+| kelime_099_007_05_05 | يَرَهُۥ | Hâfız kaydından kesilir (99:7) |
+| kelime_075_027_01_02 | مَنْ ۜ رَاقٍ | Hâfız kaydından kesilir (75:27) |
+| kelime_083_014_01_02 | بَلْ ۜ رَانَ | Hâfız kaydından kesilir (83:14) |
+| kelime_002_021_02_02 | ٱعْبُدُوا۟ | Hâfız kaydından kesilir (2:21) |
+| kelime_087_001_01_01 | ٱسْمَ | Hâfız kaydından kesilir (87:1) |
+| kelime_001_001_00_00 | بِسْمِ | Hâfız kaydından kesilir (1:1) |
+| kelime_112_001_00_00 | قُلْ | Hâfız kaydından kesilir (112:1) |
+| kelime_112_004_03_03 | كُفُوًا | Hâfız kaydından kesilir (112:4) |
+| kelime_114_002_00_00 | مَلِكِ | Hâfız kaydından kesilir (114:2) |
+| kelime_114_003_00_00 | إِلَـٰهِ | Hâfız kaydından kesilir (114:3) |
+| kelime_112_001_01_01 | هُوَ | Hâfız kaydından kesilir (112:1) |
+| kelime_001_005_01_01 | نَعْبُدُ | Hâfız kaydından kesilir (1:5) |
+| kelime_103_001_00_00 | وَٱلْعَصْرِ | Hâfız kaydından kesilir (103:1) |
+| kelime_104_007_01_01 | تَطَّلِعُ | Hâfız kaydından kesilir (104:7) |
+| kelime_105_003_02_02 | طَيْرًا | Hâfız kaydından kesilir (105:3) |
+| kelime_079_038_02_02 | ٱلدُّنْيَا | Hâfız kaydından kesilir (79:38) |
+| kelime_105_001_00_00 | أَلَمْ | Hâfız kaydından kesilir (105:1) |
+| kelime_001_007_06_07 | عَلَيْهِمْ وَلَا | Hâfız kaydından kesilir (1:7) |
+| kelime_108_001_00_01 | إِنَّآ أَعْطَيْنَـٰكَ | Hâfız kaydından kesilir (108:1) |
+| kelime_104_005_00_01 | وَمَآ أَدْرَىٰكَ | Hâfız kaydından kesilir (104:5) |
+| kelime_002_001_00_00 | الٓمٓ | Hâfız kaydından kesilir (2:1) |
+| kelime_112_004_02_03 | لَّهُۥ كُفُوًا | Hâfız kaydından kesilir (112:4) |
+| kelime_104_003_02_03 | مَالَهُۥٓ أَخْلَدَهُۥ | Hâfız kaydından kesilir (104:3) |
+| kelime_098_004_03_03 | أُوتُوا۟ | Hâfız kaydından kesilir (98:4) |
+| kelime_078_021_03_03 | مِرْصَادًا | Hâfız kaydından kesilir (78:21) |
+| kelime_108_003_03_03 | ٱلْأَبْتَرُ | Hâfız kaydından kesilir (108:3) |
+| kelime_110_001_02_03 | نَصْرُ ٱللَّهِ | Hâfız kaydından kesilir (110:1) |
+| kelime_112_001_01_02 | هُوَ ٱللَّهُ | Hâfız kaydından kesilir (112:1) |
+| kelime_112_002_00_01 | ٱللَّهُ ٱلصَّمَدُ | Hâfız kaydından kesilir (112:2) |
+| kelime_001_001_00_01 | بِسْمِ ٱللَّهِ | Hâfız kaydından kesilir (1:1) |
+| kelime_110_002_04_05 | دِينِ ٱللَّهِ | Hâfız kaydından kesilir (110:2) |

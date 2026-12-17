@@ -37,7 +37,7 @@ test("ders, okunuş ve sözlük metinlerindeki [[sure:ayet|kelime]] alıntılar�
 test("dersler, birimler ve kurallar tutarlı; kural adı soran elle yazılmış soru yok", () => {
   const ids = new Set(DRS.dersler.map(L => L.id)), grp = new Set(DRS.gruplar.map(g => g[0])), rules = new Set(KR.map(r => r.id));
   assert.equal(ids.size, DRS.dersler.length);
-  const SPEC = /^(ex(:[a-z_]+)?|harf:[؀-ۿ]+|kalin2?|okunus|nunharf|lamharf|vakifson|vakif:(medine|turkiye))$/;
+  const SPEC = /^(ex(:[a-z_]+)?|harf:[؀-ۿ]+|kalin2?|okunus|nunharf|lamharf|vakifson|vakif:(medine|turkiye)|elfb?:[؀-ۿ]+|ebic:|hece:|hrk:|isr:(sukun|sedde|tenvin|med|sil))$/;
   for (const L of DRS.dersler) {
     assert.ok(grp.has(L.g), L.id); assert.ok(L.adim.length >= 2, L.id); assert.ok(L.units.length >= 1, L.id);
     assert.equal(L.sor, undefined, L.id);
