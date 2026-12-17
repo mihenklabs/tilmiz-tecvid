@@ -18,7 +18,7 @@ Geliştirici Mihenk Labs. Lisans GPL-3.0-or-later. Şifre ya da anahtarlar asla 
 - `app.config.json`: ad, kısa ad, geliştirici, GitHub kullanıcısı/depo (`tilmiz-tecvid`), paket kimliği, iletişim, `sesUrl` (boş).
   Metinlerde `{{APP_NAME}}`, `{{SES_URL}}` vb. yer tutucular derlemede doldurulur.
 - `tools/build.mjs` → `dist/tilmiz-tecvid.html` (tek dosya, yazı tipleri gömülü) ve `dist/site/` (PWA, içerik özetli dosya adları, otomatik sürümlenen service worker).
-  `tools/quran-import.mjs` (Tanzil → data/quran.json), `tools/fonts.mjs` (@fontsource → src/fonts), `tools/icons.mjs` (PNG simgeler), `tools/serve.mjs` (yerel sunucu, 8095; launch.json "site").
+  `tools/quran-import.mjs` (Tanzil → data/quran.json), `tools/fonts.mjs` (@fontsource → src/fonts), `tools/assets/simge.mjs` (PNG simgeler: Tilmiz ailesinden ت, koyu yeşil zemin, safran med işareti; `simge.html` başsız tarayıcıda çizilir), `tools/serve.mjs` (yerel sunucu, 8095; launch.json "site").
 - `test/ui/ekran.mjs` (Tilmiz'den): gerçek tarayıcıda (Chrome/Edge başsız) 14 ekran × 320/412 px × %100/%200 yazı × açık/koyu; taşma, form yazısı,
   dokunma alanı (ana düğme ≥44 px), renk karşıtlığı. `npm run test:ui`; Pages iş akışında da çalışır.
 - `tools/assets/magaza.mjs` → `store/` (Play simgesi, 1024x500 tanıtım görseli, 6 ekran görüntüsü 1080×1920). Metinler `docs/magaza-metinleri.md`,

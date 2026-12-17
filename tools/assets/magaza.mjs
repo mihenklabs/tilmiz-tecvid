@@ -31,7 +31,7 @@ const SHOTS = [
   ["5-gelisim", go("gelisim")],
   ["6-sozluk", go("sozluk")],
 ];
-const FEATURE = `<div style="position:fixed;inset:0;background:#23415F;color:#F5F7FA;display:flex;align-items:center;gap:56px;padding:0 64px;font-family:Rubik,sans-serif;overflow:hidden">
+const FEATURE = `<div style="position:fixed;inset:0;background:#17594A;color:#F5F7FA;display:flex;align-items:center;gap:56px;padding:0 64px;font-family:Rubik,sans-serif;overflow:hidden">
   <img src="icons/icon-512.png" style="width:230px;height:230px;border-radius:44px;flex:none;box-shadow:0 8px 30px #0006">
   <div><div style="font-size:64px;font-weight:700;line-height:1.1">Tilmiz Tecvid</div>
   <div style="font-size:30px;margin-top:14px;opacity:.92">Kur’an’ı doğru okumayı öğren</div>
