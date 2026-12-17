@@ -441,7 +441,7 @@ const isOk = (q, a) => q.kind === "tap" ? a !== -1 && q.targets.includes(a) : q.
 function quizView() {
   const peek = gq.peek !== null, c = peek ? gq.hist[gq.peek] : gq.cur, q = c.q, a = c.a;
   const prog = gq.units ? unitsDone() / gq.units.length + gq.units.reduce((s, u) => s + (u.done ? 0 : Math.min(u.st, NEED - 1) / NEED), 0) / gq.units.length : 0;
-  let h = `<div class="top"><button class="linkbtn" id="qBack">← ${esc(gq.backLabel || "Geri")}</button><span class="streak">${gq.units ? `${unitsDone()}/${gq.units.length} öğrenildi` : gq.cat ? `%${secPct(gq.cat)}` : ""}</span></div>
+  let h = `<div class="top"><button class="linkbtn" id="qBack">← ${esc(gq.backLabel || "Geri")}</button><span class="streak">${gq.units ? `${unitsDone()}/${gq.units.length} öğrenildi` : ""}</span></div>
     <h2>${esc(gq.title)}</h2>${gq.units ? `<div class="meter"><i style="width:${Math.round(100 * prog)}%"></i></div>` : ""}`;
   if (peek) h += `<p class="note mut peekn">Önceki soru (${gq.hist.length - gq.peek} soru önce)</p>`;
   h += qCard(q, a) + qOpts(q, a);
@@ -487,7 +487,7 @@ function quizEnd() {
   gq = null; checkBadges();
   const good = total && g.right >= total * 0.75;
   app.innerHTML = `<section class="tile done"><div class="ar" lang="ar">${full && (g.units || good) ? "أَحْسَنْتَ" : "صَبْرًا"}</div>
-    ${g.cat ? `<p><b>${esc(secName(g.cat))}: %${secPct(g.cat)}</b></p>` : ""}<p>${esc(res || (good ? "Aferin!" : total ? "Biraz daha çalışınca olacak." : "Hiç soru cevaplamadın."))}</p></section>
+    ${g.cat && g.units ? `<p><b>${esc(secName(g.cat))}: %${secPct(g.cat)}</b></p>` : ""}<p>${esc(res || (good ? "Aferin!" : total ? "Biraz daha çalışınca olacak." : "Hiç soru cevaplamadın."))}</p></section>
     <div class="row"><button class="btn" id="rBack">${esc(g.backLabel || "Geri")}</button><button class="btn primary" id="rAgain">${g.units ? "Yeniden çalış" : "Devam et"}</button></div>${nudgeCard()}`;
   bindNudge(() => quizEndScreenNoop());
   $("#rBack").onclick = () => { g.back ? g.back() : render(); };
@@ -590,8 +590,8 @@ function trainView() {
   if (av.mode === "suras") return surasView();
   if (av.mode === "read") return readView();
   let h = `<h2>Pratik${hdr}</h2>` + sesCard();
-  h += TR_MODES.map((m, k) => { const ok = m.ok(); return `<button class="hub" data-tm="${k}" ${ok ? "" : "disabled"}><span class="ar" lang="ar">${esc(m.g)}</span><span><strong>${esc(m.t)}${m.pct && ok ? ` <b class="pct">%${secPct(m.cat)}</b>` : ""}</strong><span>${esc(ok ? m.d : "Bu bölümden bir ders açınca açılır")}</span></span></button>`; }).join("");
-  h += `<p class="note mut">Her bölümün yüzdesi: dersleri bitirmek yarısı, pratikte her soru türüne düzenli doğru cevap vermek öbür yarısı. Yanlış cevap yüzdeyi biraz düşürür; zorlandığın sorular daha sık gelir.</p>`;
+  h += TR_MODES.map((m, k) => { const ok = m.ok(); return `<button class="hub" data-tm="${k}" ${ok ? "" : "disabled"}><span class="ar" lang="ar">${esc(m.g)}</span><span><strong>${esc(m.t)}</strong><span>${esc(ok ? m.d : "Bu bölümden bir ders açınca açılır")}</span></span></button>`; }).join("");
+  h += `<p class="note mut">Zorlandığın sorular daha sık gelir. İlerlemeni Gelişim’de görebilirsin.</p>`;
   app.innerHTML = h; bindSesCard();
   app.querySelectorAll("[data-tm]").forEach(b => b.onclick = () => {
     const m = TR_MODES[+b.dataset.tm];
