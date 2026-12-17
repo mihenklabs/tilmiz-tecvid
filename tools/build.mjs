@@ -26,7 +26,19 @@ export function loadParts() {
   const fontCss = fs.existsSync(r("src/fonts/fonts.css")) ? read("src/fonts/fonts.css") : "";
   return { tpl, css, js, data, fontCss };
 }
-const names = s => s.replaceAll("{{APP_NAME}}", cfg.name).replaceAll("{{APP_SHORT}}", cfg.shortName).replaceAll("{{DEV_NAME}}", cfg.developer)
+// Diğer Tilmiz uygulamaları: yalnızca kök sitenin listesi (Tilmiz deposundaki src/root/uygulamalar.json);
+// bu uygulama kendini çıkarır. Önce yerel kopya (TILMIZ_ROOT ya da D:/ElifBe), yoksa GitHub'dan; ikisi de yoksa liste boş kalır.
+async function otherApps() {
+  let list = null;
+  for (const f of [process.env.TILMIZ_ROOT && path.join(process.env.TILMIZ_ROOT, "src/root/uygulamalar.json"), "D:/ElifBe/src/root/uygulamalar.json"].filter(Boolean))
+    if (!list && fs.existsSync(f)) try { list = JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) {}
+  if (!list) try { const r = await fetch("https://raw.githubusercontent.com/mihenklabs/tilmiz/main/src/root/uygulamalar.json"); if (r.ok) list = await r.json(); } catch (e) {}
+  if (!list) { console.warn("uyarı: uygulamalar.json okunamadı; Diğer Tilmiz uygulamaları boş"); return []; }
+  return list.filter(a => a.repo !== cfg.repo) // kendini repo alanına göre çıkarır (Tilmiz'deki gibi)
+    .map(a => ({ name: a.name, ar: a.ar, color: a.color, tagline: a.tagline, url: `https://${cfg.githubUser}.github.io/${a.repo}/` }));
+}
+const DIGER_APPS = JSON.stringify(await otherApps());
+const names = s => s.replaceAll("{{DIGER_APPS}}", DIGER_APPS).replaceAll("{{APP_NAME}}", cfg.name).replaceAll("{{APP_SHORT}}", cfg.shortName).replaceAll("{{DEV_NAME}}", cfg.developer)
   .replaceAll("{{GITHUB_USER}}", cfg.githubUser).replaceAll("{{REPO}}", cfg.repo).replaceAll("{{TAGLINE}}", cfg.tagline).replaceAll("{{PACKAGE_ID}}", cfg.packageId)
   .replaceAll("{{SES_URL}}", cfg.sesUrl || "").replaceAll("{{CONTACT_EMAIL}}", cfg.contactEmail || "").replaceAll("{{VERSION}}", pkgVersion);
 const fill = (tpl, head, scripts) => tpl.replace("<!-- @head -->\n", head).replace("<!-- @scripts -->\n", scripts);

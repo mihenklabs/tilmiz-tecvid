@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tilmiz Tecvid uyarlanabilir simge (Bubblewrap'in beyaz zeminli şablonunun yerine; tools/android/integrate.mjs kopyalar).
+     Katmanlar tools/assets/simge.mjs ile üretilir. monochrome: Android 13+ temalı simge. Tilmiz'deki çözümün aynısı. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/tecvid_ic_bg" />
+    <foreground android:drawable="@drawable/tecvid_ic_fg" />
+    <monochrome android:drawable="@drawable/tecvid_ic_mono" />
+</adaptive-icon>

@@ -37,6 +37,9 @@ export function wordList() {
   }
   const quotes = (x, src) => { for (const m of JSON.stringify(x).matchAll(/\[\[(\d+:\d+)\|([^\]]+)\]\]/g)) add(m[1], m[2], src); };
   quotes(OKN, "okunus"); quotes(DERS, "ders"); quotes(SZ, "sozluk");
+  // Rastgele kelime seçen sorularda (harf, kalın harf, nûn/lâm sonrası harf, durak, Elifbâ) sesi eksik kalan kelimeler: data/kelime-ek.json
+  const ekf = path.join(root, "data/kelime-ek.json");
+  if (fs.existsSync(ekf)) for (const k of JSON.parse(fs.readFileSync(ekf, "utf8"))) { const m = k.match(/^(\d+:\d+):(\d+)-(\d+)$/), key = keyOf(m[1], [+m[2], +m[3]]); if (!out.has(key)) out.set(key, { key, ref: m[1], a: +m[2], b: +m[3], t: TJ.analyze(ayah(m[1])).words.slice(+m[2], +m[3] + 1).map(w => w.t).join(" "), src: new Set(["ek"]) }); }
   return [...out.values()].map(x => ({ ...x, src: [...x.src] }));
 }
 const p3 = n => String(n).padStart(3, "0"), p2 = n => String(n).padStart(2, "0");

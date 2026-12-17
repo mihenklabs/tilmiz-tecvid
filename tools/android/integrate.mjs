@@ -31,6 +31,8 @@ export function integrate(proj) {
   const app = path.join(proj, "app/src/main"), pkgDir = path.join(app, PKG_PATH);
   if (!fs.existsSync(path.join(pkgDir, "LauncherActivity.java"))) throw new Error("LauncherActivity.java yok: paket adı ya da proje klasörü yanlış");
   copyDir(path.join(root, "android/src/main/java"), path.join(app, "java"));
+  // Uyarlanabilir simge: Bubblewrap'in beyaz zeminli şablonu yerine yeşil zemin + harf + temalı simge (monochrome) katmanları
+  copyDir(path.join(root, "android/src/main/res"), path.join(app, "res"));
 
   // 1) LauncherActivity: postMessage köprüsü (açılış ekranı ve yedek davranış Bubblewrap'te kalır)
   patch(path.join(pkgDir, "LauncherActivity.java"), [

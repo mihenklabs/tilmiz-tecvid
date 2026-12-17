@@ -4,7 +4,9 @@ Yalnızca taslak: Play Console'a kullanıcı girer. Uygulama şu an dahili testt
 Görseller: `store/` (`node tools/assets/magaza.mjs` üretir).
 
 ## Uygulama adı (en çok 30 karakter)
-Tilmiz Tecvid – Kur’an okuma
+Tilmiz – Tecvid Öğren
+
+(Play'deki ad biçimi ailede ortak: “Tilmiz – … Öğren”; kullanıcı kararı. Uygulama içi ve simge altındaki ad “Tilmiz Tecvid” kalır.)
 
 ## Kısa açıklama (en çok 80 karakter)
 Ücretsiz, reklamsız tecvid: harfler, nûn ve mîm, medler, kalkale, durma

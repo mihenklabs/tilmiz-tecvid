@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, "../..");
 const PORT = 8093, DBG = 9343;
-const OUT = { "icon-192": "src/pwa/icons/icon-192.png", "icon-512": "src/pwa/icons/icon-512.png", "maskable-512": "src/pwa/icons/maskable-512.png", "monochrome-192": "src/pwa/icons/monochrome-192.png", "play-icon-512": "store/play-icon-512.png" };
+const OUT = { "icon-192": "src/pwa/icons/icon-192.png", "icon-512": "src/pwa/icons/icon-512.png", "maskable-512": "src/pwa/icons/maskable-512.png", "monochrome-192": "src/pwa/icons/monochrome-192.png", "play-icon-512": "store/play-icon-512.png", "ic-bg": "android/src/main/res/drawable-nodpi/tecvid_ic_bg.png", "ic-fg": "android/src/main/res/drawable-nodpi/tecvid_ic_fg.png", "ic-mono": "android/src/main/res/drawable-nodpi/tecvid_ic_mono.png" };
 const chromePath = [process.env.CHROME, "C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "/usr/bin/google-chrome", "/usr/bin/chromium"].filter(Boolean).find(p => fs.existsSync(p));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function until(fn, ms = 15000) { const t = Date.now(); for (;;) { try { const v = await fn(); if (v) return v; } catch (e) {} if (Date.now() - t > ms) throw new Error("zaman aşımı"); await sleep(200); } }
@@ -23,6 +23,7 @@ try {
   const send = (method, params = {}) => new Promise(r => { wait.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
   await send("Page.enable"); await send("Page.navigate", { url: `http://localhost:${PORT}/` }); await sleep(1500);
   const r = await send("Runtime.evaluate", { expression: "make()", awaitPromise: true, returnByValue: true });
+  fs.mkdirSync(path.join(root, "android/src/main/res/drawable-nodpi"), { recursive: true });
   for (const [k, url] of Object.entries(r.result.value)) { fs.writeFileSync(path.join(root, OUT[k]), Buffer.from(url.split(",")[1], "base64")); console.log(OUT[k]); }
   ws.close();
 } finally { chrome.kill(); srv.close(); await sleep(400); try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {} }

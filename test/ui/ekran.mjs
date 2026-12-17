@@ -123,6 +123,7 @@ async function main() {
     await c.send("Emulation.setDeviceMetricsOverride", { width: 360, height: 760, deviceScaleFactor: 2, mobile: true });
     await c.send("Page.navigate", { url: `http://localhost:${PORT}/?r=${Math.random().toString(36).slice(2)}#dersler` });
     await until(() => c.ev(`!!(typeof render === "function" && document.querySelector("#app .top, #app h2"))`));
+    await sleep(800); // ses paketi okununca ekran bir kez yeniden çizilir (SES.init); eklenen bozuk öğeler silinmesin
     await c.ev(`(() => { document.getElementById("app").insertAdjacentHTML("beforeend", '<div style="width:600px">geniş</div><input style="font-size:12px"><button class="btn" style="height:30px;min-height:0">küçük</button><p style="color:#c8c8c8;background:#fff">soluk</p>'); return true; })()`);
     await c.ev("window.__W = 360");
     const self = new Set((await c.ev(CHECK)).map(x => x[0]));

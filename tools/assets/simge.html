@@ -44,10 +44,17 @@ function icon(size, { rounded, safe }) {
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, size, size); pattern(ctx, size, size, size / 4);
   teh(ctx, size / 2, size / 2, size * (safe ? 0.58 : 0.74)); return cv;
 }
+// Android uyarlanabilir simge katmanları (108 dp, xxxhdpi 432 px; Tilmiz'deki gibi): zemin + desen, ön (harf ve med işareti, 66 dp güvenli alanda), tek renkli (Android 13+ temalı simge)
+function adaptive(kind) {
+  const s = 432, cv = document.createElement("canvas"); cv.width = cv.height = s; const ctx = cv.getContext("2d");
+  if (kind === "bg") { ctx.fillStyle = C.bg; ctx.fillRect(0, 0, s, s); pattern(ctx, s, s, s / 4); }
+  else teh(ctx, s / 2, s / 2, s * 0.46, kind === "mono" ? "#FFFFFF" : null);
+  return cv;
+}
 function mono(size) { const cv = document.createElement("canvas"); cv.width = cv.height = size; teh(cv.getContext("2d"), size / 2, size / 2, size * 0.8, "#FFFFFF"); return cv; }
 window.make = async () => {
   await document.fonts.load("700 100px Amiri", "ٮ");
-  const list = { "icon-512": icon(512, { rounded: true }), "icon-192": icon(192, { rounded: true }), "maskable-512": icon(512, { safe: true }), "monochrome-192": mono(192), "play-icon-512": icon(512, {}) };
+  const list = { "icon-512": icon(512, { rounded: true }), "icon-192": icon(192, { rounded: true }), "maskable-512": icon(512, { safe: true }), "monochrome-192": mono(192), "play-icon-512": icon(512, {}), "ic-bg": adaptive("bg"), "ic-fg": adaptive("fg"), "ic-mono": adaptive("mono") };
   const out = document.getElementById("out"); out.innerHTML = ""; for (const [k, cv] of Object.entries(list)) { cv.title = k; out.appendChild(cv); }
   return Object.fromEntries(Object.entries(list).map(([k, cv]) => [k, cv.toDataURL("image/png")]));
 };

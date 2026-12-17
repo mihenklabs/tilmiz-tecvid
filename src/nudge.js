@@ -5,10 +5,14 @@
 //   doğrudan o açılır; Google kuralı gereği önüne soru ya da düğme konmaz. Desteklemiyorsa bir kez kart
 //   çıkar, düğme Play Store sayfasını açar (yıldız ve yorum orada).
 // - Bildirim izni: izin yoksa üç günde bir ana ekranda kart; "Bir daha gösterme" ile kalıcı kapanır.
+// - Diğer Tilmiz uygulamaları: Ayarlar'da her zaman; 3 saat kullanımdan sonra bir kez (bir gün) ana ekranda kart,
+//   değerlendirme kartının çıktığı gün çıkmaz. Liste derlemede kök sitenin uygulamalar.json'undan gelir (tools/build.mjs).
 
 const USE_REVIEW = 60;      // dk (Tilmiz ile aynı: 1 saat kullanımdan sonra bir kez)
 const NQ_EVERY = 3;         // gün
 const PLAY_ID = "{{PACKAGE_ID}}";
+const APPS = {{DIGER_APPS}};
+const USE_PROMO = 180;      // dk
 let lastTouch = 0, natCaps = {};
 document.addEventListener("pointerdown", () => { lastTouch = Date.now(); }, { capture: true, passive: true });
 document.addEventListener("keydown", () => { lastTouch = Date.now(); }, { capture: true });
@@ -55,6 +59,19 @@ function notifCardOn() {
   if (q.s !== dayStr()) { if (daysSince(q.s) < NQ_EVERY) return false; q.s = dayStr(); save(); }
   return true;
 }
+function promoCardOn() {
+  if (IN_CLAUDE || !APPS.length || (S.use || 0) < USE_PROMO || reviewDue() || (S.rv && S.rv.d === dayStr())) return false;
+  const ap = S.ap = S.ap || {};
+  if (ap.done) return false;
+  if (!ap.d) { ap.d = dayStr(); save(); }
+  if (ap.d !== dayStr()) { ap.done = 1; save(); return false; } // tek sefer
+  return true;
+}
+const appLinks = () => `<div class="apps">${APPS.map(a => `<a class="app" href="${a.url}" target="_blank" rel="noopener" style="--ac:${a.color}"><span class="ai" lang="ar">${a.ar}</span><span><b>${esc(a.name)}</b><small>${esc(a.tagline)}</small></span></a>`).join("")}</div>`;
+function appsBox() {
+  if (IN_CLAUDE || !APPS.length) return "";
+  return `<div class="set"><h3>Diğer Tilmiz uygulamaları</h3><p>Aynı ailenin ücretsiz ve reklamsız uygulamaları.</p>${appLinks()}</div>`;
+}
 function nudgeCard() {
   if (reviewCardOn()) return `<section class="nudge" id="rvCard"><b>⭐ {{APP_NAME}}’i değerlendir</b>
     <p>Bir süredir {{APP_NAME}} ile çalışıyorsun. Yıldızın ve yorumun Play Store’da görünür; başka öğrencilerin uygulamayı bulmasına ve bizim onu geliştirmemize yardım eder.</p>
@@ -62,13 +79,18 @@ function nudgeCard() {
   if (notifCardOn()) {
     const den = notifState() === "denied";
     return `<section class="nudge" id="nqCard"><b>🔔 Hatırlatmaları aç</b>
-    <p>${den ? "Bildirimler kapalı. Telefonun Ayarlar → Uygulamalar → {{APP_NAME}} → Bildirimler bölümünden izin verirsen hatırlatmalar gelir." : "Genelde çalıştığın saatten biraz önce günde en çok bir kısa hatırlatma gönderelim; serin bozulmasın, tecvidin ilerlesin. Telefon izin isteyecek: “İzin ver”i seç."}</p>
+    <p>${den ? "Bildirimler kapalı. Telefonun Ayarlar → Uygulamalar → {{APP_NAME}} → Bildirimler bölümünden izin verirsen hatırlatmalar gelir." : "Genelde çalıştığın saatten biraz önce günde en çok bir kısa hatırlatma gönderelim; serin bozulmasın, okuman ilerlesin. Telefon izin isteyecek: “İzin ver”i seç."}</p>
     <div class="row">${den ? `<button class="btn" id="nqLater">Tamam</button>` : `<button class="btn primary" id="nqGo">İzin ver</button><button class="btn" id="nqLater">Sonra</button>`}</div>
     <div class="links"><button class="linkbtn" id="nqOff">Bir daha gösterme</button></div></section>`;
   }
+  if (promoCardOn()) return `<section class="nudge" id="apCard"><b>🌱 Diğer Tilmiz uygulamaları</b>
+    <p>{{APP_NAME}} ile çalışmayı sevdiysen ailemizin diğer uygulamalarını da dene; hepsi ücretsiz ve reklamsız.</p>${appLinks()}
+    <div class="row"><button class="btn" id="apNo">Kapat</button></div></section>`;
   return "";
 }
 function bindNudge(redraw) {
+  const ap = $("#apNo"); if (ap) ap.onclick = () => { S.ap = Object.assign(S.ap || {}, { done: 1 }); save(); redraw(); };
+  app.querySelectorAll("#apCard a.app").forEach(x => x.addEventListener("click", () => { S.ap = Object.assign(S.ap || {}, { done: 1, how: "open" }); save(); }));
   const g = $("#rvGo"); if (g) g.onclick = () => { S.rv = Object.assign(S.rv || {}, { done: 1, how: "store" }); save(); setTimeout(redraw, 300); };
   const n = $("#rvNo"); if (n) n.onclick = () => { S.rv = Object.assign(S.rv || {}, { done: 1, how: "no" }); save(); redraw(); };
   const a = $("#nqGo"); if (a) a.onclick = async () => { const ok = await askNotif(); if (ok) toast("Hatırlatmalar açıldı."); else (S.nq = S.nq || {}).h = dayStr(); save(); redraw(); };

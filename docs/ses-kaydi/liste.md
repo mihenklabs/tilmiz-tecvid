@@ -830,7 +830,7 @@
 | hece_28_e | يِ | “yi” (kısa, tek hece) |
 | hece_28_o | يُ | “yu” (kısa, tek hece) |
 
-## Öncelik 6: Kelimeler — hâfız okuyuşundan otomatik kesilir, kaydetme (213 dosya)
+## Öncelik 6: Kelimeler — hâfız okuyuşundan otomatik kesilir, kaydetme (262 dosya)
 
 | Dosya | Okunacak | Not |
 |---|---|---|
@@ -1047,3 +1047,52 @@
 | kelime_112_002_00_01 | ٱللَّهُ ٱلصَّمَدُ | Hâfız kaydından kesilir (112:2) |
 | kelime_001_001_00_01 | بِسْمِ ٱللَّهِ | Hâfız kaydından kesilir (1:1) |
 | kelime_110_002_04_05 | دِينِ ٱللَّهِ | Hâfız kaydından kesilir (110:2) |
+| kelime_101_006_01_02 | مَن ثَقُلَتْ | Hâfız kaydından kesilir (101:6) |
+| kelime_107_005_02_03 | عَن صَلَاتِهِمْ | Hâfız kaydından kesilir (107:5) |
+| kelime_111_003_01_02 | نَارًا ذَاتَ | Hâfız kaydından kesilir (111:3) |
+| kelime_114_004_02_02 | ٱلْوَسْوَاسِ | Hâfız kaydından kesilir (114:4) |
+| kelime_002_021_07_08 | مِن قَبْلِكُمْ | Hâfız kaydından kesilir (2:21) |
+| kelime_002_256_17_17 | ٱلْوُثْقَىٰ | Hâfız kaydından kesilir (2:256) |
+| kelime_002_256_20_20 | لَهَا | Hâfız kaydından kesilir (2:256) |
+| kelime_002_256_08_08 | ٱلْغَىِّ | Hâfız kaydından kesilir (2:256) |
+| kelime_036_052_11_11 | ٱلْمُرْسَلُونَ | Hâfız kaydından kesilir (36:52) |
+| kelime_036_052_05_05 | مَّرْقَدِنَا | Hâfız kaydından kesilir (36:52) |
+| kelime_037_138_00_00 | وَبِٱلَّيْلِ | Hâfız kaydından kesilir (37:138) |
+| kelime_004_086_07_07 | رُدُّوهَآ | Hâfız kaydından kesilir (4:86) |
+| kelime_054_006_01_01 | عَنْهُمْ | Hâfız kaydından kesilir (54:6) |
+| kelime_078_014_03_04 | مَآءً ثَجَّاجًا | Hâfız kaydından kesilir (78:14) |
+| kelime_078_002_02_02 | ٱلْعَظِيمِ | Hâfız kaydından kesilir (78:2) |
+| kelime_078_040_02_03 | عَذَابًا قَرِيبًا | Hâfız kaydından kesilir (78:40) |
+| kelime_078_040_05_05 | يَنظُرُ | Hâfız kaydından kesilir (78:40) |
+| kelime_079_036_01_01 | ٱلْجَحِيمُ | Hâfız kaydından kesilir (79:36) |
+| kelime_079_037_01_02 | مَن طَغَىٰ | Hâfız kaydından kesilir (79:37) |
+| kelime_079_040_08_08 | ٱلْهَوَىٰ | Hâfız kaydından kesilir (79:40) |
+| kelime_080_024_00_00 | فَلْيَنظُرِ | Hâfız kaydından kesilir (80:24) |
+| kelime_081_012_01_01 | ٱلْجَحِيمُ | Hâfız kaydından kesilir (81:12) |
+| kelime_081_021_00_01 | مُّطَاعٍ ثَمَّ | Hâfız kaydından kesilir (81:21) |
+| kelime_081_024_03_03 | ٱلْغَيْبِ | Hâfız kaydından kesilir (81:24) |
+| kelime_081_028_02_02 | مِنكُمْ | Hâfız kaydından kesilir (81:28) |
+| kelime_083_016_03_03 | ٱلْجَحِيمِ | Hâfız kaydından kesilir (83:16) |
+| kelime_083_033_03_03 | حَـٰفِظِينَ | Hâfız kaydından kesilir (83:33) |
+| kelime_083_034_00_00 | فَٱلْيَوْمَ | Hâfız kaydından kesilir (83:34) |
+| kelime_083_035_02_02 | يَنظُرُونَ | Hâfız kaydından kesilir (83:35) |
+| kelime_084_019_02_03 | عَن طَبَقٍ | Hâfız kaydından kesilir (84:19) |
+| kelime_084_009_00_00 | وَيَنقَلِبُ | Hâfız kaydından kesilir (84:9) |
+| kelime_085_022_02_02 | مَّحْفُوظٍۭ | Hâfız kaydından kesilir (85:22) |
+| kelime_085_007_04_04 | بِٱلْمُؤْمِنِينَ | Hâfız kaydından kesilir (85:7) |
+| kelime_086_004_05_05 | حَافِظٌ | Hâfız kaydından kesilir (86:4) |
+| kelime_087_009_03_03 | ٱلذِّكْرَىٰ | Hâfız kaydından kesilir (87:9) |
+| kelime_088_017_01_01 | يَنظُرُونَ | Hâfız kaydından kesilir (88:17) |
+| kelime_088_006_04_05 | مِن ضَرِيعٍ | Hâfız kaydından kesilir (88:6) |
+| kelime_089_017_04_04 | ٱلْيَتِيمَ | Hâfız kaydından kesilir (89:17) |
+| kelime_089_018_04_04 | ٱلْمِسْكِينِ | Hâfız kaydından kesilir (89:18) |
+| kelime_089_019_01_01 | ٱلتُّرَاثَ | Hâfız kaydından kesilir (89:19) |
+| kelime_089_022_03_04 | صَفًّا صَفًّا | Hâfız kaydından kesilir (89:22) |
+| kelime_090_014_03_04 | يَوْمٍ ذِى | Hâfız kaydından kesilir (90:14) |
+| kelime_090_015_00_01 | يَتِيمًا ذَا | Hâfız kaydından kesilir (90:15) |
+| kelime_096_011_04_04 | ٱلْهُدَىٰٓ | Hâfız kaydından kesilir (96:11) |
+| kelime_096_013_01_02 | إِن كَذَّبَ | Hâfız kaydından kesilir (96:13) |
+| kelime_096_016_00_01 | نَاصِيَةٍ كَـٰذِبَةٍ | Hâfız kaydından kesilir (96:16) |
+| kelime_096_018_01_01 | ٱلزَّبَانِيَةَ | Hâfız kaydından kesilir (96:18) |
+| kelime_098_005_12_12 | ٱلزَّكَوٰةَ | Hâfız kaydından kesilir (98:5) |
+| kelime_098_008_01_01 | عِندَ | Hâfız kaydından kesilir (98:8) |

@@ -236,15 +236,18 @@ const LETTER_POOL = (() => { // harf → [ref, kelime, küme] (Amme ve Fâtiha)
     (P[key] = P[key] || []).push([ref, wi, ci]); })); });
   return P;
 })();
+// Rastgele kelime seçen sorular, pakette ayrı kaydı olan (yalnızca o kelimeyi çalan) kelimeleri seçer; hiç yoksa hepsinden
+const hasClip = (ref, a, b = a) => SES.has(`kelime:${ref}:${a}-${b}`);
+const pickClip = (list, f) => { const c = list.filter(x => f(x)); return pick1(c.length ? c : list); };
 function harfQ(ch, group) {
-  const [ref, wi, ci] = pick1(LETTER_POOL[ch]);
+  const [ref, wi, ci] = pickClip(LETTER_POOL[ch], x => hasClip(x[0], x[1]));
   return { letter: ch, ref, wk: [wi, wi], sesKey: "harf:" + ch, q: "İşaretli harf nasıl okunur?", show: hlHtml(ref, [[wi, ci]], [wi]), opts: opts4(DESC[ch], shuffle([...group].filter(x => x !== ch && DESC[x]).map(x => DESC[x]))), info: `${ch}: ${DESC[ch]}` };
 }
 const KALIN_POOL = (() => { const out = []; for (const s of SURAS) Q.s[s].forEach((t, k) => { const ref = s + ":" + (k + 1), an = anOf(ref); an.words.forEach((w, wi) => { const n = w.cl.filter((c, ci) => ISTILA.includes(c.b) && TJ.spoken(w.cl, ci)).length; if (n >= 1 && w.cl.length >= 3) out.push([ref, wi]); }); }); return out; })();
 function kalinTapQ() {
-  const [ref, wi] = pick1(KALIN_POOL), an = anOf(ref), t = new Set();
+  const [ref, wi] = pickClip(KALIN_POOL, x => hasClip(x[0], x[1])), an = anOf(ref), t = new Set();
   an.words[wi].cl.forEach((c, ci) => { if (ISTILA.includes(c.b) && TJ.spoken(an.words[wi].cl, ci)) t.add(wi + ":" + ci); });
-  return { kind: "tap", rule: "kalin", ref, ws: [wi], targets: [...t], q: "Her zaman kalın okunan harfe dokun.", info: "Her zaman kalın okunan harfler: خ ص ض غ ط ق ظ" };
+  return { kind: "tap", rule: "kalin", ref, ws: [wi], wk: [wi, wi], targets: [...t], q: "Her zaman kalın okunan harfe dokun.", info: "Her zaman kalın okunan harfler: خ ص ض غ ط ق ظ" };
 }
 // Soyut sorular (harf, işaret) için Kur’an’dan örnek yer: geri bildirimde gösterilir, hâfız okuyuşu o ayetten dinletilir.
 // Yalnızca ses paketindeki ayetler aranır (Fâtiha, Amme ve ders örneklerinin tek ayetleri).
@@ -253,7 +256,7 @@ const EXC = {};
 const bkey = c => HAMZA.includes(c.b) || c.hz ? "ء" : c.b;
 function exFind(key, test) { // test(an, wi) → konum listesi ya da null
   if (!EXC[key]) { const out = []; for (const ref of EXREFS) { const an = anOf(ref); an.words.forEach((w, wi) => { const pos = test(an, wi); if (pos) out.push([ref, pos]); }); } EXC[key] = out; }
-  return EXC[key].length ? pick1(EXC[key]) : null;
+  return EXC[key].length ? pickClip(EXC[key], ([ref, pos]) => { const ws = pos.map(p => p[0]); return hasClip(ref, Math.min(...ws), Math.max(...ws)); }) : null;
 }
 const ruleAt = (an, wi, rules, next) => { for (const x of an.rules) if (rules.includes(x.r) && x.p[0][0] === wi && (!next || next(x))) return x.p; return null; };
 function exAt(f, label = "Örnek") {
@@ -282,7 +285,7 @@ const STOP_POOL = (() => { const out = []; for (const s of SURAS) Q.s[s].forEach
   if ((L.b === "ا" || L.b === "ى") && L.bare && P.tn === "an") kind = "ivaz"; else if (L.b === "ة") kind = "he"; else if (!TJ.isMadd(cl, cl.length - 1) && !L.dag && !"اوىيۥۦ".includes(L.b) && !L.md) kind = "sakin";
   if (kind) out.push({ ref, w, kind }); }); return out; })();
 const STOP_TXT = { sakin: "Son harf sakin (harekesiz) okunur", ivaz: "Tenvin yerine elifle uzatılır (…â)", he: "ة yerine h okunur" };
-function stopQ() { const x = pick1(STOP_POOL), an = anOf(x.ref); return { rule: "vakif", ref: x.ref, q: "Ayet sonunda durursan bu kelimeyi nasıl bitirirsin?", show: an.words[x.w].t, opts: opts4(STOP_TXT[x.kind], Object.values(STOP_TXT)), info: "Durunca son harf sakin okunur; iki üstünlü tenvin elifle uzatılır; yuvarlak ة, h okunur." }; }
+function stopQ() { const x = pickClip(STOP_POOL, y => hasClip(y.ref, y.w)), an = anOf(x.ref); return { rule: "vakif", ref: x.ref, wk: [x.w, x.w], q: "Ayet sonunda durursan bu kelimeyi nasıl bitirirsin?", show: an.words[x.w].t, opts: opts4(STOP_TXT[x.kind], Object.values(STOP_TXT)), info: "Durunca son harf sakin okunur; iki üstünlü tenvin elifle uzatılır; yuvarlak ة, h okunur." }; }
 // Latin harfli okunuş soruları (data/okunus.json, elle yazıldı)
 function okunusQ(o) { const m = o.q.match(/^\[\[([\d:]+)\|(.+)\]\]$/); return { rule: "okunus", ref: m[1], wk: quoteSpan(m[1], m[2]) || undefined, q: "Nasıl okunur?", show: quote(m[1], m[2]) || m[2], ctx: o.s || "", opts: opts4(o.r, shuffle(o.o)), info: o.n, long: o.r.length > 24, sesKey: "okunus:" + (OKN.indexOf(o) + 1) }; }
 // Dinleyerek ayırt etme: hâfızın doğru ve bilerek yanlış okuyuşu (ses paketinde ikisi de varsa)
@@ -303,7 +306,7 @@ const EXC2 = {};
 // Koşula uyan kelime ve harf konumları; kelimesi ayrı kesilmiş (sesi olan) kelimeler daha sık seçilir
 function elfPick(key, test) {
   const L = EXC2[key] || (EXC2[key] = ELF_WORDS.map(([ref, wi]) => { const pos = test(anOf(ref).words[wi], wi); return pos && pos.length ? [ref, wi, pos] : null; }).filter(Boolean));
-  return L.length ? pickW(L, x => SES.has(`kelime:${x[0]}:${x[1]}-${x[1]}`) ? 6 : 1) : null;
+  return L.length ? pickClip(L, x => hasClip(x[0], x[1])) : null;
 }
 const bkeyC = c => HAMZA.includes(c.b) || c.hz ? "ء" : c.b;
 const harfOpt = ch => `<span class="ar">${ch}</span> ${HARF_ROW[ch] ? HARF_ROW[ch][1] : "Hemze"}`;
@@ -818,6 +821,7 @@ function settings() {
     <div class="row"><button class="btn" id="bkSave">Yedek dosyası al</button><label class="btn" for="bkFile">Yedeği geri yükle</label><input type="file" id="bkFile" accept="application/json,.json" hidden></div>
     <details class="bkp"><summary>Metin olarak kopyala / yapıştır</summary><textarea id="bkTxt" rows="4" spellcheck="false"></textarea><div class="row"><button class="btn" id="bkCopy">Yedeği göster</button><button class="btn" id="bkPaste">Yapıştırılanı yükle</button></div></details></div>
   <div class="set"><h3>Sıfırla</h3><p>Bütün ilerlemeyi siler. Geri alınamaz; önce yedek almanı öneririz.</p><button class="btn danger" id="reset">İlerlemeyi sıfırla</button></div>
+  ${typeof appsBox === "function" ? appsBox() : ""}
   <details class="set about"><summary><b>Hakkında ve lisanslar</b></summary>
     <p>{{APP_NAME}} {{VERSION}} · {{DEV_NAME}}. Ücretsiz, reklamsız; kişisel veri toplamaz. Kaynak kodu GNU GPL 3.0 ya da sonraki sürümleriyle lisanslıdır.</p>
     <p>Kur’an metni: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project</a>, Tanzil Quran Text (Uthmani, Version 1.1), Creative Commons Attribution 3.0. Metin değiştirilmeden kullanılmıştır; güncellemeler için tanzil.net’e bakınız.</p>
