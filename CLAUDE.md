@@ -109,7 +109,8 @@ Kurgu Tilmiz Osmanlıca'dan (sadelik), kapsam Tilmiz'den (hatırlatmalar, sözl�
 - Dersler: bölümler dokununca açılır (çubuk/sayı yok). Gelişim: takvim, dersler, ilerleme tablosu, rozetler (hepsi açılır). Sözlük düğmesinde 📖.
 - **Mushaf sekmesi** (4. sekme): Kur’an’ın tamamı (`data/mushaf.json`: Tanzil metni + Tanzil üstverisi sayfa/cüz/hizb, `kaynak/tanzil-meta/quran-data.xml`,
   `node tools/mushaf-import.mjs`); tembel yüklenir (`DATA_LAZY`, sitede ayrı dosya). Kaldığı sayfa `S.mp.p`, işaretler `S.mp.bm`, yazı boyu, isteğe bağlı tecvid renkleri.
-  Altta ‹ Git 🏷️ ☰ › (Git: sure/cüz/hizb/sayfa); kaydırarak sayfa çevrilir (sağa = sonraki).
+  18 Aralık: sayfalar uç uca (kaydırdıkça eklenir/çıkarılır), iki parmakla büyütme (`--mz`, `S.mp.z`), sağa/sola sürükleme bir sayfa;
+  tek küçük ☰ düğmesi → Git (Sure · Cüz → 4 hizb (Türkiye kullanımı: Tanzil'in 8 çeyreğinden ikişer) · Sayfa) · İşaretler · Menü; kelimeye işaret + not (`S.mp.bm` {i, w, note}).
 - **Kelime sesleri**: `tools/ses-kelime.mjs liste` (derslerdeki kelimeler, `kelime:S:A:i-j`) → `tools/ses-kelime.py` (Whisper small, Tilmiz'in
   .venv-tts ortamı) → `ham/kelime-zaman.json` → `node tools/ses-kontrol.mjs <ham> --kelime` (kulakla düzelt; parça sunucuda ffmpeg ile kesilir,
   VBR MP3'te tarayıcı saniyeyi yanlış bulduğu için); önizleme paketteki işlemin aynısı (`tools/ses-filtre.mjs`: sessizlik kırpma + loudnorm), VBR MP3 kaynaklar

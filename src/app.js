@@ -847,82 +847,153 @@ function applyTheme() {
 
 // ---------- yönlendirici ----------
 // ---------- Mushaf: Kur’an’ın tamamı (Tanzil metni, Medine mushafı sayfa düzeni) ----------
-// Kaldığı sayfadan açılır; altta önceki/sonraki, Git (sayfa, sure, cüz, hizb) ve işaret düğmeleri. Kaydırarak da sayfa çevrilir.
+// Sayfalar uç uca dizilir, aşağı kaydırdıkça yenileri eklenir; sağa/sola sürükleyince bir sayfa ileri/geri gider.
+// İki parmakla büyütülüp küçültülür. Kaldığı sayfadan açılır. Kelimeye dokununca işaret ve not. Sağ altta tek küçük düğme: Git · İşaretler · Menü.
+// Hizb: Türkiye’deki kullanımla her cüz 4 hizb (Tanzil’in 8 çeyreğinden ikişer).
 let MSH = null, mshErr = false;
 const arNum = n => n.toLocaleString("ar-EG");
 function mshPrep(M) {
   M.sOf = new Uint8Array(M.text.length); M.suras.forEach(([, n, st], i) => M.sOf.fill(i + 1, st, st + n));
   const find = (arr, x) => { let lo = 0, hi = arr.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (arr[m] <= x) lo = m; else hi = m - 1; } return lo; };
-  M.pageOf = i => find(M.page, i) + 1; M.juzOf = i => find(M.juz, i) + 1; M.qOf = i => find(M.hizbQ, i) + 1;
-  M.idx = (s, a) => M.suras[s - 1][2] + a - 1;
+  M.pageOf = i => find(M.page, i) + 1; M.juzOf = i => find(M.juz, i) + 1;
+  M.hizbOf = i => { const q = find(M.hizbQ, i); return (q >> 1) % 4 + 1; }; // cüz içindeki hizb (1–4)
+  M.hizbStart = (j, h) => M.hizbQ[(j - 1) * 8 + (h - 1) * 2];
   return M;
 }
-const mst = () => { if (!S.mp || !Array.isArray(S.mp.bm)) S.mp = Object.assign({ p: 1, fs: 2, bm: [] }, obj(S.mp)); return S.mp; };
+const mst = () => { if (!S.mp || !Array.isArray(S.mp.bm)) S.mp = Object.assign({ p: 1, z: 1, bm: [] }, obj(S.mp)); if (!S.mp.z) S.mp.z = 1; return S.mp; };
+const mshAyaRef = i => { const s = MSH.sOf[i]; return [s, i - MSH.suras[s - 1][2] + 1]; };
+// Bir sayfanın HTML'i: sure başlıkları, besmele, kelime kelime dokunulabilir ayetler
+function mshPage(p) {
+  const M = MSH, st = mst(), a0 = M.page[p - 1], a1 = p < 604 ? M.page[p] : M.text.length, marks = new Set(st.bm.filter(b => b.i !== undefined).map(b => b.i + ":" + b.w));
+  let h = "";
+  for (let i = a0; i < a1; i++) {
+    const [s, a] = mshAyaRef(i), sp = TJ.splitBasmala(s, a, M.text[i]);
+    if (a === 1) h += `<div class="msura"><span class="ar" lang="ar">سُورَةُ ${M.suras[s - 1][0]}</span><small>${esc(M.names[s - 1])} · ${M.suras[s - 1][1]} ayet</small></div>${sp.b ? `<div class="mbsm ar" lang="ar">${sp.b}</div>` : ""}`;
+    const an = TJ.analyze(sp.t), cls = st.tj ? clsOf(an, S.set.tj) : () => "";
+    let body = ayahHtml(an, cls, wi => ` data-mw="${i}:${wi}"`);
+    if (marks.size) body = body.replace(/data-mw="(\d+:\d+)"/g, (m, k) => marks.has(k) ? m + ' data-bm="1"' : m);
+    h += `<span class="may">${body}</span> <span class="an">﴿${arNum(a)}﴾</span> `;
+  }
+  return `<section class="mpage" data-p="${p}" lang="ar" dir="rtl"><div class="ar mtext">${h}</div><div class="mno">${arNum(p)}</div></section>`;
+}
+function mshInfo(p) {
+  const M = MSH, a0 = M.page[p - 1], a1 = p < 604 ? M.page[p] : M.text.length;
+  const names = [...new Set(Array.from({ length: a1 - a0 }, (_, k) => M.sOf[a0 + k]))].map(s => M.names[s - 1]).join(" · ");
+  return `<span>${esc(names)}</span><span>Cüz ${M.juzOf(a0)} · Hizb ${M.hizbOf(a0)} · ${p}</span>`;
+}
+let mshWin = null, mshOnScroll = null; // görünen sayfa aralığı [ilk, son]; kaydırma dinleyicisi
 function mushafView() {
   const st = mst();
   if (!MSH) { app.innerHTML = `<h2>Mushaf${hdr}</h2><p class="sub" style="text-align:center;padding:40px 0">${mshErr ? "Mushaf yüklenemedi. İnternet bağlantını kontrol et." : "Mushaf açılıyor…"}</p>`; if (!mshErr) dataLazy("mushaf").then(M => { MSH = mshPrep(M); if (view === "mushaf") render(); }).catch(() => { mshErr = true; if (view === "mushaf") render(); }); return; }
-  const M = MSH, p = Math.min(604, Math.max(1, st.p)), a0 = M.page[p - 1], a1 = p < 604 ? M.page[p] : M.text.length;
-  const q = M.qOf(a0), hizb = Math.ceil(q / 4), part = (q - 1) % 4, marked = st.bm.some(b => b.p === p);
-  const sNames = [...new Set(Array.from({ length: a1 - a0 }, (_, k) => M.sOf[a0 + k]))].map(s => M.names[s - 1]).join(" · ");
-  let body = "";
-  for (let i = a0; i < a1; i++) {
-    const s = M.sOf[i], a = i - M.suras[s - 1][2] + 1, sp = TJ.splitBasmala(s, a, M.text[i]);
-    if (a === 1) body += `<div class="msura"><span class="ar" lang="ar">سُورَةُ ${M.suras[s - 1][0]}</span><small>${esc(M.names[s - 1])} · ${M.suras[s - 1][1]} ayet</small></div>${sp.b ? `<div class="mbsm ar" lang="ar">${sp.b}</div>` : ""}`;
-    body += `<span class="may" data-i="${i}">${st.tj ? ayahHtml(TJ.analyze(sp.t), clsOf(TJ.analyze(sp.t), S.set.tj)) : sp.t}</span> <span class="an">﴿${arNum(a)}﴾</span> `;
-  }
-  app.innerHTML = `<div class="mtop"><span>${esc(sNames)}</span><span>Cüz ${M.juzOf(a0)} · Hizb ${hizb}${part ? ` (${["", "¼", "½", "¾"][part]})` : ""}</span></div>
-    <section class="mpage fs${st.fs}${st.tj ? " tjon" : ""}" lang="ar" dir="rtl"><div class="ar mtext">${body}</div><div class="mno">${arNum(p)}</div></section>
-    <div class="mbar" role="toolbar" aria-label="Mushaf"><button class="btn" id="mNext" aria-label="Sonraki sayfa" ${p >= 604 ? "disabled" : ""}>‹</button><button class="btn" id="mGo">Git</button><button class="btn${marked ? " on" : ""}" id="mMark" aria-pressed="${marked}" aria-label="Bu sayfaya işaret koy">${marked ? "🔖" : "🏷️"}</button><button class="btn" id="mList" aria-label="İşaretler ve ayarlar">☰</button><button class="btn" id="mPrev" aria-label="Önceki sayfa" ${p <= 1 ? "disabled" : ""}>›</button></div>`;
-  const go = n => { st.p = Math.min(604, Math.max(1, n)); save(); render(); window.scrollTo(0, 0); };
-  $("#mNext").onclick = () => go(p + 1); $("#mPrev").onclick = () => go(p - 1);
-  $("#mMark").onclick = () => { if (marked) st.bm = st.bm.filter(b => b.p !== p); else { st.bm.unshift({ p, at: dayStr() }); toast(`🔖 ${p}. sayfaya işaret kondu`); } save(); render(); };
-  $("#mGo").onclick = () => mshGoSheet(go);
-  $("#mList").onclick = () => mshListSheet(go);
-  // kaydırarak sayfa çevirme (Arapça mushaf: sağa kaydır = sonraki sayfa)
-  const pg = app.querySelector(".mpage"); let tx = null, ty = null;
-  pg.addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
-  pg.addEventListener("touchend", e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null; if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) go(p + (dx > 0 ? 1 : -1)); }, { passive: true });
+  mshGoto(st.p, st.focus);
 }
+// İstenen sayfadan başlayarak sayfaları çizer (önce bir, sonra iki sayfa); hedef kelime varsa ona kaydırır
+function mshGoto(p, focus) {
+  const st = mst(); p = Math.min(604, Math.max(1, p)); st.p = p; delete st.focus; save();
+  mshWin = [Math.max(1, p - 1), Math.min(604, p + 2)];
+  let pages = ""; for (let k = mshWin[0]; k <= mshWin[1]; k++) pages += mshPage(k);
+  app.innerHTML = `<div class="mtop" id="mTop">${mshInfo(p)}</div><div class="mscroll" id="mScroll" style="--mz:${st.z}">${pages}</div>
+    <div class="mfab"><button class="mfabb" id="mFab" aria-label="Mushaf menüsü: Git, İşaretler, Menü">☰</button></div>`;
+  const el = app.querySelector(`.mpage[data-p="${p}"]`);
+  const target = focus ? app.querySelector(`[data-mw="${focus}"]`) : null;
+  requestAnimationFrame(() => { (target || el).scrollIntoView({ block: target ? "center" : "start" }); if (!target) window.scrollBy(0, -48); if (target) { target.classList.add("flash"); setTimeout(() => target.classList.remove("flash"), 1600); } });
+  mshBind();
+}
+function mshBind() {
+  const box = $("#mScroll"), st = mst();
+  $("#mFab").onclick = e => { e.stopPropagation(); mshMenu(); };
+  // kelimeye dokununca işaret ve not baloncuğu
+  box.onclick = e => { const w = e.target.closest("[data-mw]"); if (w) { e.stopPropagation(); mshWordBubble(w); } };
+  // aşağı/yukarı kaydırdıkça sayfa ekle; görünen sayfayı kaydet
+  let tick = 0;
+  const onScroll = () => {
+    if (view !== "mushaf" || !box.isConnected) { removeEventListener("scroll", onScroll); return; }
+    if (tick) return; tick = requestAnimationFrame(() => {
+      tick = 0; const H = innerHeight;
+      if (box.getBoundingClientRect().bottom < H * 2.5 && mshWin[1] < 604) { mshWin[1]++; box.insertAdjacentHTML("beforeend", mshPage(mshWin[1])); }
+      if (box.getBoundingClientRect().top > -H * 1.5 && mshWin[0] > 1) { const before = document.documentElement.scrollHeight; mshWin[0]--; box.insertAdjacentHTML("afterbegin", mshPage(mshWin[0])); window.scrollBy(0, document.documentElement.scrollHeight - before); }
+      const ps = box.querySelectorAll(".mpage"); // çok uzaktaki sayfaları kaldır (bellek)
+      if (ps.length > 9) { const first = ps[0], last = ps[ps.length - 1]; if (first.getBoundingClientRect().bottom < -H * 4) { const hh = first.offsetHeight; first.remove(); mshWin[0]++; window.scrollBy(0, -hh); } else if (last.getBoundingClientRect().top > H * 5) { last.remove(); mshWin[1]--; } }
+      let cur = null; for (const pg of box.querySelectorAll(".mpage")) { const r = pg.getBoundingClientRect(); if (r.top <= H * 0.35 && r.bottom > H * 0.35) { cur = +pg.dataset.p; break; } }
+      if (cur && cur !== st.p) { st.p = cur; save(); const t = $("#mTop"); if (t) t.innerHTML = mshInfo(cur); }
+    });
+  };
+  if (mshOnScroll) removeEventListener("scroll", mshOnScroll);
+  mshOnScroll = onScroll; addEventListener("scroll", onScroll, { passive: true });
+  // iki parmakla büyütme; tek parmakla sağa/sola sürükleyince bir sayfa
+  let pinch = null, sw = null;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  box.addEventListener("touchstart", e => {
+    if (e.touches.length === 2) { pinch = { d: dist(e.touches), z: st.z }; sw = null; }
+    else if (e.touches.length === 1) sw = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+  }, { passive: true });
+  box.addEventListener("touchmove", e => {
+    if (pinch && e.touches.length === 2) { e.preventDefault(); st.z = Math.min(2.6, Math.max(0.7, pinch.z * dist(e.touches) / pinch.d)); box.style.setProperty("--mz", st.z.toFixed(3)); }
+  }, { passive: false });
+  box.addEventListener("touchend", e => {
+    if (pinch) { if (e.touches.length < 2) { pinch = null; save(); } return; }
+    if (!sw) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y; sw = null;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > 2.2 * Math.abs(dy) && Date.now() - sw0() < 800) mshGoto(st.p + (dx > 0 ? 1 : -1)); // Arapça mushaf: sağa = sonraki
+  }, { passive: true });
+  let swT = 0; const sw0 = () => swT; box.addEventListener("touchstart", () => { swT = Date.now(); }, { passive: true });
+}
+function mshWordBubble(el) {
+  closeBubble();
+  const st = mst(), [i, w] = el.dataset.mw.split(":").map(Number), [s, a] = mshAyaRef(i), k = st.bm.findIndex(b => b.i === i && b.w === w), bm = st.bm[k];
+  el.classList.add("sel");
+  const b = document.createElement("div"); b.className = "wbub"; b.setAttribute("role", "dialog");
+  b.innerHTML = `<div class="ar" lang="ar">${el.textContent}</div><div class="mut">${esc(MSH.names[s - 1])} ${a}. ayet · ${MSH.pageOf(i)}. sayfa</div>
+    <textarea id="bmNote" rows="2" placeholder="Not (isteğe bağlı)">${esc(bm ? bm.note || "" : "")}</textarea>
+    <div class="row">${bm ? `<button class="btn" id="bmDel">İşareti kaldır</button>` : ""}<button class="btn primary" id="bmSave">${bm ? "Notu kaydet" : "🔖 İşaret koy"}</button></div>`;
+  document.body.appendChild(b);
+  const r = el.getBoundingClientRect(), wd = Math.min(320, innerWidth - 16), left = Math.max(8, Math.min(innerWidth - wd - 8, r.left + r.width / 2 - wd / 2));
+  Object.assign(b.style, { width: wd + "px", left: left + scrollX + "px", top: r.bottom + scrollY + 6 + "px" });
+  b.style.setProperty("--ax", Math.max(14, Math.min(wd - 14, r.left + r.width / 2 - left)) + "px");
+  b.addEventListener("click", e => e.stopPropagation());
+  const done = () => { closeBubble(); const keep = scrollY; mshRefresh(); window.scrollTo(0, keep); };
+  b.querySelector("#bmSave").onclick = () => { const note = b.querySelector("#bmNote").value.trim(); if (bm) bm.note = note; else st.bm.unshift({ i, w, p: MSH.pageOf(i), note, at: dayStr() }); save(); toast("🔖 İşaret kaydedildi"); done(); };
+  const del = b.querySelector("#bmDel"); if (del) del.onclick = () => { st.bm.splice(k, 1); save(); done(); };
+}
+// İşaretler değişince görünen sayfaları yeniden çiz (kaydırma yeri korunur)
+function mshRefresh() { const box = $("#mScroll"); if (!box) return; box.querySelectorAll(".mpage").forEach(pg => { pg.outerHTML = mshPage(+pg.dataset.p); }); }
 function sheet(title, html) {
   const el = document.createElement("div"); el.className = "bmodal msheet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", title);
-  el.innerHTML = `<div class="bcard sheetc"><div class="sh"><b>${esc(title)}</b><button class="linkbtn" data-close aria-label="Kapat">✕</button></div>${html}</div>`;
+  el.innerHTML = `<div class="bcard sheetc">${html}</div>`;
   document.body.appendChild(el);
   const close = () => el.remove();
   el.addEventListener("click", e => { if (e.target === el || e.target.closest("[data-close]")) close(); });
   return { el, close };
 }
-let mshTab = "sure";
-function mshGoSheet(go) {
-  const M = MSH, cur = mst().p;
-  const tabs = [["sure", "Sure"], ["cuz", "Cüz"], ["hizb", "Hizb"], ["sayfa", "Sayfa"]];
+let mshTab = "git", mshGo = "sure", mshJuz = 0;
+function mshMenu() {
+  const M = MSH, st = mst();
+  const sh = sheet("Mushaf", "");
+  const go = (p, focus) => { sh.close(); mst().focus = focus; mshGoto(p, focus); };
   const draw = () => {
-    let h = `<div class="pills mtabs">${tabs.map(([k, t]) => `<button data-mt="${k}" aria-pressed="${mshTab === k}">${t}</button>`).join("")}</div>`;
-    if (mshTab === "sure") h += `<input class="dq" id="mq" type="search" placeholder="Sure ara (ör. Yâsîn, 36)" autocomplete="off"><div class="mlist" id="ml">${M.names.map((n, i) => `<button data-sp="${M.pageOf(M.suras[i][2])}" data-q="${esc(trKey(n))} ${i + 1}"><b>${i + 1}</b><span>${esc(n)}</span><span class="ar" lang="ar">${M.suras[i][0]}</span><small>${M.pageOf(M.suras[i][2])}</small></button>`).join("")}</div>`;
-    if (mshTab === "cuz") h += `<div class="mgrid">${M.juz.map((x, i) => `<button data-sp="${M.pageOf(x)}"${M.juzOf(M.page[cur - 1]) === i + 1 ? ' class="on"' : ""}>${i + 1}</button>`).join("")}</div>`;
-    if (mshTab === "hizb") h += `<div class="mgrid">${Array.from({ length: 60 }, (_, i) => `<button data-sp="${M.pageOf(M.hizbQ[i * 4])}"${Math.ceil(M.qOf(M.page[cur - 1]) / 4) === i + 1 ? ' class="on"' : ""}>${i + 1}</button>`).join("")}</div>`;
-    if (mshTab === "sayfa") h += `<div class="mpgo"><input class="dq" id="mpn" type="number" inputmode="numeric" min="1" max="604" value="${cur}" aria-label="Sayfa numarası"><button class="btn primary" id="mpb">Git</button></div><p class="note mut">1–604 arası (Medine mushafı sayfa düzeni).</p>`;
-    sh.el.querySelector(".sheetc").innerHTML = `<div class="sh"><b>Git</b><button class="linkbtn" data-close aria-label="Kapat">✕</button></div>` + h;
+    const cur = st.p, curJ = M.juzOf(M.page[cur - 1]);
+    let h = `<div class="sh"><div class="pills mtabs" role="tablist">${[["git", "Git"], ["isaret", "İşaretler"], ["menu", "Menü"]].map(([k, t]) => `<button data-mt="${k}" role="tab" aria-pressed="${mshTab === k}">${t}</button>`).join("")}</div><button class="linkbtn" data-close aria-label="Kapat">✕</button></div>`;
+    if (mshTab === "git") {
+      h += `<div class="pills msub">${[["sure", "Sure"], ["cuz", "Cüz"], ["sayfa", "Sayfa"]].map(([k, t]) => `<button data-mg="${k}" aria-pressed="${mshGo === k}">${t}</button>`).join("")}</div>`;
+      if (mshGo === "sure") h += `<input class="dq" id="mq" type="search" placeholder="Sure ara (ör. Yâsîn, 36)" autocomplete="off"><div class="mlist" id="ml">${M.names.map((n, i) => `<button data-sp="${M.pageOf(M.suras[i][2])}" data-q="${esc(trKey(n))} ${i + 1}"><b>${i + 1}</b><span>${esc(n)}</span><span class="ar" lang="ar">${M.suras[i][0]}</span><small>${M.pageOf(M.suras[i][2])}</small></button>`).join("")}</div>`;
+      if (mshGo === "cuz") h += mshJuz ? `<button class="linkbtn" data-juz="0">‹ Bütün cüzler</button><h3 class="sec">${mshJuz}. cüz</h3><div class="mgrid h4">${[1, 2, 3, 4].map(k => { const i = M.hizbStart(mshJuz, k), [s, a] = mshAyaRef(i); return `<button data-sp="${M.pageOf(i)}"><b>${k}. hizb</b><small>${esc(M.names[s - 1])} ${a}</small></button>`; }).join("")}</div>`
+        : `<div class="mgrid">${M.juz.map((x, i) => `<button data-juz="${i + 1}"${curJ === i + 1 ? ' class="on"' : ""}>${i + 1}</button>`).join("")}</div><p class="note mut">Bir cüze dokun, 4 hizbinden birini seç.</p>`;
+      if (mshGo === "sayfa") h += `<div class="mpgo"><input class="dq" id="mpn" type="number" inputmode="numeric" min="1" max="604" value="${cur}" aria-label="Sayfa numarası"><button class="btn primary" id="mpb">Git</button></div><p class="note mut">1–604 arası (Medine mushafı sayfa düzeni).</p>`;
+    }
+    if (mshTab === "isaret") h += st.bm.length ? `<div class="mlist">${st.bm.map((b, k) => { const i = b.i !== undefined ? b.i : M.page[b.p - 1], [s, a] = mshAyaRef(i), word = b.i !== undefined ? TJ.analyze(TJ.splitBasmala(s, a, M.text[i]).t).words[b.w] : null; return `<div class="mbm"><button data-sp="${M.pageOf(i)}" ${b.i !== undefined ? `data-fo="${b.i}:${b.w}"` : ""}><b>🔖 ${word ? `<span class="ar" lang="ar">${word.t}</span> · ` : ""}${esc(M.names[s - 1])} ${a}</b><span>${M.pageOf(i)}. sayfa · Cüz ${M.juzOf(i)}</span>${b.note ? `<span class="mnote">${esc(b.note)}</span>` : ""}</button><button class="linkbtn" data-del="${k}" aria-label="İşareti sil">✕</button></div>`; }).join("")}</div>` : `<p class="note mut">Henüz işaret yok. Mushafta bir kelimeye dokun, “İşaret koy”a bas; istersen not da yaz.</p>`;
+    if (mshTab === "menu") h += `<div class="sh"><b>Yazı boyu</b></div><div class="pills"><button data-zz="-0.15" aria-label="Yazıyı küçült">A−</button><button data-zz="0.15" aria-label="Yazıyı büyüt">A+</button></div><p class="note mut">İki parmakla sayfayı büyütüp küçültebilirsin.</p>
+      <div class="sh"><b>Tecvid renkleri</b></div><div class="pills"><button data-tjm aria-pressed="${!!st.tj}">${st.tj ? "Açık" : "Kapalı"}</button></div>`;
+    sh.el.querySelector(".sheetc").innerHTML = h;
     sh.el.querySelectorAll("[data-mt]").forEach(b => b.onclick = () => { mshTab = b.dataset.mt; draw(); });
-    sh.el.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => { sh.close(); go(+b.dataset.sp); });
+    sh.el.querySelectorAll("[data-mg]").forEach(b => b.onclick = () => { mshGo = b.dataset.mg; mshJuz = 0; draw(); });
+    sh.el.querySelectorAll("[data-juz]").forEach(b => b.onclick = () => { mshJuz = +b.dataset.juz; draw(); });
+    sh.el.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => go(+b.dataset.sp, b.dataset.fo));
+    sh.el.querySelectorAll("[data-del]").forEach(b => b.onclick = e => { e.stopPropagation(); st.bm.splice(+b.dataset.del, 1); save(); draw(); mshRefresh(); });
+    sh.el.querySelectorAll("[data-zz]").forEach(b => b.onclick = () => { st.z = Math.min(2.6, Math.max(0.7, st.z + +b.dataset.zz)); save(); const bx = $("#mScroll"); if (bx) bx.style.setProperty("--mz", st.z); });
+    const tj = sh.el.querySelector("[data-tjm]"); if (tj) tj.onclick = () => { st.tj = !st.tj; save(); draw(); mshRefresh(); };
     const mq = sh.el.querySelector("#mq"); if (mq) mq.oninput = () => { const k = trKey(mq.value.trim()); sh.el.querySelectorAll("#ml [data-q]").forEach(b => b.hidden = !!k && !b.dataset.q.includes(k)); };
-    const pb = sh.el.querySelector("#mpb"); if (pb) { const pn = sh.el.querySelector("#mpn"); pb.onclick = () => { sh.close(); go(+pn.value || 1); }; pn.onkeydown = e => { if (e.key === "Enter") pb.click(); }; }
+    const pb = sh.el.querySelector("#mpb"); if (pb) { const pn = sh.el.querySelector("#mpn"); pb.onclick = () => go(+pn.value || 1); pn.onkeydown = e => { if (e.key === "Enter") pb.click(); }; }
   };
-  const sh = sheet("Git", ""); draw();
-}
-function mshListSheet(go) {
-  const st = mst(), M = MSH;
-  const draw = () => {
-    sh.el.querySelector(".sheetc").innerHTML = `<div class="sh"><b>İşaretler</b><button class="linkbtn" data-close aria-label="Kapat">✕</button></div>
-      ${st.bm.length ? `<div class="mlist">${st.bm.map((b, k) => { const i = M.page[b.p - 1], s = M.sOf[i]; return `<div class="mbm"><button data-sp="${b.p}"><b>🔖 ${b.p}. sayfa</b><span>${esc(M.names[s - 1])} ${i - M.suras[s - 1][2] + 1}. ayet · Cüz ${M.juzOf(i)}</span></button><button class="linkbtn" data-del="${k}" aria-label="İşareti sil">✕</button></div>`; }).join("")}</div>` : `<p class="note mut">Henüz işaret yok. Sayfadayken 🏷️ düğmesine dokun.</p>`}
-      <div class="sh"><b>Görünüm</b></div>
-      <div class="pills"><button data-fs="-1" aria-label="Yazıyı küçült">A−</button><button data-fs="1" aria-label="Yazıyı büyüt">A+</button><button data-tjm aria-pressed="${!!st.tj}">Tecvid renkleri</button></div>
-      <p class="note mut">Metin: Tanzil (tanzil.net), değiştirilmeden. Renkler yalnızca Fâtiha ve Amme cüzünde gözden geçirildi; diğer surelerde yanılabilir.</p>`;
-    sh.el.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => { sh.close(); go(+b.dataset.sp); });
-    sh.el.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { st.bm.splice(+b.dataset.del, 1); save(); draw(); render(); });
-    sh.el.querySelectorAll("[data-fs]").forEach(b => b.onclick = () => { st.fs = Math.min(4, Math.max(1, st.fs + +b.dataset.fs)); save(); render(); });
-    sh.el.querySelector("[data-tjm]").onclick = () => { st.tj = !st.tj; save(); draw(); render(); };
-  };
-  const sh = sheet("İşaretler", ""); draw();
+  draw();
 }
 const VIEWS = { dersler: lessonsView, antrenman: trainView, mushaf: mushafView, gelisim: growth, ayarlar: settings, sozluk: dictView };
 function render() { VIEWS[view](); }

@@ -234,17 +234,25 @@ test("ayette bul: ayetin tamamı gösterilir, doğru kelimeler o ayetteki bütü
   a.close();
 });
 
-test("Mushaf: Kur’an’ın tamamı, kaldığı sayfadan açılır; sayfa, sure ve cüz geçişi; işaret", async () => {
+test("Mushaf: Kur’an’ın tamamı, uç uca sayfalar, kaldığı sayfadan açılır; Git (sure, cüz → 4 hizb, sayfa); kelimeye işaret ve not", async () => {
   const a = openApp({ state: st({ mp: { p: 440 } }), hash: "mushaf" });
   for (let i = 0; i < 40 && !a.$(".mpage"); i++) await tick();
-  assert.match(a.$(".mtop").textContent, /Yâsîn/);
-  assert.match(a.$(".mtop").textContent, /Cüz 22/);
-  a.click("#mNext"); assert.equal(a.ev("S.mp.p"), 441);
-  a.click("#mMark"); assert.equal(a.ev("S.mp.bm[0].p"), 441);
-  a.click("#mGo"); a.click('[data-mt="cuz"]'); a.click(a.$$(".msheet [data-sp]")[29]);
-  assert.equal(a.ev("S.mp.p"), 582); // 30. cüz Nebe’ ile başlar
-  assert.match(a.$(".mtext").textContent, /Nebe/);
-  a.ev("S.mp.p = 1; render()"); assert.match(a.$(".mtop").textContent, /Fâtiha/);
+  assert.match(a.$("#mTop").textContent, /Yâsîn/);
+  assert.match(a.$("#mTop").textContent, /Cüz 22/);
+  assert.ok(a.$$(".mpage").length >= 3, "sayfalar uç uca");
+  assert.ok(!a.$("#mNext") && !a.$("#mPrev"), "ok düğmesi yok");
+  a.click("#mFab"); assert.deepEqual(a.$$(".msheet [data-mt]").map(b => b.textContent), ["Git", "İşaretler", "Menü"]);
+  assert.ok(!a.$$(".msheet [data-mg]").some(b => /Hizb/.test(b.textContent)), "hizb sekmesi yok");
+  a.click('[data-mg="cuz"]'); a.click('[data-juz="30"]');
+  const hz = a.$$(".msheet [data-sp]"); assert.equal(hz.length, 4, "cüzde 4 hizb");
+  a.click(hz[0]); assert.equal(a.ev("S.mp.p"), 582); // 30. cüz Nebe’ ile başlar
+  const w = a.$("[data-mw]"); a.click(w);
+  a.$("#bmNote").value = "deneme notu"; a.click("#bmSave");
+  assert.equal(a.ev("S.mp.bm[0].note"), "deneme notu");
+  assert.ok(a.ev("S.mp.bm[0].i !== undefined && S.mp.bm[0].w !== undefined"));
+  assert.ok(a.$("[data-bm]"), "işaretli kelime vurgulu");
+  a.click("#mFab"); a.click('[data-mt="isaret"]'); assert.match(a.$(".msheet").textContent, /deneme notu/);
+  a.click('[data-mt="menu"]'); assert.doesNotMatch(a.$(".msheet").textContent, /Metin:/);
   assert.equal(a.ev("MSH.text.length"), 6236);
   assert.deepEqual(a.errors, []);
   a.close();
