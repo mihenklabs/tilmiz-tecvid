@@ -50,7 +50,8 @@ test("ustalık motoru: her birim art arda 2 doğru ister; yanlış birim sıfır
   // ilk soruyu yanlış cevapla: birim sıfırlanır, yeniden gelir
   const u0 = a.ev("gq.cur.u.key");
   assert.ok(answer(a, false));
-  assert.match(a.text(), /Yanlış|Doğru harf/);
+  assert.match(a.text(), /Doğrusu|Doğru harf|Doğru kelime/);
+  assert.doesNotMatch(a.text(), /Yanlış\.|Doğru!/); // doğru/yanlış yazısı yok
   assert.equal(a.ev("gq.cur.u.st"), 0);
   assert.equal(a.ev("gq.cur.u.miss"), 1);
   a.click("#qNext");
@@ -110,45 +111,36 @@ test("dokunma sorusu: doğru harf doğru, başka harf yanlış sayılır", () =>
   assert.equal(a.ev("gq.cur.q.kind"), "tap");
   const t = a.ev("gq.cur.q.targets[0]"), all = a.$$("[data-tap]").map(x => x.dataset.tap), wrong = all.find(x => x !== t);
   a.click(`[data-tap="${wrong}"]`);
-  assert.match(a.text(), /Yanlış/);
+  assert.match(a.text(), /Doğru harf yeşil/);
+  assert.equal(a.ev("gq.wrong"), 1);
   assert.ok(a.$(".tk.ans"));
   a.click("#qNext");
   a.ev(`gq.cur = { q: exQ(EXAMPLES.find(e => e.r === "kalkale_k" && e.ref === "113:1")), a: null }; render()`);
   a.click(`[data-tap="${t}"]`);
-  assert.match(a.text(), /Doğru!/);
+  assert.equal(a.ev("gq.right"), 1);
+  assert.doesNotMatch(a.text(), /Doğru!|Yanlış\./);
   a.close();
 });
 
-test("antrenman: karışık okuma açılan derslerden gelir; kuralı bul ve durak işaretleri çalışır; istatistik tutulur", () => {
+test("antrenman: bölüm antrenmanı açılan derslerden gelir, yüzdesi artar; kuralı bul ve durak işaretleri çalışır; Ayeti oku yok", () => {
   const a = openApp({ state: st({ les: { nun1: { n: 0 }, isaret: { n: 0 } } }), hash: "antrenman" });
-  for (const id of ["karisik", "kural", "vakif"]) {
+  assert.equal(a.ev(`TR_MODES.findIndex(m => m.id === "oku" || m.id === "karisik")`), -1);
+  assert.ok(!a.$("[data-kg]"), "kural grubu düğmeleri yok");
+  const p0 = a.ev("secPct('nunmim')");
+  for (const id of ["sec_nunmim", "kural", "vakif"]) {
     a.ev("av = { mode: 'hub' }; render()");
     a.click(`[data-tm="${a.ev(`TR_MODES.findIndex(m => m.id === "${id}")`)}"]`);
     for (let i = 0; i < 6; i++) { answer(a, true); a.ev("quizNext()"); }
     a.click("#qEnd");
     assert.equal(a.ev(`S.pr["${id}"].r`), 6, id);
   }
+  assert.ok(a.ev("secPct('nunmim')") > p0, "doğru cevaplarla bölüm yüzdesi arttı");
+  assert.ok(a.ev("Object.keys(S.ms).some(k => k.startsWith('vakif|'))"));
   assert.deepEqual(a.errors, []);
   a.close();
 });
 
-test("ayeti oku: ayet gösterilir, dikkat edilecek yerler açılır, doğru okunan ayet kaydedilir", () => {
-  const a = openApp({ state: st(), hash: "antrenman" });
-  a.click(`[data-tm="${a.ev(`TR_MODES.findIndex(m => m.id === "oku")`)}"]`);
-  a.click('[data-s="112"]');
-  assert.match(a.text(), /İhlâs 1/);
-  assert.ok(a.$("#rStart"));
-  a.click("#oShow");
-  assert.match(a.text(), /Dikkat edilecek yerler/);
-  assert.ok(a.$(".mushaf [class^='tj-']"));
-  a.click("#oOk");
-  assert.ok(a.ev(`S.oku["112:1"]`));
-  assert.match(a.text(), /İhlâs 2/);
-  assert.deepEqual(a.errors, []);
-  a.close();
-});
-
-test("renkli okuma: renkler, grup düğmeleri, kelimeye dokununca kurallar", () => {
+test("Kur’an’dan oku: renkler, grup düğmeleri, kelimeye dokununca altında baloncuk; başka yere dokununca kapanır", () => {
   const a = openApp({ state: st(), hash: "antrenman" });
   a.click(`[data-tm="${a.ev(`TR_MODES.findIndex(m => m.id === "renkli")`)}"]`);
   a.click('[data-s="113"]');
@@ -158,7 +150,9 @@ test("renkli okuma: renkler, grup düğmeleri, kelimeye dokununca kurallar", () 
   assert.ok(a.$$(".mushaf [class^='tj-']").length < colored);
   const w = a.$$("[data-w]").find(x => x.textContent.normalize("NFD") === "شَرِّ".normalize("NFD"));
   a.click(w);
-  assert.match(a.$("#wd").textContent, /Râ ince/);
+  assert.match(a.$(".wbub").textContent, /Râ ince/);
+  a.document.body.click();
+  assert.ok(!a.$(".wbub"));
   a.close();
 });
 
@@ -166,6 +160,8 @@ test("Gelişim: seri, dersler, rozetler ve mozaik; tema rozetle açılır", () =
   const les = Object.fromEntries(["h1", "h2", "h3", "h4"].map(id => [id, { n: 1, ok: 1, at: "2026-12-10" }]));
   const a = openApp({ state: st({ les }), hash: "gelisim" });
   assert.match(a.text(), /4\/21/);
+  for (const f of ["cal", "ders", "tab", "rw"]) assert.ok(a.$(`details.fold[data-f="${f}"]`), f);
+  assert.match(a.$('details[data-f="tab"]').textContent, /Harflerin okunuşu.*%50/);
   assert.ok(a.ev("S.bd.ilk && S.bd.sec_harf"));
   assert.ok(a.$("svg.mosaic"));
   a.click('[data-bd="ilk"]');

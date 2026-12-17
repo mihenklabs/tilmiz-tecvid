@@ -10,11 +10,12 @@ const SES = (() => {
   // Yerel denemede (localhost) paket tools/serve.mjs üzerinden D:/Tilmiz/tilmiz-tecvid-ses klasöründen gelir
   const LOCAL = typeof location !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const BASE = LOCAL ? location.origin + "/tilmiz-tecvid-ses/" : "{{SES_URL}}", CACHE = "tilmiz-tecvid-ses-v1";
-  let idx = null, audio = null;
+  let idx = null, audio = null, loaded = false;
   const ok = () => /^https?:\/\//.test(BASE) && (LOCAL || /^https:/.test(BASE)) && typeof caches !== "undefined";
   async function init() {
-    if (!ok()) return;
+    if (!ok()) { loaded = true; return; }
     try { const c = await caches.open(CACHE), r = await c.match(BASE + "index.json"); if (r) idx = await r.json(); } catch (e) { idx = null; }
+    loaded = true;
   }
   const has = k => !!(idx && idx.files && idx.files[k]);
   // Çalar; wait verilirse kayıt bitince (ya da durdurulunca) çözülür
@@ -45,5 +46,5 @@ const SES = (() => {
   async function remove() { idx = null; try { await caches.delete(CACHE); } catch (e) {} }
   // Atıf: paketteki okuyan ve lisans (Ayarlar → Hakkında'da gösterilir)
   const meta = () => idx ? { okuyan: idx.okuyan || "", lisans: idx.lisans || "" } : null;
-  return { init, has, play, stop, info, install, remove, meta, base: BASE, available: ok, ready: () => !!idx };
+  return { init, has, play, stop, info, install, remove, meta, base: BASE, available: ok, ready: () => !!idx, loaded: () => loaded };
 })();

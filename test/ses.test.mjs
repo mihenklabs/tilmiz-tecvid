@@ -45,7 +45,7 @@ test("ses paketi varken: okunuş derslerine dinleyerek ayırt etme sorusu ekleni
   assert.equal(a.$$('.qcard [data-ses^="okunus"]').length, 2);
   const right = a.ev("gq.cur.q.opts.findIndex(o => o.ok)");
   a.click(`[data-qo="${right}"]`);
-  assert.match(a.text(), /Doğru!/);
+  assert.equal(a.ev("gq.right"), 1);
   assert.ok(a.$("#qNext"), "dinleme sorusunda otomatik geçilmez");
   a.close();
 });
