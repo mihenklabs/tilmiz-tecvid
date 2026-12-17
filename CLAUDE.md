@@ -112,7 +112,8 @@ Kurgu Tilmiz Osmanlıca'dan (sadelik), kapsam Tilmiz'den (hatırlatmalar, sözl�
   Altta ‹ Git 🏷️ ☰ › (Git: sure/cüz/hizb/sayfa); kaydırarak sayfa çevrilir (sağa = sonraki).
 - **Kelime sesleri**: `tools/ses-kelime.mjs liste` (derslerdeki kelimeler, `kelime:S:A:i-j`) → `tools/ses-kelime.py` (Whisper small, Tilmiz'in
   .venv-tts ortamı) → `ham/kelime-zaman.json` → `node tools/ses-kontrol.mjs <ham> --kelime` (kulakla düzelt; parça sunucuda ffmpeg ile kesilir,
-  VBR MP3'te tarayıcı saniyeyi yanlış bulduğu için) → `--uygula <ham>/kelime` → `ses-paketi.mjs ayet,kelime,kayit` (klasörler virgülle).
+  VBR MP3'te tarayıcı saniyeyi yanlış bulduğu için); önizleme paketteki işlemin aynısı (`tools/ses-filtre.mjs`: sessizlik kırpma + loudnorm), VBR MP3 kaynaklar
+  bir kez `ham/wav/SSS.wav`'a çözülür (Tilmiz'in yöntemi). Ölçüldü: önizleme = paket (süre birebir, benzerlik ≥0,99) → `--uygula <ham>/kelime` → `ses-paketi.mjs ayet,kelime,kayit` (klasörler virgülle).
 
 ## Sıradaki iş
 **`YAPILACAKLAR.md`**: 2. düzenleme 10 Aralık 2026'da yapıldı; kalanlar orada “Kalanlar” başlığında (ses izni kullanıcı kararı bekliyor).

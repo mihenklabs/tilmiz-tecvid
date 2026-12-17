@@ -12,6 +12,7 @@ import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { recordingList } from "./ses-liste.mjs";
+import { FILTRE } from "./ses-filtre.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const EXT = new Set([".m4a", ".mp3", ".ogg", ".opus", ".wav", ".aac", ".webm"]);
@@ -65,7 +66,7 @@ export function buildPack(inDir, outDir, { okuyan = "", lisans = "", ffmpeg = ha
     let ext = path.extname(f).toLowerCase(), data;
     if (ffmpeg) {
       const tmp = path.join(outDir, "f", base + ".tmp.opus");
-      const r = spawnSync(process.env.FFMPEG || "ffmpeg", ["-y", "-loglevel", "error", "-i", src, "-ac", "1", "-af", "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.2,areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.3,areverse,loudnorm=I=-18:TP=-2", "-c:a", "libopus", "-b:a", "40k", tmp]);
+      const r = spawnSync(process.env.FFMPEG || "ffmpeg", ["-y", "-loglevel", "error", "-i", src, "-ac", "1", "-af", FILTRE, "-c:a", "libopus", "-b:a", "40k", tmp]);
       if (r.status !== 0) { report.uyari.push(`${f}: dönüştürülemedi (${String(r.stderr).trim().slice(0, 120)})`); continue; }
       data = fs.readFileSync(tmp); fs.rmSync(tmp); ext = ".opus";
     } else {
