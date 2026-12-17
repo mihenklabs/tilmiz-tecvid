@@ -1,6 +1,8 @@
 "use strict";
 // {{APP_NAME}}: Kur'an'ı doğru okumayı öğreten tecvid uygulaması. Veri DATA("ad") ile okunur.
 // Kurgu Tilmiz Osmanlıca'dan (Dersler · Antrenman · Gelişim, ustalık motoru, rozetler), kapsam Tilmiz'den (hatırlatmalar, sözlük).
+// Tembel veri (Mushaf): sitede ayrı dosyadan, tek dosyalık sürümde sayfaya gömülü
+async function dataLazy(id) { const U = window.__TT_LAZY; if (U && U[id]) { const r = await fetch(U[id]); if (!r.ok) throw new Error(r.status); return r.json(); } return JSON.parse(document.getElementById(id).textContent); }
 const DATA = id => { const D = window.__TT_DATA; if (D) return D[id]; return JSON.parse(document.getElementById(id).textContent); };
 // ---------- veri ----------
 const Q = DATA("quran"), KR = DATA("kurallar"), ORN = DATA("ornekler"), DRS = DATA("dersler"), VKF = DATA("vakif"), OKN = DATA("okunus"), SOZ = DATA("sozluk"), ELF = DATA("elifba");
@@ -54,7 +56,7 @@ function normalize(o) {
   const d = DEF(); o = obj(o);
   const old = (+o.v || 1) < 2;
   const set = Object.assign(d.set, obj(o.set)); set.tj = Object.assign(DEF().set.tj, obj(obj(o.set).tj));
-  const r = Object.assign(d, o, { set, streak: Object.assign(d.streak, obj(o.streak)), log: obj(o.log), les: obj(o.les), unl: obj(o.unl), pr: obj(o.pr), err: obj(o.err), rd: obj(o.rd), oku: obj(o.oku), bd: old ? {} : obj(o.bd), pf: obj(o.pf), ms: obj(o.ms), dn: +o.dn || 0 });
+  const r = Object.assign(d, o, { set, streak: Object.assign(d.streak, obj(o.streak)), log: obj(o.log), les: obj(o.les), unl: obj(o.unl), pr: obj(o.pr), err: obj(o.err), rd: obj(o.rd), oku: obj(o.oku), bd: old ? {} : obj(o.bd), pf: obj(o.pf), ms: obj(o.ms), mp: obj(o.mp), dn: +o.dn || 0 });
   if (old) { // 1. sürüm: yıldızlı tekrar ve XP kaldırıldı; geçilen dersler (8'de 6) tamamlanmış sayılır
     for (const [k, s] of Object.entries(obj(o.ls))) if (LIDX[k] !== undefined) r.les[k] = (s.b || 0) >= 6 ? { n: 1, ok: 1, at: dayStr() } : { n: 0 };
     for (const [k, m] of Object.entries(obj(o.md))) r.pr[k] = { r: m.r || 0, w: m.w || 0 };
@@ -840,12 +842,91 @@ function applyTheme() {
 }
 
 // ---------- yönlendirici ----------
-const VIEWS = { dersler: lessonsView, antrenman: trainView, gelisim: growth, ayarlar: settings, sozluk: dictView };
+// ---------- Mushaf: Kur’an’ın tamamı (Tanzil metni, Medine mushafı sayfa düzeni) ----------
+// Kaldığı sayfadan açılır; altta önceki/sonraki, Git (sayfa, sure, cüz, hizb) ve işaret düğmeleri. Kaydırarak da sayfa çevrilir.
+let MSH = null, mshErr = false;
+const arNum = n => n.toLocaleString("ar-EG");
+function mshPrep(M) {
+  M.sOf = new Uint8Array(M.text.length); M.suras.forEach(([, n, st], i) => M.sOf.fill(i + 1, st, st + n));
+  const find = (arr, x) => { let lo = 0, hi = arr.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (arr[m] <= x) lo = m; else hi = m - 1; } return lo; };
+  M.pageOf = i => find(M.page, i) + 1; M.juzOf = i => find(M.juz, i) + 1; M.qOf = i => find(M.hizbQ, i) + 1;
+  M.idx = (s, a) => M.suras[s - 1][2] + a - 1;
+  return M;
+}
+const mst = () => { if (!S.mp || !Array.isArray(S.mp.bm)) S.mp = Object.assign({ p: 1, fs: 2, bm: [] }, obj(S.mp)); return S.mp; };
+function mushafView() {
+  const st = mst();
+  if (!MSH) { app.innerHTML = `<h2>Mushaf${hdr}</h2><p class="sub" style="text-align:center;padding:40px 0">${mshErr ? "Mushaf yüklenemedi. İnternet bağlantını kontrol et." : "Mushaf açılıyor…"}</p>`; if (!mshErr) dataLazy("mushaf").then(M => { MSH = mshPrep(M); if (view === "mushaf") render(); }).catch(() => { mshErr = true; if (view === "mushaf") render(); }); return; }
+  const M = MSH, p = Math.min(604, Math.max(1, st.p)), a0 = M.page[p - 1], a1 = p < 604 ? M.page[p] : M.text.length;
+  const q = M.qOf(a0), hizb = Math.ceil(q / 4), part = (q - 1) % 4, marked = st.bm.some(b => b.p === p);
+  const sNames = [...new Set(Array.from({ length: a1 - a0 }, (_, k) => M.sOf[a0 + k]))].map(s => M.names[s - 1]).join(" · ");
+  let body = "";
+  for (let i = a0; i < a1; i++) {
+    const s = M.sOf[i], a = i - M.suras[s - 1][2] + 1, sp = TJ.splitBasmala(s, a, M.text[i]);
+    if (a === 1) body += `<div class="msura"><span class="ar" lang="ar">سُورَةُ ${M.suras[s - 1][0]}</span><small>${esc(M.names[s - 1])} · ${M.suras[s - 1][1]} ayet</small></div>${sp.b ? `<div class="mbsm ar" lang="ar">${sp.b}</div>` : ""}`;
+    body += `<span class="may" data-i="${i}">${st.tj ? ayahHtml(TJ.analyze(sp.t), clsOf(TJ.analyze(sp.t), S.set.tj)) : sp.t}</span> <span class="an">﴿${arNum(a)}﴾</span> `;
+  }
+  app.innerHTML = `<div class="mtop"><span>${esc(sNames)}</span><span>Cüz ${M.juzOf(a0)} · Hizb ${hizb}${part ? ` (${["", "¼", "½", "¾"][part]})` : ""}</span></div>
+    <section class="mpage fs${st.fs}${st.tj ? " tjon" : ""}" lang="ar" dir="rtl"><div class="ar mtext">${body}</div><div class="mno">${arNum(p)}</div></section>
+    <div class="mbar" role="toolbar" aria-label="Mushaf"><button class="btn" id="mNext" aria-label="Sonraki sayfa" ${p >= 604 ? "disabled" : ""}>‹</button><button class="btn" id="mGo">Git</button><button class="btn${marked ? " on" : ""}" id="mMark" aria-pressed="${marked}" aria-label="Bu sayfaya işaret koy">${marked ? "🔖" : "🏷️"}</button><button class="btn" id="mList" aria-label="İşaretler ve ayarlar">☰</button><button class="btn" id="mPrev" aria-label="Önceki sayfa" ${p <= 1 ? "disabled" : ""}>›</button></div>`;
+  const go = n => { st.p = Math.min(604, Math.max(1, n)); save(); render(); window.scrollTo(0, 0); };
+  $("#mNext").onclick = () => go(p + 1); $("#mPrev").onclick = () => go(p - 1);
+  $("#mMark").onclick = () => { if (marked) st.bm = st.bm.filter(b => b.p !== p); else { st.bm.unshift({ p, at: dayStr() }); toast(`🔖 ${p}. sayfaya işaret kondu`); } save(); render(); };
+  $("#mGo").onclick = () => mshGoSheet(go);
+  $("#mList").onclick = () => mshListSheet(go);
+  // kaydırarak sayfa çevirme (Arapça mushaf: sağa kaydır = sonraki sayfa)
+  const pg = app.querySelector(".mpage"); let tx = null, ty = null;
+  pg.addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  pg.addEventListener("touchend", e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null; if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) go(p + (dx > 0 ? 1 : -1)); }, { passive: true });
+}
+function sheet(title, html) {
+  const el = document.createElement("div"); el.className = "bmodal msheet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", title);
+  el.innerHTML = `<div class="bcard sheetc"><div class="sh"><b>${esc(title)}</b><button class="linkbtn" data-close aria-label="Kapat">✕</button></div>${html}</div>`;
+  document.body.appendChild(el);
+  const close = () => el.remove();
+  el.addEventListener("click", e => { if (e.target === el || e.target.closest("[data-close]")) close(); });
+  return { el, close };
+}
+let mshTab = "sure";
+function mshGoSheet(go) {
+  const M = MSH, cur = mst().p;
+  const tabs = [["sure", "Sure"], ["cuz", "Cüz"], ["hizb", "Hizb"], ["sayfa", "Sayfa"]];
+  const draw = () => {
+    let h = `<div class="pills mtabs">${tabs.map(([k, t]) => `<button data-mt="${k}" aria-pressed="${mshTab === k}">${t}</button>`).join("")}</div>`;
+    if (mshTab === "sure") h += `<input class="dq" id="mq" type="search" placeholder="Sure ara (ör. Yâsîn, 36)" autocomplete="off"><div class="mlist" id="ml">${M.names.map((n, i) => `<button data-sp="${M.pageOf(M.suras[i][2])}" data-q="${esc(trKey(n))} ${i + 1}"><b>${i + 1}</b><span>${esc(n)}</span><span class="ar" lang="ar">${M.suras[i][0]}</span><small>${M.pageOf(M.suras[i][2])}</small></button>`).join("")}</div>`;
+    if (mshTab === "cuz") h += `<div class="mgrid">${M.juz.map((x, i) => `<button data-sp="${M.pageOf(x)}"${M.juzOf(M.page[cur - 1]) === i + 1 ? ' class="on"' : ""}>${i + 1}</button>`).join("")}</div>`;
+    if (mshTab === "hizb") h += `<div class="mgrid">${Array.from({ length: 60 }, (_, i) => `<button data-sp="${M.pageOf(M.hizbQ[i * 4])}"${Math.ceil(M.qOf(M.page[cur - 1]) / 4) === i + 1 ? ' class="on"' : ""}>${i + 1}</button>`).join("")}</div>`;
+    if (mshTab === "sayfa") h += `<div class="mpgo"><input class="dq" id="mpn" type="number" inputmode="numeric" min="1" max="604" value="${cur}" aria-label="Sayfa numarası"><button class="btn primary" id="mpb">Git</button></div><p class="note mut">1–604 arası (Medine mushafı sayfa düzeni).</p>`;
+    sh.el.querySelector(".sheetc").innerHTML = `<div class="sh"><b>Git</b><button class="linkbtn" data-close aria-label="Kapat">✕</button></div>` + h;
+    sh.el.querySelectorAll("[data-mt]").forEach(b => b.onclick = () => { mshTab = b.dataset.mt; draw(); });
+    sh.el.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => { sh.close(); go(+b.dataset.sp); });
+    const mq = sh.el.querySelector("#mq"); if (mq) mq.oninput = () => { const k = trKey(mq.value.trim()); sh.el.querySelectorAll("#ml [data-q]").forEach(b => b.hidden = !!k && !b.dataset.q.includes(k)); };
+    const pb = sh.el.querySelector("#mpb"); if (pb) { const pn = sh.el.querySelector("#mpn"); pb.onclick = () => { sh.close(); go(+pn.value || 1); }; pn.onkeydown = e => { if (e.key === "Enter") pb.click(); }; }
+  };
+  const sh = sheet("Git", ""); draw();
+}
+function mshListSheet(go) {
+  const st = mst(), M = MSH;
+  const draw = () => {
+    sh.el.querySelector(".sheetc").innerHTML = `<div class="sh"><b>İşaretler</b><button class="linkbtn" data-close aria-label="Kapat">✕</button></div>
+      ${st.bm.length ? `<div class="mlist">${st.bm.map((b, k) => { const i = M.page[b.p - 1], s = M.sOf[i]; return `<div class="mbm"><button data-sp="${b.p}"><b>🔖 ${b.p}. sayfa</b><span>${esc(M.names[s - 1])} ${i - M.suras[s - 1][2] + 1}. ayet · Cüz ${M.juzOf(i)}</span></button><button class="linkbtn" data-del="${k}" aria-label="İşareti sil">✕</button></div>`; }).join("")}</div>` : `<p class="note mut">Henüz işaret yok. Sayfadayken 🏷️ düğmesine dokun.</p>`}
+      <div class="sh"><b>Görünüm</b></div>
+      <div class="pills"><button data-fs="-1" aria-label="Yazıyı küçült">A−</button><button data-fs="1" aria-label="Yazıyı büyüt">A+</button><button data-tjm aria-pressed="${!!st.tj}">Tecvid renkleri</button></div>
+      <p class="note mut">Metin: Tanzil (tanzil.net), değiştirilmeden. Renkler yalnızca Fâtiha ve Amme cüzünde gözden geçirildi; diğer surelerde yanılabilir.</p>`;
+    sh.el.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => { sh.close(); go(+b.dataset.sp); });
+    sh.el.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { st.bm.splice(+b.dataset.del, 1); save(); draw(); render(); });
+    sh.el.querySelectorAll("[data-fs]").forEach(b => b.onclick = () => { st.fs = Math.min(4, Math.max(1, st.fs + +b.dataset.fs)); save(); render(); });
+    sh.el.querySelector("[data-tjm]").onclick = () => { st.tj = !st.tj; save(); draw(); render(); };
+  };
+  const sh = sheet("İşaretler", ""); draw();
+}
+const VIEWS = { dersler: lessonsView, antrenman: trainView, mushaf: mushafView, gelisim: growth, ayarlar: settings, sozluk: dictView };
 function render() { VIEWS[view](); }
 function nav(t) { if (location.hash !== "#" + t) location.hash = "#" + t; route(); }
 function route() {
   const h = location.hash.slice(1); view = VIEWS[h] ? h : "dersler";
-  if (gq && gq.v !== view && ["dersler", "antrenman", "gelisim"].includes(view)) gq = null; // yarım soru başka sekmede görünmesin
+  if (gq && gq.v !== view && ["dersler", "antrenman", "mushaf", "gelisim"].includes(view)) gq = null;
+  document.querySelectorAll(".msheet").forEach(x => x.remove()); // yarım soru başka sekmede görünmesin
   if (playing && !(view === "antrenman" && av.mode === "read")) stopPlay();
   closeBubble();
   document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.v === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });

@@ -46,7 +46,7 @@ Geliştirici Mihenk Labs. Lisans GPL-3.0-or-later. Şifre ya da anahtarlar asla 
 
 ### Özellikler: 2. düzenleme (10 Aralık 2026, kullanıcı geri bildirimi; jsdom testleriyle denendi)
 Kurgu Tilmiz Osmanlıca'dan (sadelik), kapsam Tilmiz'den (hatırlatmalar, sözlük). Hedef **doğru okumak**; kural adı ezberletilmez.
-- **3 sekme: Dersler · Antrenman · Gelişim**; üstte kâmus (tecvid sözlüğü) ve ⚙. Çalış sekmesi, yıldızlı aralıklı tekrar, XP ve günlük plan kaldırıldı.
+- **3 sekme: Dersler · Antrenman · Gelişim (17 Aralık: Dersler · Pratik · Mushaf · Gelişim)**; üstte kâmus (tecvid sözlüğü) ve ⚙. Çalış sekmesi, yıldızlı aralıklı tekrar, XP ve günlük plan kaldırıldı.
 - **Açılış**: “Kur’an’ı harekeli okuyabiliyor musun?”; hayırsa Tilmiz’in Elifbâ bölümüne bağlantı ya da “Yine de başla”.
 - **Dersler** (5 bölüm, 21 ders): Harflerin okunuşu (boğaz harfleri; ق/ك, peltek ve ıslıklı; kalın-ince; dudak ve ğunne), Nûn ve mîm, Uzatmalar,
   Kalkale-kalın/ince okuma, Durma ve başlama. Kuram (sıfat adları, lahn türleri, mahreç numaraları, vakıf türü adları) çıkarıldı.
@@ -107,6 +107,9 @@ Kurgu Tilmiz Osmanlıca'dan (sadelik), kapsam Tilmiz'den (hatırlatmalar, sözl�
   Bölüm yüzdesi = dersleri bitirmek %50 + pratik ustalığı %50 (`secPct`). **Antrenman → Pratik**: her bölümün ayrı pratiği, Kur’an’dan oku
   (eski renkli okuma; kelimeye dokununca altında baloncuk, en üstte Dinle), Kuralı bul, Durak işaretleri. Ayeti oku ve karışık okuma kaldırıldı.
 - Dersler: bölümler dokununca açılır (çubuk/sayı yok). Gelişim: takvim, dersler, ilerleme tablosu, rozetler (hepsi açılır). Sözlük düğmesinde 📖.
+- **Mushaf sekmesi** (4. sekme): Kur’an’ın tamamı (`data/mushaf.json`: Tanzil metni + Tanzil üstverisi sayfa/cüz/hizb, `kaynak/tanzil-meta/quran-data.xml`,
+  `node tools/mushaf-import.mjs`); tembel yüklenir (`DATA_LAZY`, sitede ayrı dosya). Kaldığı sayfa `S.mp.p`, işaretler `S.mp.bm`, yazı boyu, isteğe bağlı tecvid renkleri.
+  Altta ‹ Git 🏷️ ☰ › (Git: sure/cüz/hizb/sayfa); kaydırarak sayfa çevrilir (sağa = sonraki).
 - **Kelime sesleri**: `tools/ses-kelime.mjs liste` (derslerdeki kelimeler, `kelime:S:A:i-j`) → `tools/ses-kelime.py` (Whisper small, Tilmiz'in
   .venv-tts ortamı) → `ham/kelime-zaman.json` → `node tools/ses-kontrol.mjs <ham> --kelime` (kulakla düzelt; parça sunucuda ffmpeg ile kesilir,
   VBR MP3'te tarayıcı saniyeyi yanlış bulduğu için) → `--uygula <ham>/kelime` → `ses-paketi.mjs ayet,kelime,kayit` (klasörler virgülle).

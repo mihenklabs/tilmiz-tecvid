@@ -13,6 +13,7 @@ const hash = s => crypto.createHash("sha256").update(s).digest("hex").slice(0, 1
 const cfg = JSON.parse(read("app.config.json"));
 const pkgVersion = JSON.parse(read("package.json")).version;
 export const DATA_ORDER = ["quran", "kurallar", "ornekler", "dersler", "vakif", "okunus", "sozluk", "elifba"];
+export const DATA_LAZY = ["mushaf"]; // Mushaf sekmesi açılınca yüklenir (Kur’an’ın tamamı)
 // src/tecvid.js (çözümleyici) ve src/ses.js (ses paketi) uygulamadan önce eklenir
 const MODS = ["tecvid", "ses", "notify", "nudge", "app"];
 
@@ -21,7 +22,7 @@ export function loadParts() {
   const css = read("src/style.css");
   const js = MODS.map(m => read(`src/${m}.js`)).join("\n");
   const data = {};
-  for (const k of DATA_ORDER) data[k] = JSON.stringify(JSON.parse(read("data/" + k + ".json")));
+  for (const k of [...DATA_ORDER, ...DATA_LAZY]) data[k] = JSON.stringify(JSON.parse(read("data/" + k + ".json")));
   const fontCss = fs.existsSync(r("src/fonts/fonts.css")) ? read("src/fonts/fonts.css") : "";
   return { tpl, css, js, data, fontCss };
 }
@@ -35,7 +36,7 @@ export function buildStandalone(p = loadParts()) {
   // yazı tipleri data: adresiyle gömülür (üçüncü taraf isteği yok)
   const fonts = p.fontCss.replace(/url\(fonts\/([^)]+)\)/g, (m, f) => `url(data:font/woff2;base64,${fs.readFileSync(r("src/fonts/" + f)).toString("base64")})`);
   const head = `<style>\n${fonts}${p.css}</style>\n`;
-  const dataTags = DATA_ORDER.map(k => `<script type="application/json" id="${k}">${safe(p.data[k])}</script>\n`).join("");
+  const dataTags = [...DATA_ORDER, ...DATA_LAZY].map(k => `<script type="application/json" id="${k}">${safe(p.data[k])}</script>\n`).join("");
   return names(fill(p.tpl, head, dataTags + `<script>\n${p.js}</script>\n`));
 }
 
@@ -46,6 +47,7 @@ export function buildSite(out = r("dist/site"), p = loadParts()) {
   const emit = (rel, content) => { rel = rel.replace(/\\/g, "/"); const f = path.join(out, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, content); files.push(rel); return rel; };
   const dataUrls = {};
   for (const k of DATA_ORDER) dataUrls[k] = emit(`data/${k}.${hash(p.data[k])}.json`, p.data[k]);
+  const lazyUrls = {}; for (const k of DATA_LAZY) lazyUrls[k] = emit(`data/${k}.${hash(p.data[k])}.json`, p.data[k]);
   const jsName = emit(`app.${hash(p.js + pkgVersion)}.js`, names(p.js));
   if (p.fontCss) for (const f of fs.readdirSync(r("src/fonts"))) if (/\.(woff2|txt)$/.test(f)) emit("fonts/" + f, fs.readFileSync(r("src/fonts/" + f)));
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
@@ -60,7 +62,7 @@ export function buildSite(out = r("dist/site"), p = loadParts()) {
   emit("LICENSE-quran.md", names(read("data/LICENSE-quran.md")));
   const boot = `<script>
 (function () {
-  var U = ${JSON.stringify(dataUrls)}, D = window.__TT_DATA = {};
+  var U = ${JSON.stringify(dataUrls)}, D = window.__TT_DATA = {}; window.__TT_LAZY = ${JSON.stringify(lazyUrls)};
   Promise.all(Object.keys(U).map(function (k) { return fetch(U[k]).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) { D[k] = j; }); }))
     .then(function () { var s = document.createElement("script"); s.src = ${JSON.stringify(jsName)}; document.body.appendChild(s); })
     .catch(function () { var a = document.getElementById("app"); if (a) a.innerHTML = '<p class="sub" style="padding-top:40px;text-align:center">Veriler yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.</p>'; });

@@ -57,6 +57,8 @@ const SCREENS = [
   ["Pratik", go("antrenman")],
   ["Kur’an’dan oku: sureler", go("antrenman", `av = { mode: "suras" }; render();`)],
   ["Kur’an’dan oku", go("antrenman", `av = { mode: "read", s: 98 }; render(); document.querySelector("[data-w]").click();`)],
+  ["Mushaf", go("mushaf", `for (let i = 0; i < 50 && !document.querySelector(".mpage"); i++) await new Promise(r => setTimeout(r, 100)); S.mp.p = 440; render();`)],
+  ["Mushaf: Git", go("mushaf", `for (let i = 0; i < 50 && !document.querySelector(".mpage"); i++) await new Promise(r => setTimeout(r, 100)); document.querySelector("#mGo").click();`)],
   ["Gelişim", go("gelisim")],
   ["Gelişim: bölümler açık", go("gelisim", `document.querySelectorAll("details.fold").forEach(d => d.open = true);`)],
   ["Dersler: bölümler açık", go("dersler", `document.querySelectorAll("details.fold").forEach(d => d.open = true);`)],

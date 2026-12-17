@@ -24,7 +24,7 @@ test("ilk açılış: hoş geldin sorusu; Evet ilk tecvid dersine, Henüz değil
   const b = openApp(); b.click("#wYes"); await tick();
   assert.equal(b.ev("LES[lv.k].id"), "h1"); assert.equal(b.ev("LES[nextLesson()].id"), "h1"); b.close();
   for (const t of ["dersler", "antrenman", "gelisim", "ayarlar", "sozluk"]) { a.go(t); assert.ok(a.text().length > 40, t); }
-  assert.equal(a.$$("nav.tabs a").length, 3);
+  assert.equal(a.$$("nav.tabs a").length, 4);
   assert.deepEqual(a.errors, []);
   a.close();
 });
@@ -231,5 +231,21 @@ test("ayette bul: ayetin tamamı gösterilir, doğru kelimeler o ayetteki bütü
   assert.ok(a.$(".twd.ans"));
   const k = a.ev("bulKuralQ('ihfa')");
   assert.match(k.q, /İhfâ hangi kelimede/);
+  a.close();
+});
+
+test("Mushaf: Kur’an’ın tamamı, kaldığı sayfadan açılır; sayfa, sure ve cüz geçişi; işaret", async () => {
+  const a = openApp({ state: st({ mp: { p: 440 } }), hash: "mushaf" });
+  for (let i = 0; i < 40 && !a.$(".mpage"); i++) await tick();
+  assert.match(a.$(".mtop").textContent, /Yâsîn/);
+  assert.match(a.$(".mtop").textContent, /Cüz 22/);
+  a.click("#mNext"); assert.equal(a.ev("S.mp.p"), 441);
+  a.click("#mMark"); assert.equal(a.ev("S.mp.bm[0].p"), 441);
+  a.click("#mGo"); a.click('[data-mt="cuz"]'); a.click(a.$$(".msheet [data-sp]")[29]);
+  assert.equal(a.ev("S.mp.p"), 582); // 30. cüz Nebe’ ile başlar
+  assert.match(a.$(".mtext").textContent, /Nebe/);
+  a.ev("S.mp.p = 1; render()"); assert.match(a.$(".mtop").textContent, /Fâtiha/);
+  assert.equal(a.ev("MSH.text.length"), 6236);
+  assert.deepEqual(a.errors, []);
   a.close();
 });

@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np, scipy.io.wavfile, scipy.signal
 from transformers import pipeline
 
-ham = Path(sys.argv[1]); L = json.loads((ham / "kelime-liste.json").read_text(encoding="utf-8"))
+ham = Path(sys.argv[1]); ONLY_BAD = "--supheli" in sys.argv; L = json.loads((ham / "kelime-liste.json").read_text(encoding="utf-8"))
 zf = ham / "kelime-zaman.json"; Z = json.loads(zf.read_text(encoding="utf-8")) if zf.exists() else {}
 def norm(s):
     s = re.sub(r"[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]", "", s)
@@ -25,6 +25,8 @@ by = {}
 for it in L: by.setdefault(it["ref"], []).append(it)
 for ref, items in by.items():
     if all(Z.get(i["key"], {}).get("ok") for i in items): continue
+    bad = lambda i: i["key"] not in Z or Z[i["key"]]["guven"] < 0.5 or Z[i["key"]]["end"] - Z[i["key"]]["start"] < 0.3
+    if ONLY_BAD and not any(bad(i) for i in items): continue
     s, a = map(int, ref.split(":")); f = ham / "ayet" / f"ayet_{s:03d}_{a:03d}.wav"
     if not f.exists(): print("yok", f); continue
     sr, x = load(f); dur = len(x) / sr
@@ -45,12 +47,24 @@ for ref, items in by.items():
     for w in tw:
         ts = [tmap[pos + k] for k in range(len(w)) if tmap[pos + k]]; cov = len(ts) / max(1, len(w))
         wt.append((ts[0][0], ts[-1][1], cov) if ts else (None, None, 0)); pos += len(w)
-    # eşleşmeyen kelimeler: komşulardan doğrusal ara değer
-    for i, (t0, t1, c) in enumerate(wt):
-        if t0 is None:
-            prev = next((wt[j][1] for j in range(i - 1, -1, -1) if wt[j][1] is not None), 0.0)
-            nxt = next((wt[j][0] for j in range(i + 1, len(wt)) if wt[j][0] is not None), dur)
-            wt[i] = (prev, nxt, 0)
+    # eşleşmeyen kelimeler: aradaki boşluğa harf sayısıyla paylaştır; boşluk çok darsa (Whisper kelimeyi atladı) ayetin
+    # tamamında harf payına göre tahmin et (sesli kısım: baştaki ve sondaki sessizlik hariç)
+    nz = np.nonzero(np.abs(x) > 0.02)[0]; v0, v1 = (nz[0] / sr, nz[-1] / sr) if len(nz) else (0.0, dur)
+    lens = [max(1, len(w)) for w in tw]; tot = sum(lens); cum = np.cumsum([0] + lens)
+    glob = lambda i: (v0 + (v1 - v0) * cum[i] / tot, v0 + (v1 - v0) * cum[i + 1] / tot)
+    i = 0
+    while i < len(wt):
+        if wt[i][0] is not None and wt[i][1] - wt[i][0] >= 0.12: i += 1; continue
+        j = i
+        while j < len(wt) and (wt[j][0] is None or wt[j][1] - wt[j][0] < 0.12): j += 1
+        tA = next((wt[k][1] for k in range(i - 1, -1, -1) if wt[k][1] is not None), v0); tB = wt[j][0] if j < len(wt) else v1
+        n = sum(lens[i:j])
+        if tB - tA >= 0.09 * n:
+            t = tA
+            for k in range(i, j): d = (tB - tA) * lens[k] / n; wt[k] = (t, t + d, 0); t += d
+        else:
+            for k in range(i, j): wt[k] = (*glob(k), 0)
+        i = j
     for it in items:
         if Z.get(it["key"], {}).get("ok"): continue
         t0, t1 = wt[it["a"]][0], wt[it["b"]][1]; cov = min(c for _, _, c in wt[it["a"]:it["b"] + 1])

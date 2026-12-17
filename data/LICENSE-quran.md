@@ -13,4 +13,7 @@ Bu dosya **GPL kapsamında değildir**. Uygulamanın geri kalanıyla yalnızca b
   ilk ayetinin başına besmeleyi ekler; uygulama besmeleyi yalnızca gösterirken ayrı satıra alır, metni değiştirmez.
 
 Düzeltme gerekirse metni elle değiştirmeyin; Tanzil'in güncel sürümünü indirip `node tools/quran-import.mjs <dosya>` çalıştırın.
+**Mushaf sekmesi:** Kur’an’ın tamamı aynı Tanzil metninden (6236 ayet, değiştirilmeden; `data/mushaf.json`, `tools/mushaf-import.mjs`).
+Sayfa, cüz ve hizb bölümleri: Tanzil Quran Metadata 1.0 (tanzil.net), CC BY 3.0.
+
 Tecvid renklendirmesi ve ders metinleri {{APP_NAME}}'in kendi içeriğidir (GPL-3.0-or-later).
