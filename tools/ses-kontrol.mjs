@@ -86,7 +86,7 @@ function save(it) { fetch("/kaydet", { method: "POST", body: JSON.stringify({ ke
 function sum() { document.getElementById("sum").textContent = items.filter(x => x.ok).length + " / " + items.length + " onaylı"; }
 const f = x => x.toFixed(2);
 function render() {
-  const only = (new URLSearchParams(location.search).get("ref") || "").split(",").filter(Boolean), yeni = new URLSearchParams(location.search).has("yeni");
+  const only = (new URLSearchParams(location.search).get("ref") || "").split(",").filter(Boolean), qs = new URLSearchParams(location.search), yeni = qs.has("yeni") || (!qs.has("hepsi") && items.some(x => !x.el)); /* dinlenmemiş varsa yalnızca onlar; ?hepsi=1 hepsini gösterir */
   document.getElementById("list").innerHTML = items.map((it, i) => (only.length && !only.includes(it.ref) && !only.includes(it.key)) || (yeni && it.el) ? "" : \`<div class="it \${it.ok ? "ok" : ""}" id="i\${i}"><b>\${it.name}</b> <span class="mut">\${it.oto ? "otomatik oran " + it.oto.oran + (it.oto.suphe ? ' · <span class="warn">şüpheli</span>' : "") : ""}</span>
   <div class="ar">\${it.t}</div>\${it.sub ? '<div class="ar sub">' + it.sub + '</div>' : ""}
   <div class="row"><button class="p" data-a="play" data-i="\${i}">▶ Dinle</button><button data-a="head" data-i="\${i}">Başın çevresi</button><button data-a="tail" data-i="\${i}">Sonun çevresi</button><button data-a="stop">■</button></div>
