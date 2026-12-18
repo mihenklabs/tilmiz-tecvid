@@ -40,7 +40,7 @@ const BSM = Q.s[1][0];
 const text = ref => { const [s, a] = ref.split(":").map(Number); const t = (Q.s[s] && Q.s[s][a - 1]) || Q.x[ref] || ""; return a === 1 && s !== 1 && t.startsWith(BSM) ? t.slice(BSM.length).trim() : t; }; // besmele ayrı birim
 let items = opt.kelime
   // Kelime kipi (--kelime): tools/ses-kelime.py'nin Whisper zamanları; ses kaynağı ayet kaydı (ham/ayet), kararlar kelime-zaman.json'a
-  ? Object.entries(K).map(([key, z]) => { const [s, a] = z.ref.split(":").map(Number); return { key, ref: z.ref, s, a, t: z.t, sub: text(z.ref), name: (Q.names[s] || "Sure " + s) + " " + a, start: z.start, end: z.end, src: path.join(ham, "ayet", `ayet_${p3(s)}_${p3(a)}.wav`), oto: { oran: z.guven, suphe: z.guven < 0.8 }, ok: !!z.ok, not: z.not || "" }; }).sort((x, y) => (x.oto.oran - y.oto.oran) || x.s - y.s || x.a - y.a) // güveni düşük olanlar önce
+  ? Object.entries(K).map(([key, z]) => { const [s, a] = z.ref.split(":").map(Number); return { key, ref: z.ref, s, a, t: z.t, sub: text(z.ref), name: (Q.names[s] || "Sure " + s) + " " + a, start: z.start, end: z.end, src: path.join(ham, "ayet", `ayet_${p3(s)}_${p3(a)}.wav`), oto: { oran: z.guven, suphe: z.guven < 0.8 }, ok: !!z.ok, el: !!z.el, not: z.not || "" }; }).sort((x, y) => (x.oto.oran - y.oto.oran) || x.s - y.s || x.a - y.a) // güveni düşük olanlar önce
   : [...new Set(want)].map(ref => {
   const [s, a] = ref.split(":").map(Number), r = rapor.find(x => x.s === s), b = r && r.birimler.find(x => x.key === `ayet_${p3(s)}_${p3(a)}`);
   const k = K[ref] || {};
@@ -50,7 +50,7 @@ items.forEach((it, i) => it.id = i);
 
 if (opt.uygula && opt.kelime) {
   const FF = process.env.FFMPEG || "ffmpeg"; fs.mkdirSync(opt.uygula, { recursive: true }); let n = 0;
-  for (const it of items) { if (it.end <= it.start + 0.1) continue; const r = spawnSync(FF, ["-hide_banner", "-loglevel", "error", "-y", "-ss", String(it.start), "-to", String(it.end), "-i", it.src, "-ac", "1", "-ar", "48000", path.join(opt.uygula, K[it.key].f + ".wav")]); if (r.status === 0) n++; }
+  for (const it of items) { if (it.end <= it.start + 0.1 || !K[it.key].el) continue; /* yalnızca kullanıcının dinlediği kelimeler */ const r = spawnSync(FF, ["-hide_banner", "-loglevel", "error", "-y", "-ss", String(it.start), "-to", String(it.end), "-i", it.src, "-ac", "1", "-ar", "48000", path.join(opt.uygula, K[it.key].f + ".wav")]); if (r.status === 0) n++; }
   console.log(`${n} kelime kesildi → ${opt.uygula} (hiç dokunulmayan: ${items.filter(x => !K[x.key].el).length})`); process.exit(0);
 }
 if (opt.uygula) {
@@ -86,8 +86,8 @@ function save(it) { fetch("/kaydet", { method: "POST", body: JSON.stringify({ ke
 function sum() { document.getElementById("sum").textContent = items.filter(x => x.ok).length + " / " + items.length + " onaylı"; }
 const f = x => x.toFixed(2);
 function render() {
-  const only = (new URLSearchParams(location.search).get("ref") || "").split(",").filter(Boolean);
-  document.getElementById("list").innerHTML = items.map((it, i) => only.length && !only.includes(it.ref) && !only.includes(it.key) ? "" : \`<div class="it \${it.ok ? "ok" : ""}" id="i\${i}"><b>\${it.name}</b> <span class="mut">\${it.oto ? "otomatik oran " + it.oto.oran + (it.oto.suphe ? ' · <span class="warn">şüpheli</span>' : "") : ""}</span>
+  const only = (new URLSearchParams(location.search).get("ref") || "").split(",").filter(Boolean), yeni = new URLSearchParams(location.search).has("yeni");
+  document.getElementById("list").innerHTML = items.map((it, i) => (only.length && !only.includes(it.ref) && !only.includes(it.key)) || (yeni && it.el) ? "" : \`<div class="it \${it.ok ? "ok" : ""}" id="i\${i}"><b>\${it.name}</b> <span class="mut">\${it.oto ? "otomatik oran " + it.oto.oran + (it.oto.suphe ? ' · <span class="warn">şüpheli</span>' : "") : ""}</span>
   <div class="ar">\${it.t}</div>\${it.sub ? '<div class="ar sub">' + it.sub + '</div>' : ""}
   <div class="row"><button class="p" data-a="play" data-i="\${i}">▶ Dinle</button><button data-a="head" data-i="\${i}">Başın çevresi</button><button data-a="tail" data-i="\${i}">Sonun çevresi</button><button data-a="stop">■</button></div>
   <div class="row">Baş: <button data-a="s" data-d="-30" data-i="\${i}">−30</button><button data-a="s" data-d="-5" data-i="\${i}">−5</button><button data-a="s" data-d="-0.5" data-i="\${i}">−0,5</button><button data-a="s" data-d="-0.1" data-i="\${i}">−0,1</button><span class="t">\${f(it.start)}</span><button data-a="s" data-d="0.1" data-i="\${i}">+0,1</button><button data-a="s" data-d="0.5" data-i="\${i}">+0,5</button><button data-a="s" data-d="5" data-i="\${i}">+5</button><button data-a="s" data-d="30" data-i="\${i}">+30</button>
