@@ -86,9 +86,9 @@ const CHECK = String.raw`(() => {
   for (const el of document.querySelectorAll("#app button, #app a[href], #app summary, #app [role=button], #app input, #app select, nav.tabs a")) {
     if (!vis(el) || el.disabled) continue;
     const r = el.getBoundingClientRect();
-    const main = el.matches(".btn, nav.tabs a, .opts button, .hub");
+    const main = el.matches(".btn, nav.tabs a, .opts button, .hub, .linkbtn, .ib, details.fold > summary") // A5: sık kullanılan düğmeler ≥44 px;
     if (main && r.height < 43.5) add("dokunma", name(el) + " yüksekliği " + Math.round(r.height) + " px (≥44)");
-    else if (!main && (r.height < 23.5 || r.width < 23.5) && !el.closest("p, li, .note, .sub") ) add("dokunma", name(el) + " " + Math.round(r.width) + "×" + Math.round(r.height) + " px (≥24)");
+    else if (!main && (r.height < 23.5 || r.width < 23.5) && !el.closest("p, li, .note, .sub, .ay")  /* satır içi ayet kelimeleri metin gibidir */ ) add("dokunma", name(el) + " " + Math.round(r.width) + "×" + Math.round(r.height) + " px (≥24)");
   }
   const lum = c => { const m = c.match(/[\d.]+/g); if (!m) return null; const unit = /^color\(/.test(c) ? 1 : 255; const [r, g, b] = m.slice(0, 3).map(v => { v = v / unit; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const alpha = c => { const a = c.match(/\/\s*([\d.]+)\s*\)$/) || c.match(/^rgba\([^)]*,\s*([\d.]+)\)$/); return a ? +a[1] : 1; };

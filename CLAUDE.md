@@ -116,6 +116,20 @@ Kurgu Tilmiz Osmanlıca'dan (sadelik), kapsam Tilmiz'den (hatırlatmalar, sözl�
   VBR MP3'te tarayıcı saniyeyi yanlış bulduğu için); önizleme paketteki işlemin aynısı (`tools/ses-filtre.mjs`: sessizlik kırpma + loudnorm), VBR MP3 kaynaklar
   bir kez `ham/wav/SSS.wav`'a çözülür (Tilmiz'in yöntemi). Ölçüldü: önizleme = paket (süre birebir, benzerlik ≥0,99) → `--uygula <ham>/kelime` → `ses-paketi.mjs ayet,kelime,kayit` (klasörler virgülle).
 
+### Yayın öncesi 1. aşama (20 Aralık 2026, Proje Yöneticisi iş listesi D:\Claude\gorevler-tilmiz-2026-12-19.md)
+- **Soru yazma kuralları** (bütün soru türleri): işaretli soruda işaret gerçekten çizilir (`hlHtml` → `.hl`); şıklarda eş anlamlı, birbirini kapsayan
+  ya da ikisi de doğru sayılabilecek şık olmaz: `CLASH` listesi (`opts4` uygular; kezâlik başka işaretin yanlış şıkkı olmaz, ârız/lîn ve
+  “2 hareke”/“durunca 2-4-6” birlikte çıkmaz, Türkiye’de “Durmak gerekir”/“Dur”…). Yeni soru türü yazarken CLASH’e ekle; test bütün bankayı tarar.
+- Kayıt güvenliği (Osmanlıca’dan): okunamayan kayıt `-okunamadi-<zaman>` anahtarına taşınır; K1 kalıcı “Yeniden dene” uyarısı; `storage.persist`;
+  Ayarlar’da kayıt ve köken boyutu. Android yedeği: `natBackup` kaydı gzip’leyip (`gzPack`, Tilmiz’den) PlanBridge ile SharedPreferences’a yazar;
+  yerel kayıt boşsa (yeni köken, silinmiş veri) kendiliğinden geri yüklenir. **Yeni AAB gerekir** (caps backup:1).
+- Basılı tutarak sıfırlama (`holdButton`), Diğer uygulamalarda simge, O7 izin yolu (`notifPath`), A5 ekran testi linkbtn/ib/fold da ≥44 px.
+- T1 ses paketi kaldığı yerden iner (önbellekteki dosya atlanır, 4 paralel, eskiler sonra silinir; `S.sesP` → “x/y hazır · Devam et”);
+  T2 kayıt çalınamazsa uyarı (`SES.onfail`); T3 Kur’an’dan oku baloncuğunda her kural kendi harfi altı çizili kelimeyle; T4 yarım ders
+  (`S.q`, ekrandaki soru dahil) yenilenince aynı soruya döner; T5 kelimeler klavyeyle (Enter/Escape); T6 baloncuk sığar, yeniden konumlanır.
+- Soru metni artık kartın üstünde okunaklı başlık (eskiden 12 px etiket ayetin üstüne taşıyordu); sözlük düğmesinde yalnız 📖.
+- ElevenLabs denemesi: `tools/tts-elifba.mjs` (Elifbâ harf adı ve hece; anahtar yalnızca ortam değişkeninden; `--hiz 0.75`).
+
 ## Sıradaki iş
 **`YAPILACAKLAR.md`**: 2. düzenleme 10 Aralık 2026'da yapıldı; kalanlar orada “Kalanlar” başlığında (ses izni kullanıcı kararı bekliyor).
 

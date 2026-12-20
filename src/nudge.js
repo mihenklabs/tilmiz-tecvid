@@ -67,7 +67,7 @@ function promoCardOn() {
   if (ap.d !== dayStr()) { ap.done = 1; save(); return false; } // tek sefer
   return true;
 }
-const appLinks = () => `<div class="apps">${APPS.map(a => `<a class="app" href="${a.url}" target="_blank" rel="noopener" style="--ac:${a.color}"><span class="ai" lang="ar">${a.ar}</span><span><b>${esc(a.name)}</b><small>${esc(a.tagline)}</small></span></a>`).join("")}</div>`;
+const appLinks = () => `<div class="apps">${APPS.map(a => `<a class="app" href="${a.url}" target="_blank" rel="noopener" style="--ac:${a.color}"><span class="ai" lang="ar">${a.icon ? `<img src="${a.icon}" alt="" loading="lazy" width="48" height="48" onerror="this.parentNode.classList.add('noimg');this.remove()">` : ""}<span class="aa">${a.ar}</span></span><span><b>${esc(a.name)}</b><small>${esc(a.tagline)}</small></span></a>`).join("")}</div>`;
 function appsBox() {
   if (IN_CLAUDE || !APPS.length) return "";
   return `<div class="set"><h3>Diğer Tilmiz uygulamaları</h3><p>Aynı ailenin ücretsiz ve reklamsız uygulamaları.</p>${appLinks()}</div>`;
@@ -79,7 +79,7 @@ function nudgeCard() {
   if (notifCardOn()) {
     const den = notifState() === "denied";
     return `<section class="nudge" id="nqCard"><b>🔔 Hatırlatmaları aç</b>
-    <p>${den ? "Bildirimler kapalı. Telefonun Ayarlar → Uygulamalar → {{APP_NAME}} → Bildirimler bölümünden izin verirsen hatırlatmalar gelir." : "Genelde çalıştığın saatten biraz önce günde en çok bir kısa hatırlatma gönderelim; serin bozulmasın, okuman ilerlesin. Telefon izin isteyecek: “İzin ver”i seç."}</p>
+    <p>${den ? notifPath() + " Sonra hatırlatmalar gelir." : "Genelde çalıştığın saatten biraz önce günde en çok bir kısa hatırlatma gönderelim; serin bozulmasın, okuman ilerlesin. Telefon izin isteyecek: “İzin ver”i seç."}</p>
     <div class="row">${den ? `<button class="btn" id="nqLater">Tamam</button>` : `<button class="btn primary" id="nqGo">İzin ver</button><button class="btn" id="nqLater">Sonra</button>`}</div>
     <div class="links"><button class="linkbtn" id="nqOff">Bir daha gösterme</button></div></section>`;
   }

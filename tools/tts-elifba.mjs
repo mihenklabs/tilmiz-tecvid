@@ -17,6 +17,8 @@ const API = "https://api.elevenlabs.io/v1";
 const MODEL = "eleven_multilingual_v2";
 const KEY = process.env.ELEVENLABS_API_KEY || "";
 const OUT = process.env.EL_OUT || "D:/Claude/tmp/el-elifba";
+// Konuşma hızı (ElevenLabs voice_settings.speed, 0,7–1,2): kullanıcı 1,0’ı hızlı buldu (20 Ara) → --hiz 0.75 gibi
+const hi = process.argv.indexOf("--hiz"), SPEED = hi > 0 ? +process.argv[hi + 1] : 1;
 const HAM = "D:/Tilmiz/tilmiz-tecvid-ses-ham";
 const ELF = JSON.parse(fs.readFileSync(path.join(root, "data/elifba.json"), "utf8"));
 const chars = s => [...s].length;
@@ -43,7 +45,7 @@ async function api(p, opt = {}) {
 }
 async function tts(voice, text, f) {
   if (fs.existsSync(f)) return;
-  const r = await api(`/text-to-speech/${voice}?output_format=mp3_44100_128`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, model_id: MODEL, language_code: "ar" }) });
+  const r = await api(`/text-to-speech/${voice}?output_format=mp3_44100_128`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, model_id: MODEL, language_code: "ar", ...(SPEED !== 1 ? { voice_settings: { speed: SPEED } } : {}) }) });
   fs.writeFileSync(f, Buffer.from(await r.arrayBuffer()));
 }
 
@@ -78,7 +80,7 @@ if (cmd === "liste") {
   for (const r of rows) for (const v of r.v) { v.f = `o${String(++k).padStart(2, "0")}.mp3`; used += chars(v[1]); await tts(voice, v[1], path.join(OUT, v.f)); }
   const td = r => `<tr><td class="ar">${r.ar}</td>${r.v.map(v => `<td><div class="mut">${v[0]} · <span class="ar2">${v[1]}</span></div><audio controls preload="none" src="${v.f}"></audio></td>`).join("")}</tr>`;
   fs.writeFileSync(path.join(OUT, "index.html"), `<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><title>ElevenLabs Elifbâ örneği</title><style>body{font-family:system-ui;max-width:1100px;margin:16px auto;padding:0 10px}td{padding:6px;border-bottom:1px solid #ddd;vertical-align:top}.ar{font-size:2em;font-family:Amiri,serif}.ar2{font-family:Amiri,serif;font-size:1.2em}.mut{color:#5E6870;font-size:.85em}audio{width:200px}</style>
-<h2>ElevenLabs Elifbâ örneği (Mazen, ${MODEL})</h2><p>Her satırda aynı harf ya da hece farklı yazımlarla okutuldu. Hangisi doğru ve düzgün? “Üç kez” biçiminde ortadaki hece kesilip kullanılır.</p>
+<h2>ElevenLabs Elifbâ örneği (Mazen, ${MODEL}, hız ${SPEED})</h2><p>Her satırda aynı harf ya da hece farklı yazımlarla okutuldu. Hangisi doğru ve düzgün? “Üç kez” biçiminde ortadaki hece kesilip kullanılır.</p>
 <h3>Harf adları</h3><table>${rows.filter(r => r.g === "Harf adı").map(td).join("")}</table><h3>Heceler</h3><table>${rows.filter(r => r.g === "Hece").map(td).join("")}</table></html>`);
   console.log(`${k} kayıt → ${OUT} (yaklaşık ${used} karakter)`);
 }

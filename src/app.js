@@ -66,8 +66,37 @@ function normalize(o) {
   r.v = 2; return r;
 }
 let S = DEF();
-try { const raw = localStorage.getItem(KEY); if (raw) S = normalize(JSON.parse(raw)); } catch (e) {}
-function save() { S.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+let loadErr = "";
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) try { S = normalize(JSON.parse(raw)); } catch (e) {
+    // Okunamayan kayıt silinmez: ayrı bir anahtara taşınır, uygulama boş kayıtla açılır ve kullanıcıya söylenir
+    try { localStorage.setItem(KEY + "-okunamadi-" + Date.now(), raw); } catch (x) {}
+    loadErr = "Önceki kayıt okunamadı; silinmedi, ayrı saklandı. Yedek dosyan varsa Ayarlar → Geri yükle.";
+  }
+} catch (e) {}
+// Ortak köken tarayıcı depolamasını Tilmiz uygulamaları paylaşır; tarayıcıdan kalıcı depolama istenir
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+// Kayıt boyutu (karakter): Ayarlar'da gösterilir; kökenin bütün localStorage'ı da ölçülür (K1, ortak kota)
+const saveSize = () => { try { return (localStorage.getItem(KEY) || "").length; } catch (e) { return 0; } };
+function originSize() { let n = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); n += k.length + (localStorage.getItem(k) || "").length; } } catch (e) {} return n; }
+let saveFailed = false;
+function saveBanner(on) {
+  let b = document.getElementById("saveErr");
+  if (!on) { if (b) b.remove(); return; }
+  if (b) return;
+  b = document.createElement("div"); b.id = "saveErr"; b.setAttribute("role", "alert");
+  b.innerHTML = `<span>⚠️ İlerleme kaydedilemedi (tarayıcı depolaması dolu ya da kapalı).</span><button class="btn" id="saveRetry">Yeniden dene</button>`;
+  document.body.appendChild(b);
+  b.querySelector("#saveRetry").onclick = () => { save(); if (!saveFailed) toast("Kaydedildi."); };
+}
+function save() {
+  S.t = Date.now();
+  // K1: hata yutulmaz; bellekteki son durum her kayıtta yeniden denenir, başarılı olunca uyarı kalkar
+  try { localStorage.setItem(KEY, JSON.stringify(S)); if (saveFailed) { saveFailed = false; saveBanner(false); } }
+  catch (e) { saveFailed = true; try { saveBanner(true); } catch (x) {} }
+  try { natBackup(); } catch (e) {} // Android uygulamasına yedek (notify.js; kanal yoksa bir şey yapmaz)
+}
 
 // ---------- ses efektleri ve titreşim ----------
 let actx = null;
@@ -93,19 +122,22 @@ function sesCard() {
   if (!SES.available() || !SES.loaded() || SES.ready() || S.sesNo === 1 || (S.sesNo && S.sesNo > Date.now())) return "";
   if (!sesInfo) SES.info().then(i => { sesInfo = i || { bytes: 0 }; if (i && $("#sesCard")) render(); });
   return `<section class="nudge" id="sesCard"><b>🔊 Hâfız okuyuşunu indir</b>
-    <p>${esc(sesInfo && sesInfo.okuyan || "Hâfız")} okuyuşuyla Fâtiha, Amme cüzü ve alıştırmalardaki bütün ayetleri dinleyebilirsin: her soruda, renkli okumada ve “Ayeti oku”da.${sesInfo && sesInfo.bytes ? ` Bir kez indirilir (${mb(sesInfo.bytes)}), sonra internetsiz çalışır.` : ""}</p>
-    ${sesBusy ? `<div class="meter"><i style="width:${Math.round(100 * sesBusy.i / sesBusy.n)}%"></i></div><p class="note mut">İndiriliyor: ${sesBusy.i}/${sesBusy.n}</p>` : `<div class="row"><button class="btn primary" id="sesGo">İndir</button><button class="btn" id="sesLater">Sonra</button></div><div class="links"><button class="linkbtn" id="sesNever">Bir daha sorma</button></div>`}</section>`;
+    <p>${esc(sesInfo && sesInfo.okuyan || "Hâfız")} okuyuşuyla Fâtiha, Amme cüzü ve alıştırmalardaki bütün ayetleri dinleyebilirsin: her soruda ve Kur’an’dan oku’da.${sesInfo && sesInfo.bytes ? ` Bir kez indirilir (${mb(sesInfo.bytes)}), sonra internetsiz çalışır.` : ""}</p>
+    ${sesBusy ? `<div class="meter"><i style="width:${Math.round(100 * sesBusy.i / sesBusy.n)}%"></i></div><p class="note mut">İndiriliyor: ${sesBusy.i}/${sesBusy.n}</p>` : `<div class="row"><button class="btn primary" id="sesGo">${sesPartTxt() || "İndir"}</button><button class="btn" id="sesLater">Sonra</button></div><div class="links"><button class="linkbtn" id="sesNever">Bir daha sorma</button></div>`}</section>`;
 }
 function bindSesCard() {
   const g = $("#sesGo"); if (g) g.onclick = sesInstall;
   const l = $("#sesLater"); if (l) l.onclick = () => { S.sesNo = Date.now() + 7 * 864e5; save(); render(); };
   const n = $("#sesNever"); if (n) n.onclick = () => { S.sesNo = 1; save(); toast("Tamam. Ayarlar → Hâfız okuyuşu bölümünden indirebilirsin."); render(); };
 }
+// T1: yarıda kalan indirme (kaç dosyanın hazır olduğu) kayıtta durur; düğme “x/y hazır · Devam et” olur
+function sesPart(i, n) { if (i === undefined) { if (S.sesP) { delete S.sesP; save(); } return; } if (i % 25 === 0 || i === n) { S.sesP = { i, n }; save(); } }
+const sesPartTxt = () => S.sesP && !SES.ready() ? `${S.sesP.i}/${S.sesP.n} hazır · Devam et` : "";
 async function sesInstall() {
   if (sesBusy) return;
   sesBusy = { i: 0, n: 1 }; render();
-  try { await SES.install((i, n) => { sesBusy = { i, n }; const c = $("#sesCard"); if (c && i % 10 === 0) render(); }); toast("Hâfız okuyuşu indirildi."); }
-  catch (e) { toast("İndirilemedi. İnternet bağlantını kontrol edip yeniden dene."); }
+  try { await SES.install((i, n) => { sesBusy = { i, n }; sesPart(i, n); const c = $("#sesCard"); if (c && i % 10 === 0) render(); }); sesPart(); toast("Hâfız okuyuşu indirildi."); }
+  catch (e) { toast("İndirme yarıda kaldı. İnternet bağlantını kontrol edip “Devam et”e bas; inenler yeniden inmez."); }
   sesBusy = null; render();
 }
 
@@ -153,12 +185,22 @@ const DESC = { "ء": "Kısa bir kesinti (hemze)", "ه": "Yumuşak h (Türkçedek
   "ق": "Kalın, derin k (dilin en arkasından)", "ك": "İnce k (Türkçedeki gibi)", "ث": "Peltek s (dil ucu dişlere değer)", "س": "Türkçedeki s", "ص": "Kalın s", "ز": "Türkçedeki z", "ذ": "Peltek, ince z", "ظ": "Peltek, kalın z",
   "ت": "Türkçedeki t", "ط": "Kalın t", "د": "Türkçedeki d", "ض": "Kalın d (dilin yanından)" };
 const ISTILA = "خصضغطقظ";
-function opts4(correct, wrongs, n = 4) { const seen = new Set([correct]), o = [{ h: correct, ok: true }]; for (const w of wrongs) { if (o.length >= n) break; if (seen.has(w)) continue; seen.add(w); o.push({ h: w, ok: false }); } return shuffle(o); }
+// Şık kuralları (bütün sorular): doğru cevapla aynı anlama gelen, onu kapsayan ya da onun da doğru sayılabileceği bir yanlış şık konmaz.
+// Çiftler [doğru, yanında olamayacak şık]; yeni soru türü yazarken buraya ekle (test: "şıklarda eş anlam ve kapsama yok").
+const CLASH = [
+  ["Durmak gerekir.", "Dur."], ["Dur.", "Durmak gerekir."], ["Durmak iyi olur.", "Dur."], ["Dur.", "Durmak iyi olur."],
+  ["Durmak caiz ama geçmek daha iyidir.", "Nefes yetmezse durulabilir; geçmek daha iyidir."], ["Nefes yetmezse durulabilir; geçmek daha iyidir.", "Durmak caiz ama geçmek daha iyidir."],
+  ["*", "Önceki işaret gibidir."], // kezâlik önceki işaretin anlamını alır: başka bir işaretin yanlış şıkkı olarak doğru sayılabilir
+  ["Durunca 2, 4 ya da 6 hareke", "2 hareke (bir elif)"], // ârız ve lîn: durunca 2 hareke de caiz
+  ["Medd-i ârız", "Medd-i lîn"], ["Medd-i lîn", "Medd-i ârız"], ["Medd-i ârız", "Medd-i tabîî"],
+];
+const clash = (c, w) => CLASH.some(([a, b]) => (a === c || a === "*") && b === w);
+function opts4(correct, wrongs, n = 4) { const seen = new Set([correct]), o = [{ h: correct, ok: true }]; for (const w of wrongs) { if (o.length >= n) break; if (seen.has(w) || clash(correct, w)) continue; seen.add(w); o.push({ h: w, ok: false }); } return shuffle(o); }
 // Bir ayetteki kelime(ler)i harf harf (dokunulabilir) gösterir
 const wordSpan = (an, ws) => { const a = Math.min(...ws), b = Math.max(...ws), out = []; for (let w = a; w <= b; w++) out.push(w); return out; };
 function hlHtml(ref, pos, ws) {
   const an = anOf(ref), on = new Set(pos.map(p => p.join(":"))), show = ws || wordSpan(an, pos.map(p => p[0]));
-  return show.map(w => an.words[w].cl.map((c, ci) => on.has(w + ":" + ci) ? `<span class="hn">${c.s}</span>` : c.s).join("")).join(" ");
+  return show.map(w => an.words[w].cl.map((c, ci) => on.has(w + ":" + ci) ? `<span class="hl">${c.s}</span>` : c.s).join("")).join(" ");
 }
 const posOf = (an, ws, rules, pick = p => p) => { const set = new Set(), wsS = new Set(ws); for (const r of an.rules) if (rules(r.r)) for (const p of pick(r.p, r)) if (wsS.has(p[0])) set.add(p.join(":")); return set; };
 // Ğunne yeri: ihfâ, iklâb ve ihfâ-i şefevîde nûn/mîmin kendisi; idğâmda ve şeddede katılan harf de
@@ -397,7 +439,22 @@ const AUTO_MS = 1000;
 function startQuiz(o) {
   gq = Object.assign({ hist: [], peek: null, right: 0, wrong: 0, cur: null, v: view }, o);
   if (gq.units) gq.units.forEach(u => Object.assign(u, { st: 0, wait: 0, done: false, miss: 0 }));
+  // T4: aynı dersin yarım kalan durumu (birim adımları, doğru/yanlış ve ekrandaki soru) varsa oradan devam
+  const sq = S.q;
+  if (gq.units && gq.qid && sq && sq.id === gq.qid && Date.now() - sq.t < 7 * 864e5) {
+    for (const [k, st, wait, done, miss] of sq.u || []) { const u = gq.units.find(x => String(x.key) === String(k)); if (u) Object.assign(u, { st, wait, done: !!done, miss }); }
+    gq.right = sq.r || 0; gq.wrong = sq.w || 0;
+    const u = sq.c && gq.units.find(x => String(x.key) === String(sq.c.k));
+    if (u && sq.c.q) { gq.cur = { q: sq.c.q, u, a: sq.c.a === undefined ? null : sq.c.a }; gq.lastU = u; render(); return; }
+  }
   quizNext();
+}
+// Yarım kalan ders alıştırması kaydı (S.q): sayfa yenilenince ya da uygulama kapanıp açılınca aynı soruya dönülür
+function quizPersist() {
+  if (!gq || !gq.units || !gq.qid) return;
+  const c = gq.cur; let cq = null; try { cq = c && c.u ? JSON.parse(JSON.stringify(c.q)) : null; } catch (e) {}
+  S.q = { id: gq.qid, u: gq.units.map(u => [u.key, u.st, u.wait, u.done ? 1 : 0, u.miss]), r: gq.right, w: gq.wrong, t: Date.now(), c: cq ? { k: c.u.key, q: cq, a: c.a } : null };
+  save();
 }
 function pickUnit() {
   const open = gq.units.filter(u => !u.done); if (!open.length) return null;
@@ -410,7 +467,7 @@ function quizNext() {
   gq.peek = null;
   if (gq.units) { gq.units.forEach(u => u.wait--); const u = pickUnit(); if (!u) return quizEnd(); gq.lastU = u; gq.cur = { q: u.gen(), u, a: null }; }
   else gq.cur = { q: gq.gen(), a: null };
-  render(); window.scrollTo(0, 0);
+  quizPersist(); render(); window.scrollTo(0, 0);
 }
 const unitsDone = () => gq.units.filter(u => u.done).length;
 function tapHtml(q, a) {
@@ -472,7 +529,7 @@ function quizView() {
     tick(ok);
     if (gq.id) { const o = S.pr[gq.id] = S.pr[gq.id] || { r: 0, w: 0 }; o[ok ? "r" : "w"]++; }
     if (cur.u) { const u = cur.u; if (ok) { u.st++; if (u.st >= NEED) u.done = true; } else { u.st = 0; u.wait = 2; u.miss++; } }
-    save(); checkBadges(); render();
+    quizPersist(); save(); checkBadges(); render();
     if (ok && !q.audio && !qSes(q)) setTimeout(() => { if (gq && gq.cur === cur && gq.peek === null) quizNext(); }, AUTO_MS);
     if (!ok || q.audio) { const n = $("#qNext"); if (n) n.focus({ preventScroll: true }); }
   };
@@ -483,6 +540,7 @@ function quizView() {
 }
 function quizEnd() {
   const g = gq; if (!g) return;
+  if (g.qid && S.q && S.q.id === g.qid) { delete S.q; save(); } // ders bitti ya da sonuç gösterildi: yarım kayıt kalkar
   const total = g.right + g.wrong, full = !g.units || g.units.every(u => u.done), res = g.onDone ? g.onDone(full) : null;
   gq = null; checkBadges();
   const good = total && g.right >= total * 0.75;
@@ -500,7 +558,7 @@ const quizEndScreenNoop = () => { const n = $(".nudge"); if (n) n.remove(); };
 let view = "dersler";
 let lv = { mode: "list" }; // Dersler
 let av = { mode: "hub" }; // Antrenman
-const hdr = `<span class="hdi"><button class="ib" data-hd="sozluk" aria-label="Tecvid sözlüğü" title="Tecvid sözlüğü"><span aria-hidden="true">📖</span> <span class="ar" lang="ar">قَامُوس</span></button><button class="ib" data-hd="ayarlar" aria-label="Ayarlar">⚙</button></span>`;
+const hdr = `<span class="hdi"><button class="ib" data-hd="sozluk" aria-label="Tecvid sözlüğü" title="Tecvid sözlüğü"><span aria-hidden="true">📖</span></button><button class="ib" data-hd="ayarlar" aria-label="Ayarlar">⚙</button></span>`;
 const streakTxt = () => { const st = streakNow(); return st ? "🔥 " + st + " gün" : ""; };
 
 // Dersler: tek yol, sırayla; beş bölüm
@@ -562,11 +620,12 @@ function lessonPage(k) {
   const nx = $("#lNext"); if (nx) nx.onclick = () => { lv.step = i + 1; render(); window.scrollTo(0, 0); };
   const quiz = () => {
     if (!lesOf(L)) { S.les[L.id] = { n: 0 }; save(); }
-    startQuiz({ title: L.t, cat: L.g, units: lessonUnits(L), again: () => lessonUnits(L), backLabel: "Dersler", back: () => { lv = { mode: "list" }; render(); },
+    startQuiz({ title: L.t, qid: "L:" + L.id, cat: L.g, units: lessonUnits(L), again: () => lessonUnits(L), backLabel: "Dersler", back: () => { lv = { mode: "list" }; render(); },
       onDone: full => { if (!full) return "Ders yarıda kaldı. Kaldığın yerden yeniden başlayabilirsin."; const first = lesDone(L), nk = nextLesson(); if (!gq.wrong) { S.pf[L.id] = 1; save(); } return (first ? "Dersi bitirdin!" : "Ders pekişti.") + (nk >= 0 && first ? ` Sıradaki ders açıldı: “${LES[nk].t}”.` : ""); } });
   };
   const q = $("#lQuiz"); if (q) q.onclick = quiz;
   const sk = $("#lSkip"); if (sk) sk.onclick = quiz;
+  if (lv.resume) { lv.resume = 0; return quiz(); } // T4: sayfa yenilenince yarım kalan alıştırmaya dön
 }
 
 // ---------- Antrenman ----------
@@ -643,18 +702,26 @@ function readView() {
   $("#back").onclick = () => { stopPlay(); closeBubble(); av = { mode: "suras" }; render(); };
   const pl = $("#play"); if (pl) pl.onclick = () => { if (playing && playing.s === s) stopPlay(); else playSura(s, 0); };
   app.querySelectorAll("[data-tg]").forEach(b => b.onclick = () => { tj[b.dataset.tg] = !tj[b.dataset.tg]; save(); render(); });
-  app.querySelectorAll("[data-w]").forEach(el => el.onclick = e => { e.stopPropagation(); wordBubble(el, s, ayahs); });
+  // T5: kelimeler klavyeyle de seçilir (Enter/boşluk açar, Escape kapatır ve odağı kelimeye geri verir)
+  app.querySelectorAll("[data-w]").forEach(el => { const [k, wi] = el.dataset.w.split(":").map(Number); el.tabIndex = 0; el.setAttribute("role", "button"); el.setAttribute("aria-label", `${Q.names[s]} ${k + 1}. ayet, ${wi + 1}. kelime`);
+    el.onclick = e => { e.stopPropagation(); wordBubble(el, s, ayahs); };
+    el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); wordBubble(el, s, ayahs); } }; });
 }
 // Kelime baloncuğu: dokunulan kelimenin hemen altında açılır; başka bir yere dokununca kapanır. En üstte “Dinle”.
-function closeBubble() { const b = document.querySelector(".wbub"); if (b) b.remove(); app.querySelectorAll(".w.sel").forEach(x => x.classList.remove("sel")); }
+let bubAt = null; // açık baloncuğun kelimesi: ekran boyutu değişince yeniden konumlanır (T6)
+function closeBubble(focus) { const b = document.querySelector(".wbub"); if (b) b.remove(); const w = bubAt && bubAt.el; bubAt = null; app.querySelectorAll(".w.sel").forEach(x => x.classList.remove("sel")); if (focus && w && w.isConnected) w.focus(); }
+addEventListener("keydown", e => { if (e.key === "Escape" && bubAt) closeBubble(true); });
+addEventListener("resize", () => { if (bubAt && bubAt.el.isConnected) wordBubble(bubAt.el, bubAt.s, bubAt.ayahs); });
 function wordBubble(el, s, ayahs) {
   closeBubble();
-  const [k, wi] = el.dataset.w.split(":").map(Number), A = ayahs[k], ref = s + ":" + (k + 1), uniq = [...new Set(A.an.rules.filter(r => r.p.some(p => p[0] === wi)).map(r => r.r))];
+  const [k, wi] = el.dataset.w.split(":").map(Number), A = ayahs[k], ref = s + ":" + (k + 1), here = A.an.rules.filter(r => r.p.some(p => p[0] === wi)), uniq = [...new Set(here.map(r => r.r))];
+  // T3: her kuralın bu kelimedeki harfleri ayrı ayrı gösterilir (ör. وَلَا ٱلضَّآلِّينَ: lâzım med ض'den sonraki elifte, ârız med لّ'den sonraki yâda)
+  const at = r => { const on = new Set(here.filter(x => x.r === r).flatMap(x => x.p).filter(p => p[0] === wi).map(p => p[1])); return A.an.words[wi].cl.map((c, ci) => on.has(ci) ? `<u class="rmk">${c.s}</u>` : c.s).join(""); };
   const key = wordKey(ref, wi, wi);
   el.classList.add("sel");
   const b = document.createElement("div"); b.className = "wbub"; b.setAttribute("role", "dialog");
-  b.innerHTML = `${key ? `<button class="listen" data-ses="${esc(key)}">🔊 Dinle</button>` : ""}<div class="ar" lang="ar">${A.an.words[wi].t}</div><div class="mut">${esc(refName(ref))}</div>${uniq.length ? `<ul>${uniq.map(r => `<li><i class="dot" style="background:var(--c-${RCLS[r]})"></i><b>${esc(RULE[r].ad)}</b>: ${rich(esc(RULE[r].kisa))}</li>`).join("")}</ul>` : `<p class="mut">Bu kelimede renklendirilen bir kural yok.</p>`}`;
-  document.body.appendChild(b);
+  b.innerHTML = `${key ? `<button class="listen" data-ses="${esc(key)}">🔊 Dinle</button>` : ""}<div class="ar" lang="ar">${A.an.words[wi].t}</div><div class="mut">${esc(refName(ref))}</div>${uniq.length ? `<ul>${uniq.map(r => `<li><i class="dot" style="background:var(--c-${RCLS[r]})"></i><b>${esc(RULE[r].ad)}</b>${uniq.length > 1 ? ` <span class="ar rw" lang="ar">${at(r)}</span>` : ""}: ${rich(esc(RULE[r].kisa))}</li>`).join("")}</ul>` : `<p class="mut">Bu kelimede renklendirilen bir kural yok.</p>`}`;
+  document.body.appendChild(b); bubAt = { el, s, ayahs };
   const r = el.getBoundingClientRect(), w = Math.min(320, innerWidth - 16), left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
   Object.assign(b.style, { width: w + "px", left: left + scrollX + "px", top: r.bottom + scrollY + 6 + "px" });
   b.style.setProperty("--ax", Math.max(14, Math.min(w - 14, r.left + r.width / 2 - left)) + "px");
@@ -810,17 +877,31 @@ function importText(t) {
   if (!o || o.app !== "tilmiz-tecvid" || !o.S || typeof o.S !== "object") return "Bu dosya Tilmiz Tecvid yedeği değil.";
   S = normalize(o.S); save(); applyTheme(); return null;
 }
+// Basılı tutunca çalışan düğme (yanlışlıkla basılmasın): doluş çubuğu ms boyunca dolar, erken bırakınca iptal. Klavyede Enter/boşluk basılı tutulur.
+function holdButton(b, ms, done) {
+  if (!b) return;
+  let t0 = 0, raf = 0;
+  const bar = b.querySelector(".holdbar"), set = p => { if (bar) bar.style.width = (p * 100) + "%"; };
+  const stop = () => { cancelAnimationFrame(raf); t0 = 0; set(0); };
+  const step = () => { const p = Math.min(1, (Date.now() - t0) / ms); set(p); if (p >= 1) { stop(); done(); } else raf = requestAnimationFrame(step); };
+  const start = e => { if (t0) return; if (e) e.preventDefault(); t0 = Date.now(); raf = requestAnimationFrame(step); };
+  b.addEventListener("pointerdown", start); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, stop));
+  b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") start(e); });
+  b.addEventListener("keyup", e => { if (e.key === "Enter" || e.key === " ") stop(); });
+  b.addEventListener("click", e => { e.preventDefault(); if (!t0) toast("Sıfırlamak için düğmeyi basılı tut."); });
+  b.addEventListener("contextmenu", e => e.preventDefault());
+}
 function settings() {
   app.innerHTML = `<div class="top"><button class="linkbtn" id="setBack">← Geri</button></div><h2>Ayarlar</h2>
   <div class="set"><h3>Ders kilidi</h3><p>Açıkken dersler sırayla açılır. Kapatırsan bütün dersler açık olur. Tek bir dersi açmak için kilitli derse dokunman da yeter.</p>${pills("seq", [[true, "Sırayla aç"], [false, "Kilidi kapat"]])}</div>
   ${remCard()}
-  <div class="set"><h3>Hâfız okuyuşu (ses paketi)</h3><p>${SES.available() ? (SES.ready() ? `Yüklü: ${esc((SES.meta() || {}).okuyan || "hâfız")} okuyuşu, Fâtiha, Amme cüzü ve alıştırmalardaki ayetler.` : `İndirilmedi. Fâtiha, Amme cüzü ve alıştırmalardaki ayetler hâfız okuyuşuyla${sesInfo && sesInfo.bytes ? ` (${mb(sesInfo.bytes)})` : ""}; bir kez indirilir, sonra internetsiz çalışır.`) : "Ses paketi bu sürümde yok."}</p>${SES.available() ? `<div class="row"><button class="btn" id="sesI">${SES.ready() ? "Güncelle" : "İndir"}</button>${SES.ready() ? `<button class="btn" id="sesDel">Sil</button>` : ""}</div>` : ""}</div>
+  <div class="set"><h3>Hâfız okuyuşu (ses paketi)</h3><p>${SES.available() ? (SES.ready() ? `Yüklü: ${esc((SES.meta() || {}).okuyan || "hâfız")} okuyuşu, Fâtiha, Amme cüzü ve alıştırmalardaki ayetler.` : `İndirilmedi. Fâtiha, Amme cüzü ve alıştırmalardaki ayetler hâfız okuyuşuyla${sesInfo && sesInfo.bytes ? ` (${mb(sesInfo.bytes)})` : ""}; bir kez indirilir, sonra internetsiz çalışır.`) : "Ses paketi bu sürümde yok."}</p>${SES.available() ? `<div class="row"><button class="btn" id="sesI">${SES.ready() ? "Güncelle" : sesPartTxt() || "İndir"}</button>${SES.ready() ? `<button class="btn" id="sesDel">Sil</button>` : ""}</div>` : ""}</div>
   <div class="set"><h3>Ses efektleri ve titreşim</h3>${pills("fx", [[true, "Ses efektleri açık"], [false, "Kapalı"]])}<div style="height:8px"></div>${pills("hap", [[true, "Titreşim açık"], [false, "Kapalı"]])}</div>
   <div class="set"><h3>Görünüm</h3>${pills("theme", [["auto", "Sistem"], ["light", "Açık"], ["dark", "Koyu"]])}</div>
-  <div class="set"><h3>Yedekle ve geri yükle</h3><p>İlerlemen yalnızca bu cihazda saklanır. Telefon değiştirirken yedek dosyası alıp yeni cihazda geri yükleyebilirsin.</p>
+  <div class="set"><h3>Yedekle ve geri yükle</h3><p>İlerlemen yalnızca bu cihazda saklanır. Telefon değiştirirken yedek dosyası alıp yeni cihazda geri yükleyebilirsin.${natPortOn() ? " Play uygulaması ilerlemenin bir kopyasını ayrıca kendi içinde saklar; tarayıcı verisi silinirse açılışta kendiliğinden geri yükler." : ""}</p><p class="note mut">Kayıt boyutu: ${Math.ceil(saveSize() / 1024)} KB (bu sitedeki bütün Tilmiz uygulamaları: ${Math.ceil(originSize() / 1024)} KB).</p>
     <div class="row"><button class="btn" id="bkSave">Yedek dosyası al</button><label class="btn" for="bkFile">Yedeği geri yükle</label><input type="file" id="bkFile" accept="application/json,.json" hidden></div>
     <details class="bkp"><summary>Metin olarak kopyala / yapıştır</summary><textarea id="bkTxt" rows="4" spellcheck="false"></textarea><div class="row"><button class="btn" id="bkCopy">Yedeği göster</button><button class="btn" id="bkPaste">Yapıştırılanı yükle</button></div></details></div>
-  <div class="set"><h3>Sıfırla</h3><p>Bütün ilerlemeyi siler. Geri alınamaz; önce yedek almanı öneririz.</p><button class="btn danger" id="reset">İlerlemeyi sıfırla</button></div>
+  <div class="set"><h3>Sıfırla</h3><p>Bütün ilerlemeyi siler. Geri alınamaz; önce yedek almanı öneririz.</p><button class="btn danger hold" id="reset"><i class="holdbar"></i><span>Sıfırlamak için basılı tut</span></button></div>
   ${typeof appsBox === "function" ? appsBox() : ""}
   <details class="set about"><summary><b>Hakkında ve lisanslar</b></summary>
     <p>{{APP_NAME}} {{VERSION}} · {{DEV_NAME}}. Ücretsiz, reklamsız; kişisel veri toplamaz. Kaynak kodu GNU GPL 3.0 ya da sonraki sürümleriyle lisanslıdır.</p>
@@ -836,8 +917,8 @@ function settings() {
   $("#bkFile").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const err = importText(String(r.result)); toast(err || "Yedek geri yüklendi."); if (!err) settings(); }; r.readAsText(f); };
   $("#bkCopy").onclick = () => { $("#bkTxt").value = exportText(); $("#bkTxt").select(); };
   $("#bkPaste").onclick = () => { const err = importText($("#bkTxt").value.trim()); toast(err || "Yedek geri yüklendi."); if (!err) settings(); };
-  $("#reset").onclick = () => { if (!confirm("Bütün ilerlemen silinsin mi? Bu işlem geri alınamaz.")) return; S = DEF(); save(); applyTheme(); toast("İlerleme sıfırlandı."); lv = { mode: "list" }; nav("dersler"); };
-  const si = $("#sesI"); if (si) si.onclick = async () => { try { await SES.install((i, n) => { si.textContent = `${i}/${n}`; }); toast("Ses paketi indirildi."); } catch (er) { toast("Ses paketi indirilemedi."); } settings(); };
+  holdButton($("#reset"), 2000, () => { S = DEF(); save(); try { natBackup(true); } catch (e) {} applyTheme(); toast("İlerleme sıfırlandı."); lv = { mode: "list" }; nav("dersler"); });
+  const si = $("#sesI"); if (si) si.onclick = async () => { try { await SES.install((i, n) => { si.textContent = `${i}/${n}`; sesPart(i, n); }); sesPart(); toast("Ses paketi indirildi."); } catch (er) { toast("İndirme yarıda kaldı; “Devam et” ile kaldığı yerden sürer."); } settings(); };
   const sd = $("#sesDel"); if (sd) sd.onclick = async () => { if (!confirm("Hâfız okuyuşu telefondan silinsin mi? İstediğin zaman yeniden indirebilirsin.")) return; await SES.remove(); toast("Ses paketi silindi."); settings(); };
 }
 function applyTheme() {
@@ -1019,7 +1100,12 @@ app.addEventListener("click", e => {
 });
 checkBadges();
 applyTheme();
+SES.onfail = () => toast("Bu kayıt çalınamadı. Ayarlar → Hâfız okuyuşu → Güncelle ile paketi onarabilirsin.");
 SES.init().then(() => render()); // indirilmiş paket okununca: indirme kartı gizlenir, dinle düğmeleri görünür
 route();
+if (loadErr) setTimeout(() => toast(loadErr), 600);
+// T4: yarım kalan ders alıştırması varsa (son 7 gün) açılışta doğrudan oraya dönülür
+{ const sq = S.q, k = sq && /^L:/.test(sq.id) ? LES.findIndex(L => "L:" + L.id === sq.id) : -1;
+  if (k >= 0 && view === "dersler" && Date.now() - sq.t < 7 * 864e5) { lv = { mode: "les", k, step: 0, resume: 1 }; render(); } }
 schedulePlan();
 try { performance.mark("tilmiz-ready"); } catch (e) {}

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { openApp } from "./helpers.mjs";
 
 const tick = () => new Promise(r => setTimeout(r, 30));
+const a0 = () => "h1";
 const st = (extra = {}) => Object.assign({ v: 2, t: Date.now(), welcomed: 1 }, extra);
 // Şimdiki soruyu doğru (ya da yanlış) cevapla: dokunma sorusunda harfe, seçenekte düğmeye basar
 function answer(a, right = true) {
@@ -256,4 +257,70 @@ test("Mushaf: Kur’an’ın tamamı, uç uca sayfalar, kaldığı sayfadan aç�
   assert.equal(a.ev("MSH.text.length"), 6236);
   assert.deepEqual(a.errors, []);
   a.close();
+});
+
+test("K1: kaydedilemezse kalıcı uyarı, yeniden deneyince kalkar; okunamayan kayıt silinmez", () => {
+  const a = openApp({ state: st() });
+  a.ev(`(() => { window.__orig = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new DOMException("dolu", "QuotaExceededError"); }; save(); })()`);
+  assert.ok(a.$("#saveErr"), "uyarı çıktı");
+  a.ev("Storage.prototype.setItem = window.__orig");
+  a.click("#saveRetry");
+  assert.equal(a.$("#saveErr"), null, "uyarı kalktı");
+  a.close();
+  const b = openApp({ beforeParse: w => w.localStorage.setItem("tilmiz-tecvid-v1", "{bozuk") });
+  assert.ok(b.ev("Object.keys(localStorage)").some(k => k.startsWith("tilmiz-tecvid-v1-okunamadi-")), "bozuk kayıt ayrı saklandı");
+  b.close();
+});
+
+test("sıfırlama basılı tutarak çalışır; kısa dokunuş silmez", async () => {
+  const a = openApp({ state: st({ les: { [a0()]: { n: 1, ok: 1 } } }) });
+  a.go("ayarlar"); a.click("#reset");
+  assert.equal(Object.keys(a.ev("S").les).length, 1, "tek dokunuş silmedi");
+  a.$("#reset").dispatchEvent(new a.window.Event("pointerdown")); await new Promise(r => setTimeout(r, 2300));
+  assert.equal(Object.keys(a.ev("S").les).length, 0, "basılı tutunca sıfırlandı");
+  a.close();
+});
+
+test("Android yedeği: sıkıştırılmış yedek boş kayda kendiliğinden döner, dolu kayda dokunulmaz", async () => {
+  const full = { v: 2, welcomed: 1, les: { [a0()]: { n: 1, ok: 1 } }, log: { "2026-12-01": { a: 5, c: 4 } } };
+  const a = openApp();
+  const data = await a.ev(`gzPack(JSON.stringify({ app: "tilmiz-tecvid", v: 2, S: ${JSON.stringify(full)} }))`);
+  a.ev(`natBackupMsg({ type: "backup", t: 1, data: ${JSON.stringify(data)} })`);
+  await new Promise(r => setTimeout(r, 200));
+  assert.equal(a.ev("S").les[a0()].ok, 1, "boş kayda geri yüklendi");
+  a.close();
+  const b = openApp({ state: st({ les: { x: { ok: 1 } } }) });
+  b.ev(`natBackupMsg({ type: "backup", t: 1, data: ${JSON.stringify(data)} })`);
+  await new Promise(r => setTimeout(r, 200));
+  assert.equal(b.ev("S").les[a0()], undefined, "dolu kayda dokunulmadı");
+  b.close();
+});
+
+test("işaretli soru: işaret gerçekten çizilir; şıklarda eş anlam ve kapsama yok (CLASH)", () => {
+  const les = {}; for (const id of ["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "h1", "h2", "h3", "h4", "nun1", "nun2", "nun3", "nun4", "mim", "gunne", "med1", "med2", "med3", "med4", "kalkale", "lam", "ra", "celal", "vakif", "isaret", "ibtida"]) les[id] = { n: 1, ok: 1 };
+  const a = openApp({ state: st({ les }) });
+  const bad = a.ev(`(() => { const out = [], chk = (src, q) => {
+      if (/şaretli/.test(q.q) && !/class="(hl|mk)"/.test(q.show || "")) out.push(src + " işaretsiz: " + q.q);
+      if (q.opts) { const c = q.opts.find(o => o.ok).h; for (const o of q.opts) if (!o.ok && clash(c, o.h)) out.push(src + " çakışan şık: " + c + " / " + o.h); } };
+    for (const L of LES) for (const u of lessonUnits(L)) for (let i = 0; i < 10; i++) chk(L.id + " " + u.key, u.gen());
+    for (const m of TR_MODES) if (m.gen && m.ok()) { const g = m.gen(); for (let i = 0; i < 300; i++) chk(m.id, g()); }
+    return [...new Set(out)].slice(0, 20); })()`);
+  assert.deepEqual([...bad], []);
+  assert.ok(a.ev("getComputedStyle(document.body) && [...document.styleSheets].some(s => [...s.cssRules].some(r => r.selectorText === '.hl'))"), ".hl biçimi var");
+  a.close();
+});
+
+test("T4: yarım kalan ders yenilenince aynı soruya döner", () => {
+  const a = openApp({ state: st({ les: { e1: { n: 1, ok: 1 } } }) });
+  a.ev("lv = { mode: 'les', k: LIDX.h1, step: 0 }; render()"); a.click("#lSkip");
+  answer(a, true); a.ev("quizNext()"); answer(a, false);
+  const q1 = a.ev("gq.cur.q.q + '|' + (gq.cur.q.ref || '') + '|' + (gq.cur.q.show || '')"), s = a.ev("S");
+  assert.equal(s.q.id, "L:h1"); assert.equal(s.q.r, 1); assert.equal(s.q.w, 1);
+  a.close();
+  const b = openApp({ state: s });
+  assert.ok(b.ev("!!gq"), "açılışta alıştırma açıldı");
+  assert.equal(b.ev("gq.cur.q.q + '|' + (gq.cur.q.ref || '') + '|' + (gq.cur.q.show || '')"), q1, "aynı soru, ayet ve işaret");
+  assert.notEqual(b.ev("gq.cur.a"), null, "cevaplanmış hâli korunur");
+  assert.equal(b.ev("gq.right + gq.wrong"), 2);
+  b.close();
 });

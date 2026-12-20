@@ -444,3 +444,19 @@ details.fold.lsec>summary{align-items:center}details.lsec .hub:last-child{margin
 .apps .app{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);text-decoration:none;min-height:44px}
 .apps .ai{flex:0 0 48px;height:48px;border-radius:12px;background:var(--ac);color:#fff;display:grid;place-items:center;font-family:Amiri,serif;font-size:.8rem;line-height:1;overflow:hidden;text-align:center}
 .apps .app span:last-child{min-width:0}.apps b{display:block}.apps small{display:block;color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
+#saveErr{position:fixed;left:8px;right:8px;top:8px;z-index:60;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:#7A2E1F;color:#fff;box-shadow:0 4px 16px #0005}#saveErr .btn{min-height:44px;flex:none}
+/* Diğer uygulamalar: simge */
+.apps .ai img{width:100%;height:100%;object-fit:cover;display:block}.apps .ai .aa{display:none}.apps .ai.noimg .aa{display:block}
+/* Basılı tutarak çalışan düğme */
+.btn.hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.btn.hold .holdbar{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(0,0,0,.22)}.btn.hold span{position:relative}
+/* Soru metni: kartın üstünde okunaklı başlık (eskiden küçük, köşeye sabit etiketti; uzun soruda ayetin üstüne taşıyordu) */
+.card.qcard{padding-top:16px;justify-content:flex-start}
+.qcard .badge{position:static;display:block;max-width:none;width:100%;background:none;padding:0 2px 10px;font-size:1.02rem;font-weight:600;line-height:1.4;text-align:left;border-radius:0}
+.qcard .ayah{font-size:2.15rem}
+.qcard .big{margin-top:6px}.qcard .mid{margin-top:8px}
+.exq .ar{font-size:1.7em}
+/* T6: baloncuk ekrana sığar, uzun içerik kendi içinde kayar; T3: kuralın harfi altı çizili */
+.wbub{max-height:min(60vh,440px);overflow:auto;overscroll-behavior:contain}
+.wbub .rw{font-size:1.35rem;line-height:1.9;white-space:nowrap}.wbub u.rmk{text-decoration:underline 3px;text-underline-offset:6px;text-decoration-color:var(--tile)}
+.ay .w:focus-visible{outline:2px solid var(--tile);outline-offset:2px;border-radius:4px}

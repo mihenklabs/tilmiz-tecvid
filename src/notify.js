@@ -153,6 +153,45 @@ function buildPlan(now = new Date()) {
 
 // ---- Planın iletilmesi ----
 let natPort = null, planTimer = null;
+// O7: izin kapalıysa nereden açılacağı (Android uygulaması mı, tarayıcı mı)
+const notifPath = () => (typeof isPlay === "function" && isPlay()) || natPort || (typeof S !== "undefined" && S.twa)
+  ? "Bildirim izni kapalı. Telefonun Ayarlar → Uygulamalar → {{APP_NAME}} → Bildirimler bölümünden açabilirsin."
+  : "Bildirim izni kapalı. Tarayıcıda adres çubuğundaki site simgesine (kilit ya da ayar) dokun → Site ayarları / İzinler → Bildirimler → İzin ver.";
+// Android yedeği (Play/TWA): kaydın sıkıştırılmış kopyası Android uygulamasının kendi deposunda (SharedPreferences) tutulur. Bu depo
+// web kökenine değil uygulamanın paket adına bağlıdır: tarayıcı verisi silinse ya da uygulama yeni bir adrese (kökene) taşınsa da kalır.
+// Yerel uygulama kanal açılınca {"type":"backup","t":…,"data":…} gönderir; yerel kayıt boşsa (yeni köken, silinmiş veri) kendiliğinden
+// geri yüklenir. Sıfırlamada boş kayıt hemen gönderilir ki eski ilerleme geri gelmesin. Sıkıştırma Tilmiz'in gzPack yöntemi.
+let natBkAt = 0, natBkBusy = false;
+const natPortOn = () => !!natPort;
+async function gzPack(str) {
+  if (typeof CompressionStream === "undefined") return "j:" + str;
+  const buf = new Uint8Array(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+  let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+  return "gz:" + btoa(bin);
+}
+async function gzUnpack(s) {
+  if (s.startsWith("j:")) return s.slice(2);
+  if (!s.startsWith("gz:")) return s;
+  const bin = atob(s.slice(3)), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+}
+const localEmpty = () => !Object.keys(S.les).length && !Object.keys(S.log).length;
+function natBackup(force) {
+  if (!natPort || !natCaps.backup || natBkBusy) return;
+  if (!force && Date.now() - natBkAt < 60000) return; // en çok dakikada bir
+  natBkAt = Date.now(); natBkBusy = true;
+  gzPack(exportText()).then(data => { try { natPort.postMessage(JSON.stringify({ type: "tilmiz-backup", data })); } catch (e) {} }, () => {}).finally(() => { natBkBusy = false; });
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") try { natBackup(true); } catch (e) {} });
+function natBackupMsg(d) {
+  if (!d || d.type !== "backup") return false;
+  if (!d.data || !localEmpty()) return true;
+  return gzUnpack(String(d.data)).then(txt => {
+    const o = JSON.parse(txt), st = (o && o.S) || {};
+    if (o.app !== "tilmiz-tecvid" || (!Object.keys(st.les || {}).length && !Object.keys(st.log || {}).length) || !localEmpty()) return;
+    if (!importText(txt)) { toast("Önceki ilerlemen bu telefondaki yedekten geri yüklendi."); try { render(); } catch (e) {} }
+  }).catch(() => {}), true;
+}
 const remSupported = () => !IN_CLAUDE && ("serviceWorker" in navigator || !!natPort);
 function schedulePlan() { clearTimeout(planTimer); planTimer = setTimeout(sendPlan, 1500); }
 function sendPlan() {
@@ -171,7 +210,7 @@ window.addEventListener("message", e => {
   natPort = e.ports[0];
   natPort.onmessage = m => {
     if (m.data === "tilmiz-native-hello") { sendPlan(); if (view === "ayarlar") settings(); return; }
-    try { const d = JSON.parse(m.data); if (d.type === "shown") remShown(d.tag, d.at); else natCapsMsg(d); } catch (x) {}
+    try { const d = JSON.parse(m.data); if (d.type === "shown") remShown(d.tag, d.at); else if (!natBackupMsg(d)) { natCapsMsg(d); if (d.type === "caps" && !localEmpty()) natBackup(true); } } catch (x) {}
   };
   sendPlan();
   if (view === "ayarlar") settings();
@@ -229,7 +268,7 @@ function remCard() {
     ${st.rem !== "off" ? `<p style="margin:10px 0 4px;color:var(--ink)">Sessiz saatler</p><div class="row tight"><input type="time" id="qS" value="${esc(st.qS)}" class="timein" aria-label="Sessiz saat başlangıcı"> – <input type="time" id="qE" value="${esc(st.qE)}" class="timein" aria-label="Sessiz saat bitişi"></div>
     <p style="margin:10px 0 4px;color:var(--ink)">Serim tehlikedeyse akşam bir kez daha hatırlat</p><div class="pills">${pill("remStreak", true, "Evet")}${pill("remStreak", false, "Hayır")}</div>
     ${next ? `<p class="note">Sıradaki: <b>${when2(next.at)}</b> · “${esc(next.title)}”</p>` : `<p class="note">Şu an planlı hatırlatma yok.</p>`}
-    ${perm === "granted" ? `<button class="btn" id="remTest">Örnek bildirim göster</button>` : perm === "denied" ? `<p class="note">Bildirim izni kapalı. Telefonun Ayarlar → Uygulamalar → {{APP_NAME}} → Bildirimler bölümünden açabilirsin.</p>` : perm === "unsupported" ? `<p class="note">Bu tarayıcı bildirimleri desteklemiyor.</p>` : `<button class="btn primary" id="remAsk">Bildirimlere izin ver</button>`}` : ""}
+    ${perm === "granted" ? `<button class="btn" id="remTest">Örnek bildirim göster</button>` : perm === "denied" ? `<p class="note">${notifPath()}</p>` : perm === "unsupported" ? `<p class="note">Bu tarayıcı bildirimleri desteklemiyor.</p>` : `<button class="btn primary" id="remAsk">Bildirimlere izin ver</button>`}` : ""}
   </div>`;
 }
 function bindRemCard() {
