@@ -15,15 +15,16 @@ function answer(a, right = true) {
   return true;
 }
 
-test("ilk açılış: hoş geldin sorusu; Evet ilk tecvid dersine, Henüz değil Elifbâ'ya; sekmeler hatasız", async () => {
+test("ilk açılış: bildiklerini işaretle (hiçbiri → Elifbâ, harfler → harekeler, Kur’an → tecvid); sekmeler hatasız", async () => {
   const a = openApp();
   assert.match(a.text(), /Hoş geldin/);
-  assert.match(a.text(), /harekeli Arap harfleriyle okuyabiliyor musun/);
-  a.click("#wNo"); await tick();
-  assert.equal(a.ev("lv.mode"), "les");
-  assert.equal(a.ev("LES[lv.k].g"), "elifba");
-  const b = openApp(); b.click("#wYes"); await tick();
+  assert.match(a.text(), /Harflerin okunuşunu biliyorum/);
+  a.click("#wGo"); await tick();
+  assert.equal(a.ev("LES[lv.k].id"), "e1");
+  const b = openApp(); b.click("#wKuran"); b.ev("document.querySelector('#wKuran').dispatchEvent(new Event('change'))"); b.click("#wGo"); await tick();
   assert.equal(b.ev("LES[lv.k].id"), "h1"); assert.equal(b.ev("LES[nextLesson()].id"), "h1"); b.close();
+  const c = openApp(); c.ev("document.querySelector('#wHarf').checked = true"); c.click("#wGo"); await tick();
+  assert.equal(c.ev("LES[lv.k].id"), "e5"); assert.equal(c.ev("LES.filter(earnedL).length"), 0, "atlanan dersler başarı sayılmaz"); c.close();
   for (const t of ["dersler", "antrenman", "gelisim", "ayarlar", "sozluk"]) { a.go(t); assert.ok(a.text().length > 40, t); }
   assert.equal(a.$$("nav.tabs a").length, 4);
   assert.deepEqual(a.errors, []);
@@ -124,21 +125,32 @@ test("dokunma sorusu: doğru harf doğru, başka harf yanlış sayılır", () =>
   a.close();
 });
 
-test("antrenman: bölüm antrenmanı açılan derslerden gelir, yüzdesi artar; kuralı bul ve durak işaretleri çalışır; Ayeti oku yok", () => {
-  const a = openApp({ state: st({ les: { nun1: { n: 0 }, isaret: { n: 0 } } }), hash: "antrenman" });
-  assert.equal(a.ev(`TR_MODES.findIndex(m => m.id === "oku" || m.id === "karisik")`), -1);
-  assert.ok(!a.$("[data-kg]"), "kural grubu düğmeleri yok");
-  const p0 = a.ev("secPct('nunmim')");
-  for (const id of ["sec_nunmim", "kural", "vakif"]) {
+test("Pratik: tek Pratik, yalnızca bitirilen derslerden; doğru bilinen tekrar sorulmaz, bitince Bugünlük yeter; kuralı bul ve durak işaretleri çalışır", () => {
+  const a = openApp({ state: st({ les: { h1: { n: 1, ok: 1 }, nun1: { n: 0 }, isaret: { n: 0 } } }), hash: "antrenman" });
+  assert.equal(a.ev(`TR_MODES.filter(m => m.id.startsWith("sec_")).length`), 0, "bölüm pratikleri birleşti");
+  assert.ok(a.ev("practiceUnits().every(u => lessonKeys(LES[LIDX.h1]).includes('u:' + u.key))"), "yalnızca bitirilen ders (h1)");
+  a.click(`[data-tm="${a.ev(`TR_MODES.findIndex(m => m.id === "pratik")`)}"]`);
+  const n = a.ev("practiceUnits().length"), seen = new Set();
+  for (let i = 0; i < n + 3 && a.ev("!!gq"); i++) { const k = a.ev("gq.cur.q.mk"); assert.ok(!seen.has(k), "doğru bilinen yeniden soruldu: " + k); seen.add(k); answer(a, true); a.ev("quizNext()"); }
+  assert.match(a.text(), /Bugünlük yeter/);
+  assert.ok(a.ev("Object.keys(S.m).length") >= n);
+  for (const id of ["kural", "vakif"]) {
     a.ev("av = { mode: 'hub' }; render()");
     a.click(`[data-tm="${a.ev(`TR_MODES.findIndex(m => m.id === "${id}")`)}"]`);
-    for (let i = 0; i < 6; i++) { answer(a, true); a.ev("quizNext()"); }
+    for (let i = 0; i < 4; i++) { answer(a, true); a.ev("quizNext()"); }
     a.click("#qEnd");
-    assert.equal(a.ev(`S.pr["${id}"].r`), 6, id);
+    assert.equal(a.ev(`S.pr["${id}"].r`), 4, id);
   }
-  assert.ok(a.ev("secPct('nunmim')") > p0, "doğru cevaplarla bölüm yüzdesi arttı");
-  assert.ok(a.ev("Object.keys(S.ms).some(k => k.startsWith('vakif|'))"));
   assert.deepEqual(a.errors, []);
+  a.close();
+});
+
+test("günün planı: tekrarlar birikince Pratik, yoksa sıradaki ders", () => {
+  const a = openApp({ state: st({ les: { h1: { n: 1, ok: 1 } } }) });
+  assert.ok(a.$("[data-les]") && /Ders/.test(a.$(".nextc").textContent), "ders önerilir");
+  a.ev("for (const k of lessonKeys(LES[LIDX.h1])) S.m[k] = { b: 1, n: Mastery.today() - 1, c: 1, w: 0 }; render()");
+  assert.ok(a.$("#goPrac"), "tekrar önerilir");
+  a.click("#goPrac"); assert.ok(a.ev("!!gq && gq.id === 'pratik'"));
   a.close();
 });
 
@@ -162,8 +174,9 @@ test("Gelişim: seri, dersler, rozetler ve mozaik; tema rozetle açılır", () =
   const les = Object.fromEntries(["h1", "h2", "h3", "h4"].map(id => [id, { n: 1, ok: 1, at: "2026-12-10" }]));
   const a = openApp({ state: st({ les }), hash: "gelisim" });
   assert.match(a.text(), /4\/30/);
-  for (const f of ["cal", "ders", "tab", "rw"]) assert.ok(a.$(`details.fold[data-f="${f}"]`), f);
-  assert.match(a.$('details[data-f="tab"]').textContent, /Harflerin okunuşu.*%50/);
+  for (const f of ["cal", "p-harf", "rw"]) assert.ok(a.$(`details.fold[data-f="${f}"]`), f);
+  assert.ok(!a.$('details[data-f="ders"]') && !a.$('details[data-f="tab"]'), "ayrı Dersler ve tablo yok");
+  assert.match(a.$('details[data-f="p-harf"]').textContent, /4\/4 ders tamamlandı/);
   assert.ok(a.ev("S.bd.ilk && S.bd.sec_harf"));
   assert.ok(a.$("svg.mosaic"));
   a.click('[data-bd="ilk"]');
@@ -235,27 +248,32 @@ test("ayette bul: ayetin tamamı gösterilir, doğru kelimeler o ayetteki bütü
   a.close();
 });
 
-test("Mushaf: Kur’an’ın tamamı, uç uca sayfalar, kaldığı sayfadan açılır; Git (sure, cüz → 4 hizb, sayfa); kelimeye işaret ve not", async () => {
+test("Mushaf: uç uca sayfalar, kaldığı sayfa; ☰ → Git · İşaretler · Tecvid renkleri; kısa dokunuş boş, basılı tutunca kural + işaret + not; renk ayarı", async () => {
   const a = openApp({ state: st({ mp: { p: 440 } }), hash: "mushaf" });
   for (let i = 0; i < 40 && !a.$(".mpage"); i++) await tick();
-  assert.match(a.$("#mTop").textContent, /Yâsîn/);
-  assert.match(a.$("#mTop").textContent, /Cüz 22/);
   assert.ok(a.$$(".mpage").length >= 3, "sayfalar uç uca");
-  assert.ok(!a.$("#mNext") && !a.$("#mPrev"), "ok düğmesi yok");
-  a.click("#mFab"); assert.deepEqual(a.$$(".msheet [data-mt]").map(b => b.textContent), ["Git", "İşaretler", "Menü"]);
-  assert.ok(!a.$$(".msheet [data-mg]").some(b => /Hizb/.test(b.textContent)), "hizb sekmesi yok");
+  assert.ok(!a.$(".mtop") && !a.$("#mNext") && !a.$("#mPrev"), "üst çubuk ve ok düğmesi yok");
+  a.click("#mFab"); assert.deepEqual(a.$$(".mpop [data-mp]").map(b => b.textContent.replace(/^\S+ /, "")), ["Git", "İşaretler", "Tecvid renkleri"]);
+  a.click('[data-mp="git"]');
+  assert.match(a.$(".msheet").textContent, /Yâsîn · Cüz 22/);
+  assert.ok(!a.$(".msheet [data-mt]"), "panelde sekme çubuğu yok");
+  const sure = a.$(".msheet #ml button"); assert.equal(sure.textContent, "1. Fâtiha", "sure listesi sade");
   a.click('[data-mg="cuz"]'); a.click('[data-juz="30"]');
   const hz = a.$$(".msheet [data-sp]"); assert.equal(hz.length, 4, "cüzde 4 hizb");
   a.click(hz[0]); assert.equal(a.ev("S.mp.p"), 582); // 30. cüz Nebe’ ile başlar
-  const w = a.$("[data-mw]"); a.click(w);
-  a.$("#bmNote").value = "deneme notu"; a.click("#bmSave");
+  const w = a.$("[data-mw]"); a.click(w); assert.ok(!a.$(".wbub"), "kısa dokunuş bir şey açmaz");
+  w.dispatchEvent(new a.window.MouseEvent("pointerdown", { bubbles: true, clientX: 5, clientY: 5 })); await new Promise(r => setTimeout(r, 600));
+  assert.ok(a.$(".wbub.mwb"), "basılı tutunca kelime balonu");
+  a.click("#bmN"); a.$("#bmNote").value = "deneme notu"; a.click("#bmSave");
   assert.equal(a.ev("S.mp.bm[0].note"), "deneme notu");
-  assert.ok(a.ev("S.mp.bm[0].i !== undefined && S.mp.bm[0].w !== undefined"));
   assert.ok(a.$("[data-bm]"), "işaretli kelime vurgulu");
-  a.click("#mFab"); a.click('[data-mt="isaret"]'); assert.match(a.$(".msheet").textContent, /deneme notu/);
-  a.click('[data-mt="menu"]'); assert.doesNotMatch(a.$(".msheet").textContent, /Metin:/);
+  a.click("#mFab"); a.click('[data-mp="isaret"]'); assert.match(a.$(".msheet").textContent, /deneme notu/);
+  a.ev("document.querySelector('.msheet').remove()");
+  a.ev("S.mp.tj = true"); a.click("#mFab"); a.click('[data-mp="renk"]');
+  a.click('[data-tc="mlz"][data-col="off"]'); assert.equal(a.ev("S.mp.tjc.mlz"), "off");
+  assert.match(a.$("#mScroll").getAttribute("style"), /--c-mlz:currentColor/);
   assert.equal(a.ev("MSH.text.length"), 6236);
-  assert.deepEqual(a.errors, []);
+  assert.deepEqual(a.errors.filter(e => !/Not implemented/.test(e)), []); // jsdom scrollBy desteklemiyor
   a.close();
 });
 

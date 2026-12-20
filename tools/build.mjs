@@ -15,7 +15,7 @@ const pkgVersion = JSON.parse(read("package.json")).version;
 export const DATA_ORDER = ["quran", "kurallar", "ornekler", "dersler", "vakif", "okunus", "sozluk", "elifba"];
 export const DATA_LAZY = ["mushaf"]; // Mushaf sekmesi açılınca yüklenir (Kur’an’ın tamamı)
 // src/tecvid.js (çözümleyici) ve src/ses.js (ses paketi) uygulamadan önce eklenir
-const MODS = ["tecvid", "ses", "notify", "nudge", "app"];
+const MODS = ["tecvid", "ses", "mastery", "progress", "notify", "nudge", "app"]; // mastery ve progress: Tilmiz ailesi ortak modülleri (Osmanlıca 60423ca, değiştirmeden kopyalanır)
 
 export function loadParts() {
   const tpl = read("src/index.html");

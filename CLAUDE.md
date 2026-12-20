@@ -10,7 +10,7 @@ Geliştirici Mihenk Labs. Lisans GPL-3.0-or-later. Şifre ya da anahtarlar asla 
 ### Depo yapısı
 - `src/index.html` (şablon), `src/style.css`, `src/app.js` (arayüz ve öğrenme motoru), `src/tecvid.js` (tecvid çözümleyici, `TJ`),
   `src/ses.js` (ses paketi altyapısı, `SES`), `src/notify.js` (hatırlatmalar), `src/nudge.js` (bildirim izni / değerlendirme kartı; ikisi Osmanlıca'dan, o da Tilmiz'den).
-  Derlemede tecvid → ses → notify → nudge → app sırasıyla tek betik olur. Veri `DATA("ad")` ile okunur.
+  Derlemede tecvid → ses → mastery → progress → notify → nudge → app sırasıyla tek betik olur. Veri `DATA("ad")` ile okunur.
 - `data/*.json`: `quran` (Tanzil metni), `kurallar` (30 kural: ad, grup, ders, kısa açıklama, Kuralı bul şıkları `sec`; renkli okuma, sözlük ve özetlerde kullanılır),
   `ornekler` (193 doğrulanmış örnek: [kural, "sure:ayet", kelime]), `dersler` (5 bölüm, 21 ders: anlatım `adim`, soru birimleri `units`),
   `okunus` (35 elle yazılmış Latin harfli okunuş sorusu: doğru + tek tecvid hatasıyla ayrılan yanlışlar), `sozluk` (32 tecvid terimi),
@@ -129,6 +129,19 @@ Kurgu Tilmiz Osmanlıca'dan (sadelik), kapsam Tilmiz'den (hatırlatmalar, sözl�
   (`S.q`, ekrandaki soru dahil) yenilenince aynı soruya döner; T5 kelimeler klavyeyle (Enter/Escape); T6 baloncuk sığar, yeniden konumlanır.
 - Soru metni artık kartın üstünde okunaklı başlık (eskiden 12 px etiket ayetin üstüne taşıyordu); sözlük düğmesinde yalnız 📖.
 - ElevenLabs denemesi: `tools/tts-elifba.mjs` (Elifbâ harf adı ve hece; anahtar yalnızca ortam değişkeninden; `--hiz 0.75`).
+
+### Yayın öncesi 2. aşama: öğrenme sistemi (20 Aralık 2026)
+- **Ortak modüller** (Osmanlıca 60423ca, değiştirmeden kopyalanır): `src/mastery.js` (Leitner; üç ayrı günde doğru = öğrenildi; oturumda doğru
+  bilinen tekrar sorulmaz) ve `src/progress.js` (Gelişim tablosu). Derlemede tecvid → ses → mastery → progress → notify → nudge → app.
+  Kayıtta `S.m`; anahtar `u:<ders birimi anahtarı>` (`lessonKeys`), durak işaretinde `u:vk:<id>`. `.pgh .hl` Tecvid’in vurgu sınıfıyla çakışmasın diye ayrı biçimli.
+- **Tek Pratik**: yalnızca bitirilen (atlanmamış) derslerin birimleri; yalnızca yeni ya da tekrar zamanı gelen birim sorulur (`practiceQ`); kalmayınca
+  “Bugünlük yeter”. Kur’an’dan oku, Kuralı bul, Durak işaretleri ayrı kalır. Bölüm pratikleri ve `S.ms` yüzdesi kalktı (rozetler MS özetini kullanır).
+- **Günün planı** (Dersler üstü `dayPlan`): tekrarlar ≥6 ise ve bugün <15 soru çözüldüyse Tekrar (Pratik), değilse sıradaki ders; ikisi de yoksa “Bugünlük yeter”.
+- **İlk açılış**: “Harflerin okunuşunu biliyorum” (Harfler 1–4 atlanır: `skip`, başarı ve rozet sayılmaz) ve “Kur’an okumayı biliyorum” (Elifbâ geçilir, h1).
+- **Gelişim**: ayrı Dersler ve İlerleme tablosu yerine `Progress.render`: bölüm başına x/y ders, öğrenildi/çalışılıyor/tekrar zamanı, içinde dersler.
+- **Mushaf**: üst çubuk kalktı; ☰ → Git · İşaretler · Tecvid renkleri (her biri sabit boyutlu kendi paneli; Git’in başında “Şu an”, yazı boyu Sayfa’da);
+  sure listesi sade; cüzler 3 sütun kayar; kısa dokunuş bir şey yapmaz, basılı tutunca (480 ms) kelimenin kuralları + 🏷️/🔖 işaret + 📝 not;
+  tecvid renkleri sınıf sınıf açılıp kapanır ve renk seçilir (`S.mp.tjc`, `mshStyle` CSS değişkenleriyle).
 
 ## Sıradaki iş
 **`YAPILACAKLAR.md`**: 2. düzenleme 10 Aralık 2026'da yapıldı; kalanlar orada “Kalanlar” başlığında (ses izni kullanıcı kararı bekliyor).

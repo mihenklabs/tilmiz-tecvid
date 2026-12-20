@@ -460,3 +460,29 @@ details.fold.lsec>summary{align-items:center}details.lsec .hub:last-child{margin
 .wbub{max-height:min(60vh,440px);overflow:auto;overscroll-behavior:contain}
 .wbub .rw{font-size:1.35rem;line-height:1.9;white-space:nowrap}.wbub u.rmk{text-decoration:underline 3px;text-underline-offset:6px;text-decoration-color:var(--tile)}
 .ay .w:focus-visible{outline:2px solid var(--tile);outline-offset:2px;border-radius:4px}
+.pgh{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.pgh small{color:var(--muted);font-size:.84rem;overflow-wrap:anywhere}
+.pgh .pgm{margin-top:4px}
+.pgl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pgr{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}
+.pgr .pgt{font-weight:600;overflow-wrap:anywhere;line-height:1.35}.pgr .pgs{font-size:.84rem;color:var(--muted);overflow-wrap:anywhere}
+.pgr.st-done .pgt{color:var(--ink)}.pgr.st-locked{opacity:.7}.pgr .pgm{margin-top:4px}
+.pgx{margin-top:10px}.pgnote{margin:4px 2px 10px}
+.pgh .hl{background:none;color:var(--tile);font-weight:700;border-radius:0}
+/* İlk açılış: bildiklerini işaretle */
+.welcome .chk{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--surface);min-height:44px;cursor:pointer}
+.welcome .chk input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--tile)}.welcome .chk b{display:block}.welcome .chk small{display:block;color:var(--muted);font-size:.86rem}
+.nextc .pn{display:block;margin-top:8px;opacity:.85;font-size:.85rem}
+/* Mushaf (20 Ara): ☰ üç seçenek, sabit boyutlu paneller, sade sure listesi, renk ayarı, basılı tutunca kelime balonu */
+.mfab{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.mpop{position:absolute;right:0;bottom:56px;display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 8px 26px #0003;min-width:210px;animation:rwgrow .14s ease-out;transform-origin:right bottom}
+.mpop button{min-height:44px;text-align:left;padding:8px 12px;border:0;border-radius:10px;background:none;font:inherit;color:var(--ink);cursor:pointer}.mpop button:hover{background:color-mix(in srgb,var(--tile) 10%,transparent)}
+.sheetc{height:min(72vh,600px);max-height:none}
+.mlist.ms2{gap:0;margin-top:6px}.mlist.ms2>button{display:block;padding:10px 6px;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:.95rem;min-height:44px;background:none}
+.mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.mgrid button{min-height:48px}
+.mcur{margin:0 0 8px}
+.tjset{display:flex;flex-direction:column;gap:10px;margin:8px 0}.tjr{display:flex;flex-direction:column;gap:6px}.tjn{display:flex;align-items:center;gap:8px;font-weight:600}
+.tjp{display:flex;flex-wrap:wrap;gap:6px}.tjp .sw{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}.tjp .sw.on{outline:3px solid var(--ink);outline-offset:1px}
+.tjp .sw.off{width:auto;border-radius:16px;padding:0 10px;background:var(--surface);color:var(--muted);font:inherit;font-size:.85rem}
+.mwb .mwh{display:flex;justify-content:space-between;align-items:center;gap:8px}.mwb .mwh .ar{font-size:1.6rem}.mwbtn{display:flex;gap:4px}.mwbtn .ib{width:44px;height:44px}
+.mwb .mwn{margin-top:8px}.mwb textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:6px}
+.mscroll .w{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
