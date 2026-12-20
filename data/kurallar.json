@@ -1,7 +1,7 @@
 [
   {"id":"izhar","ad":"İzhâr","grup":"nun","ders":"nun1","sec":["idgam_g","idgam_bg","iklab","ihfa"],"kisa":"Nûn-i sâkin ya da tenvinden sonra boğaz harfi (ء ه ع ح غ خ) gelir; nûn açık, ğunnesiz okunur."},
-  {"id":"idgam_g","ad":"İdğâm-ı me‘al-ğunne","grup":"nun","ders":"nun2","sec":["izhar","idgam_bg","iklab","ihfa"],"kisa":"Nûn-i sâkin ya da tenvinden sonra ي ن م و gelir; nûn sonraki harfe katılır, ğunneyle okunur."},
-  {"id":"idgam_bg","ad":"İdğâm-ı bilâ-ğunne","grup":"nun","ders":"nun2","sec":["izhar","idgam_g","iklab","ihfa"],"kisa":"Nûn-i sâkin ya da tenvinden sonra ل ya da ر gelir; nûn tamamen katılır, ğunne yapılmaz."},
+  {"id":"idgam_g","ad":"İdğâm-ı me‘al-ğunne","grup":"nun","ders":"nun2","sec":["izhar","idgam_bg","iklab","ihfa"],"kisa":"Kelime sonundaki nûn-i sâkin ya da tenvinden sonra sonraki kelime ي ن م و ile başlar; nûn sonraki harfe katılır, ğunneyle okunur. Aynı kelimede (ٱلدُّنْيَا gibi) nûn açık okunur."},
+  {"id":"idgam_bg","ad":"İdğâm-ı bilâ-ğunne","grup":"nun","ders":"nun2","sec":["izhar","idgam_g","iklab","ihfa"],"kisa":"Nûn-i sâkin ya da tenvinden sonra sonraki kelime ل ya da ر ile başlar; nûn tamamen katılır, ğunne yapılmaz."},
   {"id":"iklab","ad":"İklâb","grup":"nun","ders":"nun3","sec":["izhar","idgam_g","idgam_bg","ihfa"],"kisa":"Nûn-i sâkin ya da tenvinden sonra ب gelir; nûn ğunneli bir mîme çevrilir."},
   {"id":"ihfa","ad":"İhfâ","grup":"nun","ders":"nun4","sec":["izhar","idgam_g","idgam_bg","iklab"],"kisa":"Nûn-i sâkin ya da tenvinden sonra 15 ihfâ harfinden biri gelir; nûn genizden ğunneyle gizlenir."},
   {"id":"izhar_s","ad":"İzhâr-ı şefevî","grup":"mim","ders":"mim","sec":["ihfa_s","idgam_mim","ihfa"],"kisa":"Mîm-i sâkinden sonra ب ve م dışında bir harf gelir; mîm açık okunur."},

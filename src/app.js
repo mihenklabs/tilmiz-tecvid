@@ -181,6 +181,7 @@ const SILENT = new Set(["idgam_bg", "idgam_misl", "idgam_mutecanis", "idgam_mute
 const STOP_RULES = new Set(["kalkale_k", "med_ariz", "med_lin", "med_ivaz"]);
 const LEN = { med_tabii: "2", med_bedel: "2", med_ivaz: "2", med_sila_k: "2", med_muttasil: "45", med_munfasil: "45", med_sila_t: "45", med_lazim: "6", med_ariz: "246", med_lin: "246" };
 const LEN_TXT = { 2: "2 hareke (bir elif)", 45: "4–5 hareke", 6: "6 hareke (üç elif)", 246: "Durunca 2, 4 ya da 6 hareke" };
+const ARIZ_TXT = ["2, 4 veya 6 hareke", "Yalnız 2 hareke", "Yalnız 6 hareke", "Yalnız 4 veya 5 hareke"];
 const NUN_HOW = { izhar: "Açıkça, ğunnesiz", idgam_g: "Sonraki harfe katılarak, ğunneyle", idgam_bg: "Sonraki harfe tamamen katılarak, ğunnesiz", iklab: "Mîme dönüşerek, ğunneyle", ihfa: "Gizlenerek, genizden ğunneyle" };
 const MIM_HOW = { izhar_s: "Açıkça (dudaklar kapanır, ğunnesiz)", ihfa_s: "Gizlenerek, ğunneyle (dudaklar hafifçe kapanır)", idgam_mim: "Sonraki mîme katılarak, ğunneyle" };
 const DESC = { "ء": "Kısa bir kesinti (hemze)", "ه": "Yumuşak h (Türkçedeki gibi)", "ع": "Gırtlak sıkılarak çıkan ‘ayn’ sesi", "ح": "Nefesli, sert h (hırıltısız)", "غ": "Gargara gibi, sesli ğ", "خ": "Hırıltılı h (damağın arkasından)",
@@ -193,7 +194,6 @@ const CLASH = [
   ["Durmak gerekir.", "Dur."], ["Dur.", "Durmak gerekir."], ["Durmak iyi olur.", "Dur."], ["Dur.", "Durmak iyi olur."],
   ["Durmak caiz ama geçmek daha iyidir.", "Nefes yetmezse durulabilir; geçmek daha iyidir."], ["Nefes yetmezse durulabilir; geçmek daha iyidir.", "Durmak caiz ama geçmek daha iyidir."],
   ["*", "Önceki işaret gibidir."], // kezâlik önceki işaretin anlamını alır: başka bir işaretin yanlış şıkkı olarak doğru sayılabilir
-  ["Durunca 2, 4 ya da 6 hareke", "2 hareke (bir elif)"], // ârız ve lîn: durunca 2 hareke de caiz
   ["Medd-i ârız", "Medd-i lîn"], ["Medd-i lîn", "Medd-i ârız"], ["Medd-i ârız", "Medd-i tabîî"],
 ];
 const clash = (c, w) => CLASH.some(([a, b]) => (a === c || a === "*") && b === w);
@@ -220,7 +220,9 @@ function exQ(ex) {
   else if (MIM_HOW[r]) { types.push(() => opt("İşaretli mîm nasıl okunur?", MIM_HOW[r], Object.values(MIM_HOW))); if (NASAL.has(r)) types.push(() => tap("Genizden, ğunneyle okuduğun harfe dokun.", posOf(an, ws, x => NASAL.has(x), nasalPos))); }
   else if (r === "gunne") types.push(() => tap("Şeddeli olduğu için genizden, ğunneyle okuduğun harfe dokun.", posOf(an, ws, x => NASAL.has(x), nasalPos)));
   else if (r.startsWith("idgam_")) types.push(() => tap("Okunmayan harfe dokun.", silentPos(an, ws)));
-  else if (LEN[r]) { types.push(() => tap("Uzatarak okuduğun harfe dokun.", posOf(an, ws, x => !!LEN[x], maddPos))); types.push(() => opt("İşaretli yer ne kadar uzatılır?", LEN_TXT[LEN[r]], Object.values(LEN_TXT))); }
+  else if (LEN[r]) { types.push(() => tap("Uzatarak okuduğun harfe dokun.", posOf(an, ws, x => !!LEN[x], maddPos))); types.push(() => LEN[r] === "246" // G1 T-01: ârız ve lînde durunca 2, 4 ve 6’nın hepsi geçerli; tek süre soran şık yanlış sayılmaz
+    ? opt("Durduğunda hangi sürelerin tümü geçerlidir?", ARIZ_TXT[0], ARIZ_TXT.slice(1))
+    : opt("İşaretli yer ne kadar uzatılır?", LEN_TXT[LEN[r]], Object.values(LEN_TXT))); }
   else if (r.startsWith("kalkale")) types.push(() => tap("Sesi yaylanan (kalkale yapılan) harfe dokun.", posOf(an, ws, x => x.startsWith("kalkale"))));
   else if (r.startsWith("lam_")) { types.push(() => opt("İşaretli lâm okunur mu?", r === "lam_kamer" ? "Okunur (açıkça)" : "Okunmaz, sonraki harf şeddeli okunur", ["Okunur (açıkça)", "Okunmaz, sonraki harf şeddeli okunur"])); if (r === "lam_sems") types.push(() => tap("Okunmayan harfe dokun.", silentPos(an, ws))); }
   else if (r.startsWith("ra_")) types.push(() => opt("İşaretli râ nasıl okunur?", r === "ra_kalin" ? "Kalın" : "İnce", ["Kalın", "İnce"]));
@@ -310,7 +312,7 @@ function exAt(f, label = "Örnek") {
 }
 function kalinOptQ() { const ch = pick1([...ISTILA]); return { rule: "kalin", q: "Hangisi her zaman kalın okunan bir harftir?", opts: opts4(`<span class="ar">${ch}</span>`, shuffle([..."سهتدذكز"]).map(x => `<span class="ar">${x}</span>`)), info: "Her zaman kalın okunan harfler: خ ص ض غ ط ق ظ",
   ...exAt(exFind("k:" + ch, (an, wi) => { const cl = an.words[wi].cl, ci = cl.findIndex((c, i) => c.b === ch && TJ.spoken(cl, i)); return ci < 0 ? null : [[wi, ci]]; })) }; }
-function nunHarfQ() { const ch = pick1([...LETTERS].filter(x => x !== "ن")), r = "ءهعحغخ".includes(ch) ? "izhar" : "ينمو".includes(ch) ? "idgam_g" : "لر".includes(ch) ? "idgam_bg" : ch === "ب" ? "iklab" : "ihfa"; return { rule: r, q: "Nûn-i sâkin ya da tenvinden sonra bu harf gelirse nûn nasıl okunur?", show: ch, opts: opts4(NUN_HOW[r], shuffle(Object.values(NUN_HOW))), info: RULE[r].kisa,
+function nunHarfQ() { const ch = pick1([...LETTERS].filter(x => x !== "ن")), r = "ءهعحغخ".includes(ch) ? "izhar" : "ينمو".includes(ch) ? "idgam_g" : "لر".includes(ch) ? "idgam_bg" : ch === "ب" ? "iklab" : "ihfa"; return { rule: r, q: "Kelime sonundaki sakin nûn ya da tenvinden sonra, geçerek okurken sonraki kelime bu harfle başlarsa nûn nasıl okunur?", show: ch, opts: opts4(NUN_HOW[r], shuffle(Object.values(NUN_HOW))), info: RULE[r].kisa,
   ...exAt(exFind("n:" + ch, (an, wi) => ruleAt(an, wi, ["izhar", "idgam_g", "idgam_bg", "iklab", "ihfa"], x => x.p[1] && bkey(an.words[x.p[1][0]].cl[x.p[1][1]]) === ch)) || exFind("n:" + r, (an, wi) => ruleAt(an, wi, [r]))) }; }
 const KAMERI = "ءبجحخعغفقكمهوي";
 function lamHarfQ() { const ch = pick1([...LETTERS]), k = KAMERI.includes(ch), A = "Lâm okunur", B = "Lâm okunmaz, bu harf şeddeli okunur"; return { rule: k ? "lam_kamer" : "lam_sems", q: "ٱلْ’dan sonra bu harf gelirse lâm okunur mu?", show: ch, opts: opts4(k ? A : B, [k ? B : A]), info: "Kamerî harfler (lâm okunur): " + [...KAMERI].join(" "),
@@ -320,7 +322,7 @@ const VK_MED = { t_m: "ۘ", t_t: "ۗ", t_c: "ۚ", t_z: "ۖ", t_s: "ۖ", t_la: "�
 function vakifQ(set, x) {
   const lbl = set === "medine" ? "Medine mushafı" : "Türkiye’de basılan mushaflar", sym = set === "medine" ? x.s : VK_MED[x.id];
   const f = sym && exFind("v:" + sym, (an, wi) => an.words[wi].mk.some(m => m.includes(sym)) ? an.words[wi].cl.map((c, ci) => [wi, ci]) : null);
-  return { mk: "u:vk:" + x.id, q: `${lbl}: bu işareti görünce ne yaparsın?`, show: `<span class="mk">${x.s}</span>`, opts: opts4(x.m, shuffle(VKF[set].filter(y => y.m !== x.m).map(y => y.m))), info: `${x.ad}: ${x.m}`,
+  return { mk: "u:vk:" + x.id, q: `${lbl}: bu işaret ne yapmanı söyler?`, show: `<span class="mk">${x.s}</span>`, opts: opts4(x.m, shuffle(VKF[set].filter(y => y.m !== x.m).map(y => y.m))), info: `${x.ad}: ${x.m}`,
     ...exAt(f, set === "medine" ? "Örnek (işaretten önceki kelime)" : `Medine yazımında benzeri (${sym})`) };
 }
 // Durunca son harf: ayet sonu kelimeleri
@@ -329,7 +331,8 @@ const STOP_POOL = (() => { const out = []; for (const s of SURAS) Q.s[s].forEach
   if ((L.b === "ا" || L.b === "ى") && L.bare && P.tn === "an") kind = "ivaz"; else if (L.b === "ة") kind = "he"; else if (!TJ.isMadd(cl, cl.length - 1) && !L.dag && !"اوىيۥۦ".includes(L.b) && !L.md) kind = "sakin";
   if (kind) out.push({ ref, w, kind }); }); return out; })();
 const STOP_TXT = { sakin: "Son harf sakin (harekesiz) okunur", ivaz: "Tenvin yerine elifle uzatılır (…â)", he: "ة yerine h okunur" };
-function stopQ() { const x = pickClip(STOP_POOL, y => hasClip(y.ref, y.w)), an = anOf(x.ref); return { rule: "vakif", ref: x.ref, wk: [x.w, x.w], q: "Ayet sonunda durursan bu kelimeyi nasıl bitirirsin?", show: an.words[x.w].t, opts: opts4(STOP_TXT[x.kind], Object.values(STOP_TXT)), info: "Durunca son harf sakin okunur; iki üstünlü tenvin elifle uzatılır; yuvarlak ة, h okunur." }; }
+const HE_TXT = ["Sakin ه (h)", "Sakin ت (t)", "Ötreli ت (tü)"]; // G1 T-04: yuvarlak tâ için sesle sorulur (“sakin okunur” ile “h okunur” ikisi de doğru sanılabiliyordu)
+function stopQ() { const x = pickClip(STOP_POOL, y => hasClip(y.ref, y.w)), an = anOf(x.ref), he = x.kind === "he"; return { rule: "vakif", ref: x.ref, wk: [x.w, x.w], q: he ? "Ayet sonunda durunca bu kelimeyi hangi sesle bitirirsin?" : "Ayet sonunda durursan bu kelimeyi nasıl bitirirsin?", show: an.words[x.w].t, opts: he ? opts4(HE_TXT[0], HE_TXT.slice(1)) : opts4(STOP_TXT[x.kind], [STOP_TXT.sakin, STOP_TXT.ivaz]), info: "Durunca son harf sakin okunur; iki üstünlü tenvin elifle uzatılır; yuvarlak ة, h okunur." }; }
 // Latin harfli okunuş soruları (data/okunus.json, elle yazıldı)
 function okunusQ(o) { const m = o.q.match(/^\[\[([\d:]+)\|(.+)\]\]$/); return { rule: "okunus", ref: m[1], wk: quoteSpan(m[1], m[2]) || undefined, q: "Nasıl okunur?", show: quote(m[1], m[2]) || m[2], ctx: o.s || "", opts: opts4(o.r, shuffle(o.o)), info: o.n, long: o.r.length > 24, sesKey: "okunus:" + (OKN.indexOf(o) + 1) }; }
 // Dinleyerek ayırt etme: hâfızın doğru ve bilerek yanlış okuyuşu (ses paketinde ikisi de varsa)

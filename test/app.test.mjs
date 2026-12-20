@@ -342,3 +342,35 @@ test("T4: yarım kalan ders yenilenince aynı soruya döner", () => {
   assert.equal(b.ev("gq.right + gq.wrong"), 2);
   b.close();
 });
+
+// G1 (GPT bağımsız denetimi) kabul testi: üretim filtresinden (CLASH) bağımsız, elle yazılmış beklenen cevaplar.
+// KABUL[doğru] = o soruda doğru sayılabilecek diğer cevaplar; bunlar yanlış şık olarak hiç gelmemeli.
+const KABUL = {
+  "Geçmek daha iyidir; durmak da caizdir.": ["Durmak da geçmek de caizdir."], // eski genel izin metni artık hiç gelmemeli
+  "Durmak daha iyidir; geçmek de caizdir.": ["Durmak da geçmek de caizdir."],
+  "Durmak gerekir.": ["Dur."], "Dur.": ["Durmak gerekir.", "Durmak iyi olur."], "Durmak iyi olur.": ["Dur."],
+  "Durmak caiz ama geçmek daha iyidir.": ["Nefes yetmezse durulabilir; geçmek daha iyidir."], "Nefes yetmezse durulabilir; geçmek daha iyidir.": ["Durmak caiz ama geçmek daha iyidir."],
+  "2, 4 veya 6 hareke": ["6 hareke (üç elif)", "2 hareke (bir elif)"], "Durunca 2, 4 ya da 6 hareke": ["6 hareke (üç elif)", "2 hareke (bir elif)"], // eski biçim (T-01) yeniden doğmasın
+  "Sakin ه (h)": ["Son harf sakin (harekesiz) okunur", "ة yerine h okunur"],
+  "Medd-i ârız": ["Medd-i lîn", "Medd-i tabîî"], "Medd-i lîn": ["Medd-i ârız"],
+};
+test("G1 kabul testi: hiçbir soruda doğru sayılabilecek bir cevap yanlış şık olmaz; ârız/lîn, sılî/kılî, nûn kelime sınırı, yuvarlak tâ", () => {
+  const les = {}; for (const id of ["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "h1", "h2", "h3", "h4", "nun1", "nun2", "nun3", "nun4", "mim", "gunne", "med1", "med2", "med3", "med4", "kalkale", "lam", "ra", "celal", "vakif", "isaret", "ibtida"]) les[id] = { n: 1, ok: 1 };
+  const a = openApp({ state: st({ les }) });
+  const qs = a.ev(`(() => { const out = []; const add = q => { if (q.opts) out.push({ q: q.q, ok: q.opts.find(o => o.ok).h, wrong: q.opts.filter(o => !o.ok).map(o => o.h) }); };
+    for (const L of LES) for (const u of lessonUnits(L)) for (let i = 0; i < 12; i++) add(u.gen());
+    for (const m of TR_MODES) if (m.gen && m.ok()) { const g = m.gen(); for (let i = 0; i < 400; i++) add(g()); }
+    for (const set of ["medine", "turkiye"]) for (const x of VKF[set]) for (let i = 0; i < 20; i++) add(vakifQ(set, x));
+    for (let i = 0; i < 300; i++) add(stopQ());
+    return out; })()`);
+  const bad = new Set();
+  for (const q of qs) for (const w of q.wrong) if ((KABUL[q.ok] || []).includes(w)) bad.add(q.q + " → doğru: " + q.ok + " / yanlış gösterilen: " + w);
+  assert.deepEqual([...bad], []);
+  assert.ok(qs.some(q => q.ok === "2, 4 veya 6 hareke" && /hangi sürelerin tümü/.test(q.q)), "ârız/lîn sorusu yeni biçimde");
+  assert.ok(qs.some(q => q.ok === "Sakin ه (h)"), "yuvarlak tâ sesle sorulur");
+  assert.ok(qs.filter(q => /bu harfle başlarsa/.test(q.q)).length && !qs.some(q => /^Nûn-i sâkin ya da tenvinden sonra bu harf/.test(q.q)), "nûn sorusunda kelime sınırı");
+  assert.ok(!qs.some(q => [q.ok, ...q.wrong].includes("Durmak da geçmek de caizdir.")), "genel izin şıkkı tercih belirtmediğini söyler");
+  // T-03 karşı örnek: aynı kelimedeki نْي (A‘lâ 16, ٱلدُّنْيَا) idğâm değildir
+  assert.equal(a.ev(`anOf("87:16").rules.some(r => r.r === "idgam_g" && r.p.some(p => anOf("87:16").words[p[0]].t.normalize("NFD").includes("ٱلدُّنْيَا".normalize("NFD"))))`), false);
+  a.close();
+});
