@@ -486,3 +486,4 @@ details.fold.lsec>summary{align-items:center}details.lsec .hub:last-child{margin
 .mwb .mwh{display:flex;justify-content:space-between;align-items:center;gap:8px}.mwb .mwh .ar{font-size:1.6rem}.mwbtn{display:flex;gap:4px}.mwbtn .ib{width:44px;height:44px}
 .mwb .mwn{margin-top:8px}.mwb textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:6px}
 .mscroll .w{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+details.lsec .hub{box-sizing:border-box;max-width:100%;min-width:0} /* açılan bölümde ders kartları kutudan taşmasın */

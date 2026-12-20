@@ -20,22 +20,24 @@ class CDP {
   async ev(expr) { const r = await this.send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; }
 }
 
-const les = {}; for (const id of ["h1", "h2", "h3", "h4", "nun1", "nun2", "nun3", "nun4", "mim"]) les[id] = { n: 1, ok: 1, at: "2026-12-10" };
-const STATE = { v: 2, t: Date.now(), welcomed: 1, sesNo: 1, les, set: {}, rd: { 112: "2026-12-10", 113: "2026-12-11" }, oku: { "112:1": "2026-12-10" }, pr: { karisik: { r: 64, w: 11 } }, err: { ihfa: 4, "ح": 2 } };
+const les = {}; for (const id of ["e1", "e2", "e3", "e4", "h1", "h2", "h3", "h4", "nun1", "nun2", "nun3", "nun4", "mim"]) les[id] = { n: 1, ok: 1, at: "2026-12-10" };
+// Ustalık: birkaç konu öğrenilmiş, birkaçı çalışılıyor (Gelişim tablosu ve günün planı için)
+const m = {}; ["harf:ع", "harf:ح", "harf:غ", "harf:خ", "harf:ق", "harf:ك"].forEach((k, i) => { m["u:" + k] = i < 4 ? { b: 3, n: 99999, c: 3, w: 0 } : { b: 1, n: 99999, c: 1, w: 1 }; });
+const STATE = { v: 2, t: Date.now(), welcomed: 1, elf: "ogren", sesNo: 1, les, m, set: {}, rd: { 1: "2026-12-10", 112: "2026-12-10", 113: "2026-12-11" }, log: { "2026-12-08": { a: 20, c: 17 }, "2026-12-09": { a: 14, c: 12 }, "2026-12-10": { a: 25, c: 22 } }, streak: { last: "2026-12-10", c: 3 } };
 const go = (hash, extra = "") => `nav(${JSON.stringify(hash)}); await new Promise(r => setTimeout(r, 120)); ${extra}`;
 const SHOTS = [
   ["1-dersler", go("dersler")],
-  ["2-ders", go("dersler", `goLesson(LIDX.nun4);`)],
-  ["3-ayette-bul", go("dersler", `startQuiz({ title: "Genizden okunanlar", gen: () => bulQ("nasal", ["ihfa"]), back: () => {} });`)],
-  ["4-renkli-okuma", go("antrenman", `av = { mode: "read", s: 112 }; render();`)],
-  ["5-gelisim", go("gelisim")],
-  ["6-sozluk", go("sozluk")],
+  ["2-elifba", go("dersler", `goLesson(LIDX.e5);`)],
+  ["3-pratik", go("antrenman", `startPractice(); let g = 0; while (gq && !/şaretli/.test(gq.cur.q.q) && g++ < 40) quizNext();`)],
+  ["4-kurandan-oku", go("antrenman", `av = { mode: "read", s: 1 }; render(); await new Promise(r => setTimeout(r, 200)); const ws = [...document.querySelectorAll("[data-w^=\\"6:\\"]")]; ws[ws.length - 1].click(); await new Promise(r => setTimeout(r, 200)); document.querySelector(".wbub").scrollIntoView({ block: "end" });`)],
+  ["5-mushaf", go("mushaf", `for (let i = 0; i < 60 && !document.querySelector(".mpage"); i++) await new Promise(r => setTimeout(r, 100)); mst().tj = true; mshGoto(582); await new Promise(r => setTimeout(r, 300)); document.querySelector('.mpage[data-p="582"]').scrollIntoView({ block: "start" }); window.__keep = 1;`)],
+  ["6-gelisim", go("gelisim", `folds.add("p-harf"); render();`)],
 ];
 const FEATURE = `<div style="position:fixed;inset:0;background:#17594A;color:#F5F7FA;display:flex;align-items:center;gap:56px;padding:0 64px;font-family:Rubik,sans-serif;overflow:hidden">
   <img src="icons/icon-512.png" style="width:230px;height:230px;border-radius:44px;flex:none;box-shadow:0 8px 30px #0006">
   <div><div style="font-size:64px;font-weight:700;line-height:1.1">Tilmiz Tecvid</div>
-  <div style="font-size:30px;margin-top:14px;opacity:.92">Kur’an’ı doğru okumayı öğren</div>
-  <div style="font-size:24px;margin-top:26px;color:#E8B04A">Ücretsiz · Reklamsız · İnternetsiz</div></div></div>`;
+  <div style="font-size:30px;margin-top:14px;opacity:.92">Kur’an’ı tecvidle doğru okumayı öğren</div>
+  <div style="font-size:24px;margin-top:26px;color:#E8B04A">Elifbâ · Tecvid · Mushaf · Hâfız sesi</div></div></div>`;
 
 async function shot(c, file) { const r = await c.send("Page.captureScreenshot", { format: "png" }); fs.writeFileSync(file, Buffer.from(r.data, "base64")); console.log(path.relative(root, file)); }
 
@@ -57,7 +59,7 @@ async function main() {
     await c.send("Emulation.setDeviceMetricsOverride", { width: 360, height: 640, deviceScaleFactor: 3, mobile: true });
     for (const [nm, code] of SHOTS) {
       await load(); await c.ev(`(async () => { ${code} })()`);
-      await c.ev(`(async () => { document.querySelectorAll(".nudge, #toast").forEach(e => e.remove()); window.scrollTo(0, 0); await document.fonts.ready; return true; })()`); await sleep(400);
+      await c.ev(`(async () => { document.querySelectorAll(".nudge, #toast").forEach(e => e.remove()); if (!document.querySelector(".wbub") && !window.__keep) window.scrollTo(0, 0); await document.fonts.ready; return true; })()`); await sleep(400);
       await shot(c, path.join(OUT, "screenshots", nm + ".png"));
     }
     await c.send("Emulation.setDeviceMetricsOverride", { width: 1024, height: 500, deviceScaleFactor: 1, mobile: false });

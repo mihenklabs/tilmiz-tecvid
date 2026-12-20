@@ -1,6 +1,6 @@
 # Play Console beyanları: cevap taslağı (Tilmiz Tecvid)
 
-Taslak; Console'u kullanıcı doldurur. Cevaplar uygulamanın bugünkü davranışına göredir (13 Aralık 2026, sürüm 0.2.0).
+Taslak; Console'u kullanıcı doldurur. Cevaplar uygulamanın bugünkü davranışına göredir (20 Aralık 2026, sürüm 0.3.0, adres https://tilmiz-tecvid.github.io/).
 Davranış değişirse (ör. konuşma tanıma modeli, sunucu, form) bu belge güncellenmeli.
 
 ## Uygulama içeriği
@@ -11,12 +11,12 @@ Davranış değişirse (ör. konuşma tanıma modeli, sunucu, form) bu belge gü
   **Aileler Politikası** geçerli: reklam yok, üçüncü taraf SDK yok, veri toplanmıyor; bunu taahhüt et. “Öğretmen Onaylı” programına başvurma: Hayır.
 - **Haber uygulaması:** Hayır. **COVID-19 izleme:** Hayır. **Devlet uygulaması:** Hayır. **Finansal özellikler:** Yok. **Sağlık:** Yok.
 - **İzinler (Android paketi):** `POST_NOTIFICATIONS` (isteğe bağlı hatırlatma), `RECEIVE_BOOT_COMPLETED` (telefon yeniden başlayınca hatırlatmaları
-  yeniden kurmak). Mikrofon Android izni olarak istenmez; “Ayeti oku”da kayıt Chrome (web) izniyle yalnızca kullanıcı düğmeye basınca yapılır.
+  yeniden kurmak). Mikrofon kullanılmaz (“Ayeti oku” kaldırıldı).
 
 ## Veri güvenliği
 - **Uygulamanız, zorunlu kullanıcı verisi türlerinden herhangi birini topluyor ya da paylaşıyor mu?** Hayır.
-  - Gerekçe: İlerleme ve ayarlar yalnızca cihazda (tarayıcı depolaması) tutulur; hiçbir sunucuya gönderilmez. Ses kaydı yalnızca bellekte, o ekranda
-    kalır ve ekrandan çıkınca silinir; cihazdan çıkmaz (Google'ın tanımına göre “toplama” sayılmaz). Hatırlatma saati cihazda hesaplanır.
+  - Gerekçe: İlerleme ve ayarlar yalnızca cihazda (tarayıcı depolaması) tutulur; hiçbir sunucuya gönderilmez. Ses kaydı yapılmaz.
+    Play uygulaması ilerlemenin sıkıştırılmış bir kopyasını yalnızca kendi cihaz deposunda (SharedPreferences) tutar; cihazdan çıkmaz. Hatırlatma saati cihazda hesaplanır.
     Ses paketi ve uygulama dosyaları sitemizden indirilir; bu indirme kullanıcı verisi göndermez. Analiz, kilitlenme raporu, reklam SDK'sı yok.
   - Not: Tilmiz'deki “Bize ulaşın” formu Tecvid'de yok (yalnızca e-posta bağlantısı). Form eklenirse bu cevap değişir.
 - **Aktarımda şifreleme:** Veri toplanmadığı için soru çıkmayabilir; çıkarsa: Evet (bütün bağlantılar HTTPS).
