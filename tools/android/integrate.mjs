@@ -27,7 +27,19 @@ function patch(file, edits) {
   fs.writeFileSync(file, s);
 }
 
+// Site adresi (dist/twa/twa-manifest.json, app.config.json siteUrl): TWA host, başlangıç yolu ve Digital Asset Links kaynağı her seferinde eşitlenir
+// (20 Ara: uygulama kendi kökenine taşındı, https://tilmiz-tecvid.github.io/). Android yedeği paket adına bağlı olduğu için kökenden bağımsızdır.
+function syncHost(proj) {
+  const tw = JSON.parse(fs.readFileSync(path.join(root, "dist/twa/twa-manifest.json"), "utf8"));
+  const g = path.join(proj, "app/build.gradle");
+  let t = fs.readFileSync(g, "utf8");
+  t = t.replace(/hostName: '[^']*'/, `hostName: '${tw.host}'`).replace(/launchUrl: '[^']*'/, `launchUrl: '${tw.startUrl}'`);
+  fs.writeFileSync(g, t);
+  const sx = path.join(proj, "app/src/main/res/values/strings.xml");
+  if (fs.existsSync(sx)) fs.writeFileSync(sx, fs.readFileSync(sx, "utf8").replace(/(\\"site\\": \\")https:\/\/[^\\]+(\\")/, `$1https://${tw.host}$2`));
+}
 export function integrate(proj) {
+  syncHost(proj);
   const app = path.join(proj, "app/src/main"), pkgDir = path.join(app, PKG_PATH);
   if (!fs.existsSync(path.join(pkgDir, "LauncherActivity.java"))) throw new Error("LauncherActivity.java yok: paket adı ya da proje klasörü yanlış");
   copyDir(path.join(root, "android/src/main/java"), path.join(app, "java"));

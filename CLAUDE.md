@@ -145,6 +145,14 @@ Kurgu Tilmiz Osmanlıca'dan (sadelik), kapsam Tilmiz'den (hatırlatmalar, sözl�
   sure listesi sade; cüzler 3 sütun kayar; kısa dokunuş bir şey yapmaz, basılı tutunca (480 ms) kelimenin kuralları + 🏷️/🔖 işaret + 📝 not;
   tecvid renkleri sınıf sınıf açılıp kapanır ve renk seçilir (`S.mp.tjc`, `mshStyle` CSS değişkenleriyle).
 
+### Kendi kökeni (20 Aralık 2026, organizasyon taşıması)
+- Uygulama adresi **https://tilmiz-tecvid.github.io/** (depo tilmiz-tecvid/tilmiz-tecvid.github.io; origin iki push adresli, eski mihenklabs/tilmiz-tecvid de aynı sürümü yayınlar).
+  `app.config.json siteUrl` → canonical, TWA host (`tilmiz-tecvid.github.io`) ve start_url (`/`); sitede `.well-known/assetlinks.json` (`fingerprints`: Play imza 7C:7B…EB, yükleme 9E:45…E9).
+  Google Digital Asset Links API ile doğrulandı. `integrate.mjs` her derlemede build.gradle hostName/launchUrl ve strings.xml assetStatements’ı eşitler.
+- Ses paketi mihenklabs.github.io/tilmiz-tecvid-ses/’te kalır; yeni kökenden CORS ile iner (Access-Control-Allow-Origin: *), denendi.
+- Android 0.3.0 (300): yedek köprüsü (caps backup:1) ve yeni host. **AAB henüz üretilmedi**: ailenin son tek imzasında (aab.ps1), Play yüklemesini Proje Yöneticisi yapar.
+  Yeni kökende yedeğin kendiliğinden geri yüklenmesi imzalı APK ile cihazda/öykünücüde denenecek (debug imzası assetlinks’te olmadığı için postMessage kanalı açılmaz).
+
 ## Sıradaki iş
 **`YAPILACAKLAR.md`**: 2. düzenleme 10 Aralık 2026'da yapıldı; kalanlar orada “Kalanlar” başlığında (ses izni kullanıcı kararı bekliyor).
 
