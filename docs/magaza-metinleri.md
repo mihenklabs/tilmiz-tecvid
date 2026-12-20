@@ -48,4 +48,4 @@ Hatırlatma bildirimleri artık uygulamada da çalışıyor; büyük yazı boyut
 
 ## Kategori ve iletişim
 - Kategori: Eğitim. Etiketler: eğitim, din, dil öğrenme.
-- E-posta: mihenklabs@gmail.com · Web sitesi: https://mihenklabs.github.io/ · Gizlilik politikası: https://mihenklabs.github.io/tilmiz-tecvid/privacy.html
+- E-posta: mihenklabs@gmail.com · Web sitesi: https://mihenklabs.github.io/ · Gizlilik politikası: https://tilmiz-tecvid.github.io/privacy.html

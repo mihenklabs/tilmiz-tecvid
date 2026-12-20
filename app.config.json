@@ -8,5 +8,10 @@
   "tagline": "Kur’an okumada tecvid kurallarını adım adım öğren.",
   "themeColor": "#23415F",
   "contactEmail": "mihenklabs@gmail.com",
-  "sesUrl": "https://mihenklabs.github.io/tilmiz-tecvid-ses/"
+  "sesUrl": "https://mihenklabs.github.io/tilmiz-tecvid-ses/",
+  "siteUrl": "https://tilmiz-tecvid.github.io/",
+  "fingerprints": [
+    "7C:7B:59:44:AB:F3:10:CD:D4:2C:E0:B7:CA:AD:42:F0:CF:41:43:A6:D7:D4:D2:CD:25:B5:B9:68:17:3B:4B:EB",
+    "9E:45:DC:7D:18:F3:66:8C:0E:12:9D:B0:57:CF:5F:C6:FA:2A:31:C8:E1:D0:74:BA:9D:53:95:B9:72:44:E4:E9"
+  ]
 }

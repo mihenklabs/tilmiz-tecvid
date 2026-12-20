@@ -4,7 +4,7 @@ Taslak; Console'u kullanıcı doldurur. Cevaplar uygulamanın bugünkü davranı
 Davranış değişirse (ör. konuşma tanıma modeli, sunucu, form) bu belge güncellenmeli.
 
 ## Uygulama içeriği
-- **Gizlilik politikası:** https://mihenklabs.github.io/tilmiz-tecvid/privacy.html
+- **Gizlilik politikası:** https://tilmiz-tecvid.github.io/privacy.html
 - **Reklamlar:** Hayır, reklam içermiyor.
 - **Uygulama erişimi:** Bütün işlevler kısıtlama olmadan kullanılabilir (giriş yok).
 - **Hedef kitle ve içerik:** Yaş grupları: 6–8 (uygulama 7+ için tasarlandı), 9–12, 13–15, 16–17, 18 ve üzeri. Çocuklar hedef kitlede olduğu için

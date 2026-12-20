@@ -52,6 +52,8 @@ export function buildStandalone(p = loadParts()) {
   return names(fill(p.tpl, head, dataTags + `<script>\n${p.js}</script>\n`));
 }
 
+// Uygulamanın adresi: kendi GitHub organizasyonunun kökü (app.config.json siteUrl); eski proje sayfası geçiş süresince aynı sürümü yayınlar
+const SITE_URL = cfg.siteUrl || `https://${cfg.githubUser}.github.io/${cfg.repo}/`;
 export function buildSite(out = r("dist/site"), p = loadParts()) {
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
@@ -82,7 +84,7 @@ export function buildSite(out = r("dist/site"), p = loadParts()) {
 if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 </script>
 `;
-  const siteUrl = `https://${cfg.githubUser}.github.io/${cfg.repo}/`;
+  const siteUrl = SITE_URL;
   const desc = "Türkçe konuşanlar için ücretsiz, reklamsız tecvid öğrenme: mahreçler, sıfatlar, nûn ve mîm kuralları, medler, kalkale, vakıf; ayetlerde kuralı bulma ve renkli okuma.";
   const head = `<meta name="theme-color" content="${cfg.themeColor}">
 <meta name="description" content="${desc}">
@@ -95,6 +97,9 @@ ${Object.values(dataUrls).map(u => `<link rel="preload" href="${u}" as="fetch" c
   emit("index.html", names(fill(p.tpl, head, boot)));
   const version = hash(files.slice().sort().map(f => f + ":" + hash(fs.readFileSync(path.join(out, f)))).join("|"));
   const core = ["./", ...files.filter(f => !/\.(md|txt)$/.test(f) && f !== "LICENSE")];
+  // Digital Asset Links: TWA bu kökeni Play uygulamasına bağlar (yalnızca kökte çalışır; service worker önbelleğine girmez)
+  fs.mkdirSync(path.join(out, ".well-known"), { recursive: true });
+  fs.writeFileSync(path.join(out, ".well-known/assetlinks.json"), JSON.stringify([{ relation: ["delegate_permission/common.handle_all_urls", "delegate_permission/common.use_as_origin"], target: { namespace: "android_app", package_name: cfg.packageId, sha256_cert_fingerprints: cfg.fingerprints || [] } }], null, 2) + "\n");
   emit("sw.js", names(read("src/pwa/sw.js")).replace("__VERSION__", version).replace("__CORE__", JSON.stringify(core)));
   return { out, files, version };
 }
@@ -103,13 +108,13 @@ ${Object.values(dataUrls).map(u => `<link rel="preload" href="${u}" as="fetch" c
 // İmza anahtarı depoda tutulmaz; imza derleme sırasında ortam değişkenleriyle verilir.
 export function buildTwa(out = r("dist/twa/twa-manifest.json")) {
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  const host = `${cfg.githubUser}.github.io`, base = `https://${host}/${cfg.repo}/`;
+  const base = SITE_URL, host = new URL(base).host; // 20 Ara: kendi kökeni (tilmiz-tecvid.github.io), uygulama kökte
   const [maj, min = 0, pat = 0] = pkgVersion.split(".").map(Number);
   const m = {
     packageId: cfg.packageId, host, name: cfg.name, launcherName: cfg.shortName,
     display: "standalone", orientation: "portrait", themeColor: cfg.themeColor, themeColorDark: "#13181D",
     navigationColor: cfg.themeColor, navigationColorDark: "#13181D", navigationDividerColor: cfg.themeColor, navigationDividerColorDark: "#13181D",
-    backgroundColor: "#F1EFE9", enableNotifications: true, splashScreenFadeOutDuration: 300, startUrl: `/${cfg.repo}/`,
+    backgroundColor: "#F1EFE9", enableNotifications: true, splashScreenFadeOutDuration: 300, startUrl: new URL(base).pathname,
     iconUrl: base + "icons/icon-512.png", maskableIconUrl: base + "icons/maskable-512.png", monochromeIconUrl: base + "icons/icon-192.png",
     webManifestUrl: base + "manifest.webmanifest", fallbackType: "customtabs",
     appVersion: pkgVersion, appVersionCode: maj * 10000 + min * 100 + pat,
