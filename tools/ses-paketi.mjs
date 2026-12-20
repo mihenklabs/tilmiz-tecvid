@@ -59,7 +59,9 @@ export function buildPack(inDir, outDir, { okuyan = "", lisans = "", ffmpeg = ha
     if (seen.has(base)) { report.tekrar.push(path.basename(f)); continue; }
     seen.set(base, f);
   }
-  fs.rmSync(outDir, { recursive: true, force: true });
+  // Klasörün kendisi silinmez, yalnızca içi boşaltılır: çıktı klasörü bir bağlantı (junction) olabilir (20 Ara: silinince gerçek klasöre dönmüştü)
+  fs.mkdirSync(outDir, { recursive: true });
+  for (const e of fs.readdirSync(outDir)) fs.rmSync(path.join(outDir, e), { recursive: true, force: true });
   fs.mkdirSync(path.join(outDir, "f"), { recursive: true });
   const index = {};
   for (const [base, f] of seen) {
