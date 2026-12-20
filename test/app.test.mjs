@@ -374,3 +374,10 @@ test("G1 kabul testi: hiçbir soruda doğru sayılabilecek bir cevap yanlış ş
   assert.equal(a.ev(`anOf("87:16").rules.some(r => r.r === "idgam_g" && r.p.some(p => anOf("87:16").words[p[0]].t.normalize("NFD").includes("ٱلدُّنْيَا".normalize("NFD"))))`), false);
   a.close();
 });
+
+test("Android yedeği: boş kayıt yedeğin üstüne yazılmaz (yalnızca sıfırlamada)", () => {
+  const a = openApp();
+  const sent = a.ev(`(() => { const out = []; natPort = { postMessage: m => out.push(JSON.parse(m)) }; natCaps.backup = 1; natBackup(true); return out.length; })()`);
+  assert.equal(sent, 0, "boş kayıt gönderilmedi");
+  a.close();
+});

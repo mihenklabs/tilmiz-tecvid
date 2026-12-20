@@ -176,8 +176,10 @@ async function gzUnpack(s) {
   return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
 }
 const localEmpty = () => !Object.keys(S.les).length && !Object.keys(S.log).length;
-function natBackup(force) {
-  if (!natPort || !natCaps.backup || natBkBusy) return;
+// Boş kayıt yedeğe yalnızca bilerek sıfırlamada yazılır (reset=true): yoksa yeni kökende ya da silinmiş veride, yedek gelmeden
+// sayfa gizlenince boş kayıt yedeğin üstüne yazılıp ilerleme kaybolurdu (öykünücüde 0.3.0 ile bulundu, 20 Ara).
+function natBackup(force, reset) {
+  if (!natPort || !natCaps.backup || natBkBusy || (localEmpty() && !reset)) return;
   if (!force && Date.now() - natBkAt < 60000) return; // en çok dakikada bir
   natBkAt = Date.now(); natBkBusy = true;
   gzPack(exportText()).then(data => { try { natPort.postMessage(JSON.stringify({ type: "tilmiz-backup", data })); } catch (e) {} }, () => {}).finally(() => { natBkBusy = false; });

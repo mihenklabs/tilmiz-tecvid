@@ -957,7 +957,7 @@ function settings() {
   $("#bkFile").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const err = importText(String(r.result)); toast(err || "Yedek geri yüklendi."); if (!err) settings(); }; r.readAsText(f); };
   $("#bkCopy").onclick = () => { $("#bkTxt").value = exportText(); $("#bkTxt").select(); };
   $("#bkPaste").onclick = () => { const err = importText($("#bkTxt").value.trim()); toast(err || "Yedek geri yüklendi."); if (!err) settings(); };
-  holdButton($("#reset"), 2000, () => { S = DEF(); save(); try { natBackup(true); } catch (e) {} applyTheme(); toast("İlerleme sıfırlandı."); lv = { mode: "list" }; nav("dersler"); });
+  holdButton($("#reset"), 2000, () => { S = DEF(); save(); try { natBackup(true, true); } catch (e) {} applyTheme(); toast("İlerleme sıfırlandı."); lv = { mode: "list" }; nav("dersler"); });
   const si = $("#sesI"); if (si) si.onclick = async () => { try { await SES.install((i, n) => { si.textContent = `${i}/${n}`; sesPart(i, n); }); sesPart(); toast("Ses paketi indirildi."); } catch (er) { toast("İndirme yarıda kaldı; “Devam et” ile kaldığı yerden sürer."); } settings(); };
   const sd = $("#sesDel"); if (sd) sd.onclick = async () => { if (!confirm("Hâfız okuyuşu telefondan silinsin mi? İstediğin zaman yeniden indirebilirsin.")) return; await SES.remove(); toast("Ses paketi silindi."); settings(); };
 }
