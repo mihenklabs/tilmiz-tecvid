@@ -47,7 +47,8 @@ Okuyan: ${okuyan || "—"}. Kayıtlar Wikimedia Commons'tan alındı (yükleyen 
 |---|---|---|
 ` + rows.map(([s, k]) => `| ${s} | ${k.lisans} | ${k.sayfa} |`).join("\n") + "\n";
 }
-export function buildPack(inDir, outDir, { okuyan = "", lisans = "", ffmpeg = hasFfmpeg(), kaynak = null } = {}) {
+// atempo: klasör adına göre perdeyi koruyarak yavaşlatma, ör. { el: 0.85 } (ElevenLabs sesleri normal hızda üretilir, Tilmiz ailesinde %85 çalınır)
+export function buildPack(inDir, outDir, { okuyan = "", lisans = "", ffmpeg = hasFfmpeg(), kaynak = null, atempo = {} } = {}) {
   const want = new Map(rows.map(r => [r.f, r])), report = { tamam: [], tanınmayan: [], tekrar: [], uyari: [], eksik: {} };
   // Birden çok klasör virgülle verilebilir (ör. ayet kayıtları, kesilmiş kelimeler, Elifbâ kayıtları)
   const files = String(inDir).split(",").flatMap(d => fs.readdirSync(d).map(f => path.join(d, f))).filter(f => EXT.has(path.extname(f).toLowerCase())).sort((a, b) => path.basename(a).localeCompare(path.basename(b)));
@@ -66,7 +67,7 @@ export function buildPack(inDir, outDir, { okuyan = "", lisans = "", ffmpeg = ha
     let ext = path.extname(f).toLowerCase(), data;
     if (ffmpeg) {
       const tmp = path.join(outDir, "f", base + ".tmp.opus");
-      const r = spawnSync(process.env.FFMPEG || "ffmpeg", ["-y", "-loglevel", "error", "-i", src, "-ac", "1", "-af", FILTRE, "-c:a", "libopus", "-b:a", "40k", tmp]);
+      const r = spawnSync(process.env.FFMPEG || "ffmpeg", ["-y", "-loglevel", "error", "-i", src, "-ac", "1", "-af", (atempo[path.basename(path.dirname(src))] ? `atempo=${atempo[path.basename(path.dirname(src))]},` : "") + FILTRE, "-c:a", "libopus", "-b:a", "40k", tmp]);
       if (r.status !== 0) { report.uyari.push(`${f}: dönüştürülemedi (${String(r.stderr).trim().slice(0, 120)})`); continue; }
       data = fs.readFileSync(tmp); fs.rmSync(tmp); ext = ".opus";
     } else {
@@ -87,7 +88,7 @@ export function buildPack(inDir, outDir, { okuyan = "", lisans = "", ffmpeg = ha
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), opt = {}, pos = [];
-  for (let i = 0; i < args.length; i++) { if (args[i] === "--okuyan") opt.okuyan = args[++i]; else if (args[i] === "--lisans") opt.lisans = args[++i]; else if (args[i] === "--kaynak") opt.kaynak = JSON.parse(fs.readFileSync(args[++i], "utf8")); else pos.push(args[i]); }
+  for (let i = 0; i < args.length; i++) { if (args[i] === "--okuyan") opt.okuyan = args[++i]; else if (args[i] === "--lisans") opt.lisans = args[++i]; else if (args[i] === "--kaynak") opt.kaynak = JSON.parse(fs.readFileSync(args[++i], "utf8")); else if (args[i] === "--atempo") { const [d, t] = args[++i].split("="); (opt.atempo = opt.atempo || {})[d] = +t; } else pos.push(args[i]); }
   if (!pos[0]) { console.error("Kullanım: node tools/ses-paketi.mjs <kayıt-klasörü> [çıktı=dist/ses] [--okuyan \"Ad\"] [--lisans \"CC BY 4.0\"]"); process.exit(1); }
   const out = path.resolve(pos[1] || path.join(root, "dist/ses"));
   const ff = hasFfmpeg();

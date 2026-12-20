@@ -11,6 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { recordingList } from "./ses-liste.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const API = "https://api.elevenlabs.io/v1";
@@ -35,7 +36,9 @@ export function items() {
   for (const r of ELF.harfler) for (const [mk, h] of [["\u064E", 2], ["\u0650", 3], ["\u064F", 4]]) { const syl = (r[0] === "ا" ? (h === 3 ? "إ" : "أ") : r[0]) + mk; out.push({ k: "hece:" + syl, ch: r[0], ar: syl, tr: r[h] }); }
   return out;
 }
-const done = it => { const f = it.k.replace(":", "_"); return ["kayit", "el"].some(d => fs.existsSync(path.join(HAM, d, f + ".webm")) || fs.existsSync(path.join(HAM, d, f + ".mp3"))); };
+// Dosya adı ses-liste.mjs ile aynı (harfad_NN, hece_NN_u/e/o): ses-paketi.mjs anahtarı buradan bulur. ElevenLabs çıktısı ham/el/ klasörüne.
+const FNAME = new Map(recordingList().rows.filter(r => r.k).map(r => [r.k, r.f]));
+const done = it => { const f = FNAME.get(it.k); return ["kayit", "el"].some(d => fs.existsSync(path.join(HAM, d, f + ".webm")) || fs.existsSync(path.join(HAM, d, f + ".mp3"))); };
 
 function need() { if (!KEY) { console.error("ELEVENLABS_API_KEY ortam değişkeni yok (anahtarı dosyaya yazma)."); process.exit(1); } }
 async function api(p, opt = {}) {
@@ -65,6 +68,15 @@ if (cmd === "liste") {
   const q = (process.argv[3] || "").toLowerCase();
   const j = await (await api("/voices")).json();
   for (const v of j.voices) if (!q || v.name.toLowerCase().includes(q)) console.log(v.voice_id, "|", v.name, "|", v.category);
+} else if (cmd === "uret") {
+  // Eksiklerin hepsi, normal hızda (hız paketlemede: ses-paketi.mjs --atempo el=0.85); harf adı harekeli Arapça ad, hece tek başına. Sırayla, tek istek.
+  need();
+  const voice = process.argv[3]; if (!voice) { console.error("ses kimliği ver"); process.exit(1); }
+  const todo = items().filter(x => !done(x)), dir = path.join(HAM, "el"); fs.mkdirSync(dir, { recursive: true });
+  const n = todo.reduce((a, x) => a + chars(x.ar), 0), sub = await (await api("/user/subscription")).json(), left = sub.character_limit - sub.character_count;
+  console.log(`${todo.length} kayıt, ${n} karakter · kalan kota ${left}`); if (n > left) { console.error("Kota yetmiyor."); process.exit(2); }
+  for (const it of todo) await tts(voice, it.ar, path.join(dir, FNAME.get(it.k) + ".mp3"));
+  console.log(`${todo.length} kayıt → ${dir}`);
 } else if (cmd === "ornek") {
   need();
   const voice = process.argv[3]; if (!voice) { console.error("ses kimliği ver"); process.exit(1); }

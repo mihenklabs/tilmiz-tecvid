@@ -128,7 +128,9 @@ Kurgu Tilmiz Osmanlıca'dan (sadelik), kapsam Tilmiz'den (hatırlatmalar, sözl�
   T2 kayıt çalınamazsa uyarı (`SES.onfail`); T3 Kur’an’dan oku baloncuğunda her kural kendi harfi altı çizili kelimeyle; T4 yarım ders
   (`S.q`, ekrandaki soru dahil) yenilenince aynı soruya döner; T5 kelimeler klavyeyle (Enter/Escape); T6 baloncuk sığar, yeniden konumlanır.
 - Soru metni artık kartın üstünde okunaklı başlık (eskiden 12 px etiket ayetin üstüne taşıyordu); sözlük düğmesinde yalnız 📖.
-- ElevenLabs denemesi: `tools/tts-elifba.mjs` (Elifbâ harf adı ve hece; anahtar yalnızca ortam değişkeninden; `--hiz 0.75`).
+- Elifbâ sesleri ElevenLabs (Mazen Lawand, eleven_multilingual_v2): `tools/tts-elifba.mjs uret <ses>` normal hızda `ham/el/` (harfad_NN: harekeli Arapça ad, hece_NN_u/e/o: tek hece);
+  kullanıcı kararı (20 Ara): Tilmiz ailesinde seslendirme %85 hızda → `ses-paketi.mjs … --atempo el=0.85` (perde korunur, ek kredi yok).
+  Paket yerelde 967 kayıt (D:/Tilmiz/tilmiz-tecvid-ses); **yayınlanmadı**: ses paketleri Tilmiz ailesinin işleri bitince birlikte yayınlanacak (kök sitede hâlâ 854).
 
 ### Yayın öncesi 2. aşama: öğrenme sistemi (20 Aralık 2026)
 - **Ortak modüller** (Osmanlıca 60423ca, değiştirmeden kopyalanır): `src/mastery.js` (Leitner; üç ayrı günde doğru = öğrenildi; oturumda doğru
