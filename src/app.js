@@ -91,7 +91,7 @@ function saveBanner(on) {
   b.querySelector("#saveRetry").onclick = () => { save(); if (!saveFailed) toast("Kaydedildi."); };
 }
 function save() {
-  S.t = Date.now();
+  S.t = Date.now(); if (S.nbReset && !localEmpty()) delete S.nbReset;
   // K1: hata yutulmaz; bellekteki son durum her kayıtta yeniden denenir, başarılı olunca uyarı kalkar
   try { localStorage.setItem(KEY, JSON.stringify(S)); if (saveFailed) { saveFailed = false; saveBanner(false); } }
   catch (e) { saveFailed = true; try { saveBanner(true); } catch (x) {} }
@@ -924,7 +924,7 @@ function importText(t) {
 const NEW_ORIGIN = "https://tilmiz-tecvid.github.io", OLD_RECOVERY = "https://mihenklabs.github.io/tilmiz-tecvid/kurtar.html";
 const TRANSFER_KEY = KEY + "-aktarim-anahtari", TRANSFER_MS = 5 * 60000;
 function recoveryCard(inSettings) {
-  if (location.origin !== NEW_ORIGIN || (!inSettings && !localEmpty())) return "";
+  if (location.origin !== NEW_ORIGIN || (!inSettings && (!localEmpty() || S.nbReset))) return "";
   return `<section class="${inSettings ? "set" : "nudge"}" id="recCard">${inSettings ? "<h3>Eski ilerlemeni geri getir</h3>" : "<b>Güncellemeden sonra ilerlemen görünmüyor mu?</b>"}
     <p>Uygulamanın adresi değişti. Eski adresteki dersleri, yarım kalan soruyu ve Mushaf işaretlerini bu cihazdan getirebiliriz.${inSettings ? " Burada da ilerlemen varsa önce sana sorulur." : ""}</p>
     <div class="row"><button class="btn" id="recGo">Eski ilerlememi geri getir</button></div>${inSettings ? `<p class="note"><a href="kurtar.html">Saklanan kayıtları dosya olarak indir</a></p>` : ""}</section>`;
@@ -1011,7 +1011,7 @@ function settings() {
   $("#bkFile").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const err = importText(String(r.result)); toast(err || "Yedek geri yüklendi."); if (!err) settings(); }; r.readAsText(f); };
   $("#bkCopy").onclick = () => { $("#bkTxt").value = exportText(); $("#bkTxt").select(); };
   $("#bkPaste").onclick = () => { const err = importText($("#bkTxt").value.trim()); toast(err || "Yedek geri yüklendi."); if (!err) settings(); };
-  holdButton($("#reset"), 2000, () => { S = DEF(); save(); try { natBackup(true, true); } catch (e) {} applyTheme(); toast("İlerleme sıfırlandı."); lv = { mode: "list" }; nav("dersler"); });
+  holdButton($("#reset"), 2000, () => { S = Object.assign(DEF(), { nbReset: 1 }); save(); try { natBackup(true, true); } catch (e) {} applyTheme(); toast("İlerleme sıfırlandı."); lv = { mode: "list" }; nav("dersler"); });
   const si = $("#sesI"); if (si) si.onclick = async () => { try { await SES.install((i, n) => { si.textContent = `${i}/${n}`; sesPart(i, n); }); sesPart(); toast("Ses paketi indirildi."); } catch (er) { toast("İndirme yarıda kaldı; “Devam et” ile kaldığı yerden sürer."); } settings(); };
   const sd = $("#sesDel"); if (sd) sd.onclick = async () => { if (!confirm("Hâfız okuyuşu telefondan silinsin mi? İstediğin zaman yeniden indirebilirsin.")) return; await SES.remove(); toast("Ses paketi silindi."); settings(); };
 }

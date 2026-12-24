@@ -161,7 +161,7 @@ const notifPath = () => (typeof isPlay === "function" && isPlay()) || natPort ||
 // web kökenine değil uygulamanın paket adına bağlıdır: tarayıcı verisi silinse ya da uygulama yeni bir adrese (kökene) taşınsa da kalır.
 // Yerel uygulama kanal açılınca {"type":"backup","t":…,"data":…} gönderir; yerel kayıt boşsa (yeni köken, silinmiş veri) kendiliğinden
 // geri yüklenir. Sıfırlamada boş kayıt hemen gönderilir ki eski ilerleme geri gelmesin. Sıkıştırma Tilmiz'in gzPack yöntemi.
-let natBkAt = 0, natBkBusy = false;
+let natBkAt = 0, natBkBusy = false, natBkGen = 0;
 const natPortOn = () => !!natPort;
 async function gzPack(str) {
   if (typeof CompressionStream === "undefined") return "j:" + str;
@@ -180,19 +180,21 @@ const hasLearning = d => !!d && typeof d === "object" && (["les", "log", "m", "l
 const localEmpty = () => !hasLearning(S);
 // Boş kayıt yedeğe yalnızca bilerek sıfırlamada yazılır (reset=true): yoksa yeni kökende ya da silinmiş veride, yedek gelmeden
 // sayfa gizlenince boş kayıt yedeğin üstüne yazılıp ilerleme kaybolurdu (öykünücüde 0.3.0 ile bulundu, 20 Ara).
+// S.nbReset: bilerek sıfırlandı (yeni ilerleme olunca save() kaldırır). Kanal o an kapalıysa boş kayıt sonraki açılışta gönderilir, eski yedek geri yüklenmez.
+// natBkGen: sıfırlamadan önce sıkıştırılmaya başlanan eski kayıt sonradan gidip boş kaydın üstüne yazmasın. (Yöntem Tilmiz Arapça'dan, e1cc188)
 function natBackup(force, reset) {
-  if (!natPort || !natCaps.backup || natBkBusy || (localEmpty() && !reset)) return;
+  if (!natPort || !natCaps.backup || (localEmpty() && !reset) || (natBkBusy && !reset)) return;
   if (!force && Date.now() - natBkAt < 60000) return; // en çok dakikada bir
-  natBkAt = Date.now(); natBkBusy = true;
-  gzPack(exportText()).then(data => { try { natPort.postMessage(JSON.stringify({ type: "tilmiz-backup", data })); } catch (e) {} }, () => {}).finally(() => { natBkBusy = false; });
+  natBkAt = Date.now(); natBkBusy = true; const gen = ++natBkGen;
+  gzPack(exportText()).then(data => { if (gen === natBkGen) try { natPort.postMessage(JSON.stringify({ type: "tilmiz-backup", data })); } catch (e) {} }, () => {}).finally(() => { if (gen === natBkGen) natBkBusy = false; });
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") try { natBackup(true); } catch (e) {} });
 function natBackupMsg(d) {
   if (!d || d.type !== "backup") return false;
-  if (!d.data || !localEmpty()) return true;
+  if (!d.data || !localEmpty() || S.nbReset) return true;
   return gzUnpack(String(d.data)).then(txt => {
     const o = JSON.parse(txt), st = (o && o.S) || {};
-    if (o.app !== "tilmiz-tecvid" || !hasLearning(st) || !localEmpty()) return;
+    if (o.app !== "tilmiz-tecvid" || !hasLearning(st) || !localEmpty() || S.nbReset) return;
     if (!importText(txt)) { toast("Önceki ilerlemen bu telefondaki yedekten geri yüklendi."); try { render(); } catch (e) {} }
   }).catch(() => {}), true;
 }
@@ -214,7 +216,7 @@ window.addEventListener("message", e => {
   natPort = e.ports[0];
   natPort.onmessage = m => {
     if (m.data === "tilmiz-native-hello") { sendPlan(); if (view === "ayarlar") settings(); return; }
-    try { const d = JSON.parse(m.data); if (d.type === "shown") remShown(d.tag, d.at); else if (!natBackupMsg(d)) { natCapsMsg(d); if (d.type === "caps" && !localEmpty()) natBackup(true); } } catch (x) {}
+    try { const d = JSON.parse(m.data); if (d.type === "shown") remShown(d.tag, d.at); else if (!natBackupMsg(d)) { natCapsMsg(d); if (d.type === "caps") natBackup(true, !!S.nbReset && localEmpty()); } } catch (x) {}
   };
   sendPlan();
   if (view === "ayarlar") settings();
