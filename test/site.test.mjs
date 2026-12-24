@@ -43,3 +43,10 @@ test("site sürümü veriyi ayrı dosyalardan yükleyip açılır", async () => 
   assert.deepEqual(a.errors, []);
   a.close();
 });
+
+test("gizlilik sayfası ve bildirimler bugünkü uygulamayı anlatır: kaldırılan “Ayeti oku” ve ses kaydı yok", () => {
+  const p = fs.readFileSync(path.join(site, "privacy.html"), "utf8");
+  assert.doesNotMatch(p, /Ayeti oku|Sesimi kaydet|\{\{/);
+  for (const re of [/Mikrofon[^.]*kullanılmaz/, /Google yedeklemesi/, /Yedek dosyası/, /Eski adresten/, /ses paketi/i, /Hatırlatma/]) assert.match(p, re);
+  assert.doesNotMatch(standaloneHtml(), /Ayeti oku bölümü|getUserMedia|MediaRecorder/);
+});

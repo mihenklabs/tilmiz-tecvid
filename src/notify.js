@@ -89,7 +89,7 @@ function remMessage(at, gap, ctx) {
   if (gap === 1 && st >= 3 && ctx.streakRisk) C.push(["seri", `🔥 ${st} günlük serin devam etsin`, "Bugün birkaç dakika yeter: bir ayet oku ya da kısa bir antrenman yap."]);
   if (ctx.lesson) C.push(["ders", ctx.started ? `Yarım kalan ders: ${ctx.lesson}` : `Sıradaki ders: ${ctx.lesson}`, "Birkaç dakikalık bir ders seni bekliyor."]);
   if (w) C.push(["terim", `Bugünün terimi: ${w.ar}`, `${w.tr}`]);
-  if (ctx.sure) C.push(["sure", `Bugün ${ctx.sure} suresini oku`, "Ayeti oku bölümünde sesli oku, kaydet ve dinle."]);
+  if (ctx.sure) C.push(["sure", `Bugün ${ctx.sure} suresini oku`, "Kur’an’dan oku bölümünde tecvid renkleriyle oku; istersen hâfızdan dinle."]);
   if (gap >= 4 && gap <= 10) C.push(["ozledik", "Tecvid çalışman seni bekliyor", "Kaldığın yerden devam et; birkaç soru yeter."]);
   if (gap > 10) C.push(["donus", "Yeniden başlamak kolay", "Bugün bir ayet oku: geri dönmek için güzel bir gün."]);
   C.push(["genel", `${name} ile 5 dakika`, "Hadi birkaç ayeti tecvidle okuyalım!"]);
@@ -102,7 +102,7 @@ function remContext() {
   const nk = nextLesson();
   return {
     streak: streakNow(), lesson: nk >= 0 ? LES[nk].t : null, started: nk >= 0 && !!lesOf(LES[nk]),
-    sure: (() => { const s = SURAS.find(s => Q.s[s].some((t, k) => !S.oku[s + ":" + (k + 1)])); return s ? Q.names[s] : null; })(),
+    sure: (() => { const s = SURAS.find(s => !S.rd[s]); return s ? Q.names[s] : null; })(),
     pickWord: d => { const x = SOZ[(d * 7919) % SOZ.length]; return x ? { ar: x[0], tr: x[2] } : null; },
   };
 }

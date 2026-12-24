@@ -46,7 +46,7 @@ GELİŞİM
 
 GİZLİLİK
 • Reklam yok, abonelik yok, hesap açmak gerekmez.
-• Hiçbir kişisel veri toplanmaz; ilerlemen yalnızca telefonunda saklanır, istersen yedek dosyası alırsın.
+• Hiçbir kişisel veri toplanmaz; ilerlemen telefonunda saklanır ve bize gönderilmez, istersen yedek dosyası alırsın.
 • İstersen çalışma saatine göre günde en fazla bir hatırlatma (21.00–08.00 arası sessiz).
 
 Uygulama 7 yaş ve üzeri için uygundur. Tamamen ücretsizdir: reklam, abonelik ya da uygulama içi satın alma yoktur.

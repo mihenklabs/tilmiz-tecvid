@@ -1,6 +1,6 @@
 # Play Console beyanları: cevap taslağı (Tilmiz Tecvid)
 
-Taslak; Console'u kullanıcı doldurur. Cevaplar uygulamanın bugünkü davranışına göredir (20 Aralık 2026, sürüm 0.3.0, adres https://tilmiz-tecvid.github.io/).
+Taslak; Console'u kullanıcı doldurur. Cevaplar uygulamanın bugünkü davranışına göredir (24 Aralık 2026, sürüm 0.3.0, adres https://tilmiz-tecvid.github.io/).
 Davranış değişirse (ör. konuşma tanıma modeli, sunucu, form) bu belge güncellenmeli.
 
 ## Uygulama içeriği
@@ -16,11 +16,13 @@ Davranış değişirse (ör. konuşma tanıma modeli, sunucu, form) bu belge gü
 ## Veri güvenliği
 - **Uygulamanız, zorunlu kullanıcı verisi türlerinden herhangi birini topluyor ya da paylaşıyor mu?** Hayır.
   - Gerekçe: İlerleme ve ayarlar yalnızca cihazda (tarayıcı depolaması) tutulur; hiçbir sunucuya gönderilmez. Ses kaydı yapılmaz.
-    Play uygulaması ilerlemenin sıkıştırılmış bir kopyasını yalnızca kendi cihaz deposunda (SharedPreferences) tutar; cihazdan çıkmaz. Hatırlatma saati cihazda hesaplanır.
+    Play uygulaması ilerlemenin sıkıştırılmış bir kopyasını kendi cihaz deposunda (SharedPreferences) tutar; bize gönderilmez. Paket `allowBackup=true`:
+    kullanıcının Google cihaz yedeği açıksa Android bu kopyayı onun kendi Google hesabına yedekleyebilir (geliştirici erişemez; gizlilik sayfasında yazılı). Hatırlatma saati cihazda hesaplanır.
     Ses paketi ve uygulama dosyaları sitemizden indirilir; bu indirme kullanıcı verisi göndermez. Analiz, kilitlenme raporu, reklam SDK'sı yok.
   - Not: Tilmiz'deki “Bize ulaşın” formu Tecvid'de yok (yalnızca e-posta bağlantısı). Form eklenirse bu cevap değişir.
 - **Aktarımda şifreleme:** Veri toplanmadığı için soru çıkmayabilir; çıkarsa: Evet (bütün bağlantılar HTTPS).
-- **Veri silme talebi:** Hesap yok; veri cihazdadır, uygulama verisi silinince silinir (Ayarlar → Sıfırla da var).
+- **Veri silme talebi:** Hesap yok; veri cihazdadır. Ayarlar → Sıfırla ilerlemeyi ve Android kopyasını sıfırlar; tarayıcıdaki bütün kayıt site verisi temizlenince silinir
+  (uygulamayı kaldırmak Chrome'daki kaydı her zaman silmez).
 
 ## İçerik derecelendirmesi (IARC anketi)
 - Kategori: **Referans, Haberler veya Eğitim**.
