@@ -175,7 +175,9 @@ async function gzUnpack(s) {
   const bin = atob(s.slice(3)), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
 }
-const localEmpty = () => !Object.keys(S.les).length && !Object.keys(S.log).length;
+// Kayıtta ilerleme var mı: dersler, günlük çalışma, ustalık, Mushaf işaretleri (ls: 1. sürüm)
+const hasLearning = d => !!d && typeof d === "object" && (["les", "log", "m", "ls"].some(k => Object.keys(d[k] || {}).length) || !!((d.mp || {}).bm || []).length);
+const localEmpty = () => !hasLearning(S);
 // Boş kayıt yedeğe yalnızca bilerek sıfırlamada yazılır (reset=true): yoksa yeni kökende ya da silinmiş veride, yedek gelmeden
 // sayfa gizlenince boş kayıt yedeğin üstüne yazılıp ilerleme kaybolurdu (öykünücüde 0.3.0 ile bulundu, 20 Ara).
 function natBackup(force, reset) {
@@ -190,7 +192,7 @@ function natBackupMsg(d) {
   if (!d.data || !localEmpty()) return true;
   return gzUnpack(String(d.data)).then(txt => {
     const o = JSON.parse(txt), st = (o && o.S) || {};
-    if (o.app !== "tilmiz-tecvid" || (!Object.keys(st.les || {}).length && !Object.keys(st.log || {}).length) || !localEmpty()) return;
+    if (o.app !== "tilmiz-tecvid" || !hasLearning(st) || !localEmpty()) return;
     if (!importText(txt)) { toast("Önceki ilerlemen bu telefondaki yedekten geri yüklendi."); try { render(); } catch (e) {} }
   }).catch(() => {}), true;
 }

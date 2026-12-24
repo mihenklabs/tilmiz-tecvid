@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>{{APP_NAME}} | İlerleme kurtarma</title>
+<style>body{max-width:38rem;margin:6vh auto;padding:1.25rem;font:17px/1.55 system-ui;color:#1D2328;background:#F1EFE9}h1{line-height:1.2}article{padding:1rem;background:#fff;border-radius:14px;margin:1rem 0}a{color:#17594A}article a{display:block;margin-top:.6rem;background:#17594A;color:#fff;padding:.75rem;border-radius:8px;text-align:center;text-decoration:none}</style></head>
+<body><main><strong>{{APP_NAME}}</strong><h1>İlerleme kurtarma</h1>
+<p id="source"></p><p>Bu adresteki kayıtlar aşağıda. Kayıtlar bu cihazda kalır, sunucuya gönderilmez.</p>
+<section id="results"></section><p id="help"></p>
+<p>İndirdiğin dosyayı uygulamada <b>Ayarlar → Yedeği geri yükle</b> ile yükleyebilirsin. Yükleme mevcut kaydın yerine geçer; önce onun da yedeğini al.</p></main>
+<script>
+// Uygulama eski adresten (mihenklabs.github.io/tilmiz-tecvid) kendi adresine taşındı; tarayıcı kayıtları adrese bağlı olduğu için ilerleme eskide kaldı.
+// Uygulama bu sayfayı eski adreste #don-<anahtar> ile açar; kayıt o tek kullanımlık anahtarla (AES-GCM) şifrelenip yeni adrese adres parçasında (#geri-…)
+// döner. Adres parçası sunucuya gönderilmez; hedef sabittir. Eski kayıt silinmez ve değiştirilmez. Yöntem Tilmiz Arapça'dan (src/kurtar.html).
+const KEY = "tilmiz-tecvid-v1", TARGET = "https://tilmiz-tecvid.github.io", OLD = "https://mihenklabs.github.io";
+const $ = s => document.querySelector(s), isOld = location.origin === OLD;
+async function returnPacket(secret, raw) {
+  if (!raw) return "empty";
+  const aes = await crypto.subtle.importKey("raw", Uint8Array.from(atob(secret), c => c.charCodeAt(0)), "AES-GCM", false, ["encrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(12)), enc = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aes, new TextEncoder().encode(raw)));
+  const packet = new Uint8Array(12 + enc.length); packet.set(iv); packet.set(enc, 12);
+  if (packet.length > 1400000) throw new Error("kayıt çok büyük");
+  let bin = ""; for (let i = 0; i < packet.length; i += 8192) bin += String.fromCharCode(...packet.subarray(i, i + 8192));
+  return btoa(bin).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+}
+function list() {
+  $("#source").textContent = isOld ? "Eski uygulama adresi" : "Yeni uygulama adresi";
+  try {
+    const keys = Object.keys(localStorage).filter(k => k === KEY || k.startsWith(KEY + "-okunamadi-") || k.startsWith(KEY + "-aktarim-oncesi-"));
+    for (const k of keys) {
+      const raw = localStorage.getItem(k), card = document.createElement("article"), link = document.createElement("a");
+      let S = null; try { S = JSON.parse(raw); } catch (e) {}
+      const ok = !!S && typeof S === "object" && !Array.isArray(S);
+      card.textContent = (k === KEY ? "Ana kayıt" : k.includes("-aktarim-oncesi-") ? "Aktarım öncesi kopya" : "Okunamadığı için ayrı saklanan kayıt")
+        + (ok ? " · " + Object.values(S.les || {}).filter(x => x && x.ok).length + " ders bitti · " + ((S.mp || {}).bm || []).length + " Mushaf işareti" : " · Okunamadı; bu dosya doğrudan yüklenemez.");
+      link.href = URL.createObjectURL(new Blob([ok ? JSON.stringify({ app: "tilmiz-tecvid", v: 2, at: new Date().toISOString(), S }) : raw], { type: "application/json" }));
+      link.download = "tilmiz-tecvid-" + (isOld ? "eski-" : "yeni-") + $("#results").childElementCount + (ok ? ".json" : ".txt");
+      link.textContent = ok ? "Yedeği indir" : "Ham kopyayı sakla";
+      card.append(link); $("#results").append(card);
+    }
+    if (!keys.length) $("#help").textContent = "Burada kayıt bulunamadı. ";
+  } catch (e) { $("#help").textContent = "Tarayıcı depolamasına erişilemedi. "; }
+  const a = document.createElement("a"); a.href = isOld ? TARGET + "/" : OLD + "/tilmiz-tecvid/kurtar.html"; a.textContent = isOld ? "Uygulamayı yeni adresinde aç" : "Eski adresteki kayıtlara bak"; $("#help").append(a);
+}
+const secret = (location.hash.match(/^#don-([A-Za-z0-9+/]{43}=)$/) || [])[1];
+if (isOld && top === self && secret) {
+  history.replaceState(null, "", location.pathname);
+  $("main").textContent = "Eski ilerlemen aranıyor…";
+  Promise.resolve().then(() => returnPacket(secret, localStorage.getItem(KEY))).then(p => location.replace(TARGET + "/#geri-" + p))
+    .catch(() => { $("main").textContent = "Aktarım yapılamadı. Eski kaydın duruyor. Uygulamaya geri dönüp yeniden dene."; });
+} else list();
+</script></body></html>

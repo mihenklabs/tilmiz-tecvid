@@ -153,6 +153,14 @@ Kurgu Tilmiz Osmanlıca'dan (sadelik), kapsam Tilmiz'den (hatırlatmalar, sözl�
 - Android 0.3.0 (300): yedek köprüsü (caps backup:1) ve yeni host. **AAB henüz üretilmedi**: ailenin son tek imzasında (aab.ps1), Play yüklemesini Proje Yöneticisi yapar.
   Yeni kökende yedeğin kendiliğinden geri yüklenmesi imzalı APK ile cihazda/öykünücüde denenecek (debug imzası assetlinks’te olmadığı için postMessage kanalı açılmaz).
 
+### Eski adresten ilerleme kurtarma (24 Aralık 2026, yöntem Tilmiz Arapça'dan)
+- `src/pwa/kurtar.html` iki adreste de yayımlanır. Uygulama (yalnız tilmiz-tecvid.github.io'da; boş kayıtta Dersler'de, her zaman Ayarlar'da) “Eski ilerlememi geri getir” →
+  aynı sekmede eski adresin kurtar.html#don-<anahtar> sayfası kaydı AES-GCM ile şifreler → `/#geri-<paket>` ile döner (`recoveryURL`, `receiveTransfer`, `applyOldRecord`).
+  Anahtar tek kullanımlık, 5 dk. İki tarafta ilerleme varsa sorulur; mevcut kayıt `-aktarim-oncesi-<zaman>` anahtarına kopyalanmadan üstüne yazılmaz. Eski kayıt silinmez.
+- **Eski depo arşivlenir ya da eski Pages kapanırsa** kurtar.html kök sitede `tilmiz-tecvid/kurtar.html` olarak kalmalı; yoksa kurtarma çalışmaz.
+- “Boş kayıt” (`localEmpty`/`hasLearning`, notify.js) artık ustalık ve Mushaf işaretlerini de ilerleme sayar (Android yedeği de bunu kullanır).
+- Ekran testi `kutu` denetimi: öğe, en yakın kenarlıklı kutusundan yana taşarsa hata.
+
 ## Sıradaki iş
 **`YAPILACAKLAR.md`**: 2. düzenleme 10 Aralık 2026'da yapıldı; kalanlar orada “Kalanlar” başlığında (ses izni kullanıcı kararı bekliyor).
 

@@ -25,13 +25,13 @@ export function loadTJ() {
  * Uygulamayı açar. state verilirse localStorage'a önceden yazılır.
  * Dönen nesne: { window, document, errors, $, $$, ev(kod), click(seçici), go(sekme), text(), close() }
  */
-export function openApp({ state, hash = "", html = standaloneHtml(), beforeParse } = {}) {
+export function openApp({ state, hash = "", url = "https://tecvid.test/", html = standaloneHtml(), beforeParse } = {}) {
   const errors = [];
   const vc = new VirtualConsole();
   vc.on("jsdomError", e => errors.push(String(e && (e.stack || e.message) || e)));
   vc.on("error", (...a) => errors.push(a.map(String).join(" ")));
   const dom = new JSDOM(html, {
-    url: "https://tecvid.test/" + (hash ? "#" + hash : ""),
+    url: url + (hash ? "#" + hash : ""),
     runScripts: "dangerously",
     pretendToBeVisual: true,
     virtualConsole: vc,

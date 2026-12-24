@@ -602,6 +602,7 @@ function lessonsView() {
     <label class="chk"><input type="checkbox" id="wKuran"> <span><b>Kur’an okumayı biliyorum</b><small>Harekeli okuyabiliyorum; doğrudan tecvide başla</small></span></label>
     <div class="askb"><button class="btn primary" id="wGo">Başla</button></div></section>`;
   else h += dayPlan(nk);
+  h += recoveryCard();
   h += sesCard() || nudgeCard();
   for (const sec of SECS) {
     const ls = LES.map((L, k) => [L, k]).filter(([L]) => L.g === sec.id), open = lsecOpen.has(sec.id) || (!lsecTouched && nk >= 0 && LES[nk].g === sec.id);
@@ -609,7 +610,7 @@ function lessonsView() {
   }
   h += `<p class="note mut">${S.set.seq === false ? "Ders kilidi kapalı: bütün dersler açık. Ayarlar’dan yeniden açabilirsin." : "Dersler sırayla açılır. Bir dersi bitirmek için her soruyu art arda iki kez doğru cevapla; yanlış yaptığın soru biraz sonra yeniden gelir. Konuyu zaten biliyorsan kilitli derse dokunup açabilirsin."}</p>`;
   app.innerHTML = h;
-  bindNudge(render); bindSesCard();
+  bindNudge(render); bindSesCard(); bindRecovery();
   app.querySelectorAll("details.lsec").forEach(d => d.addEventListener("toggle", () => { lsecTouched = true; if (d.open) lsecOpen.add(d.dataset.ls); else lsecOpen.delete(d.dataset.ls); }));
   const gt = $("#goTrain"); if (gt) gt.onclick = () => nav("antrenman");
   const gp = $("#goPrac"); if (gp) gp.onclick = startPractice;
@@ -917,6 +918,58 @@ function importText(t) {
   if (!o || o.app !== "tilmiz-tecvid" || !o.S || typeof o.S !== "object") return "Bu dosya Tilmiz Tecvid yedeği değil.";
   S = normalize(o.S); save(); applyTheme(); return null;
 }
+// ---------- Eski adresten ilerleme kurtarma (24 Aralık; yöntem Tilmiz Arapça'dan) ----------
+// Uygulama mihenklabs.github.io/tilmiz-tecvid/ adresinden kendi kökenine taşındı; eski Play sürümünde Android yedeği yoktu. Düğme aynı sekmede eski adresteki
+// kurtar.html'e gider; o sayfa kaydı tek kullanımlık anahtarla (AES-GCM) şifreleyip #geri-<paket> ile buraya döndürür. Eski kayıt silinmez.
+const NEW_ORIGIN = "https://tilmiz-tecvid.github.io", OLD_RECOVERY = "https://mihenklabs.github.io/tilmiz-tecvid/kurtar.html";
+const TRANSFER_KEY = KEY + "-aktarim-anahtari", TRANSFER_MS = 5 * 60000;
+function recoveryCard(inSettings) {
+  if (location.origin !== NEW_ORIGIN || (!inSettings && !localEmpty())) return "";
+  return `<section class="${inSettings ? "set" : "nudge"}" id="recCard">${inSettings ? "<h3>Eski ilerlemeni geri getir</h3>" : "<b>Güncellemeden sonra ilerlemen görünmüyor mu?</b>"}
+    <p>Uygulamanın adresi değişti. Eski adresteki dersleri, yarım kalan soruyu ve Mushaf işaretlerini bu cihazdan getirebiliriz.${inSettings ? " Burada da ilerlemen varsa önce sana sorulur." : ""}</p>
+    <div class="row"><button class="btn" id="recGo">Eski ilerlememi geri getir</button></div>${inSettings ? `<p class="note"><a href="kurtar.html">Saklanan kayıtları dosya olarak indir</a></p>` : ""}</section>`;
+}
+function recoveryURL() {
+  const secret = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+  localStorage.setItem(TRANSFER_KEY, JSON.stringify({ secret, t: Date.now() }));
+  return OLD_RECOVERY + "#don-" + secret;
+}
+function bindRecovery() {
+  const b = $("#recGo"); if (!b) return;
+  b.onclick = () => { try { if (!crypto.subtle) throw 0; location.replace(recoveryURL()); } catch (e) { alert("Aktarım başlatılamadı. Ayarlar → Yedeği geri yükle ile dosyadan yükleyebilirsin."); } };
+}
+async function receiveTransfer(packet) {
+  let raw;
+  try {
+    const p = JSON.parse(localStorage.getItem(TRANSFER_KEY)); localStorage.removeItem(TRANSFER_KEY); // anahtar tek kullanımlık
+    if (!p || !(Date.now() - p.t < TRANSFER_MS)) return alert("Aktarımın süresi doldu. “Eski ilerlememi geri getir” düğmesine yeniden bas. Eski kaydın duruyor.");
+    if (packet === "empty") return alert("Bu tarayıcıda eski kayıt bulunamadı.");
+    const bytes = v => Uint8Array.from(atob(v), c => c.charCodeAt(0)), data = bytes(packet.replace(/-/g, "+").replace(/_/g, "/"));
+    const aes = await crypto.subtle.importKey("raw", bytes(p.secret), "AES-GCM", false, ["decrypt"]);
+    raw = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: data.slice(0, 12) }, aes, data.slice(12)));
+  } catch (e) { return alert("Aktarılan kayıt doğrulanamadı. Buradaki kayıt değişmedi, eski kaydın da duruyor."); }
+  applyOldRecord(raw);
+}
+const recSummary = d => `${Object.values(d.les || {}).filter(x => x && x.ok).length} ders bitti, ${Object.keys(d.log || {}).length} gün çalışma, ${((d.mp || {}).bm || []).length} Mushaf işareti`;
+function applyOldRecord(raw) {
+  let next;
+  try { const old = JSON.parse(raw); if (!hasLearning(old)) throw 0; next = normalize(old); } catch (e) { return alert("Eski kayıtta ilerleme bulunamadı ya da kayıt okunamadı. Buradaki kayıt değişmedi."); }
+  if (!localEmpty() && !confirm(`İki kayıtta da ilerleme var.\n\nEski kayıt: ${recSummary(next)}\nBuradaki kayıt: ${recSummary(S)}\n\nEski kayıt buradakinin yerine geçsin mi? Kayıtlar birleştirilmez; buradakinin bir kopyası saklanır (Ayarlar → Saklanan kayıtları indir).`)) return;
+  try {
+    // Mevcut kaydın kopyası yazılmadan üstüne yazılmaz
+    const cur = localEmpty() ? localStorage.getItem(KEY) : JSON.stringify(S), copy = KEY + "-aktarim-oncesi-" + Date.now();
+    if (cur !== null) { localStorage.setItem(copy, cur); if (localStorage.getItem(copy) !== cur) throw 0; }
+    localStorage.setItem(KEY, JSON.stringify(next));
+  } catch (e) { return alert("Tarayıcı depolamasına yazılamadı. Buradaki kayıt değişmedi, eski kaydın da duruyor."); }
+  S = next; gq = null; lv = { mode: "list" }; save(); try { natBackup(true); } catch (e) {}
+  applyTheme(); nav("dersler"); resumeLesson(); toast("Eski ilerlemen geri getirildi.");
+}
+// Eski adresten dönüş: paket adres çubuğundan hemen silinir
+function handleTransferReturn() {
+  if (location.origin !== NEW_ORIGIN || top !== self || !location.hash.startsWith("#geri-")) return false;
+  const packet = location.hash.slice(6); history.replaceState(null, "", location.pathname);
+  receiveTransfer(packet); return true;
+}
 // Basılı tutunca çalışan düğme (yanlışlıkla basılmasın): doluş çubuğu ms boyunca dolar, erken bırakınca iptal. Klavyede Enter/boşluk basılı tutulur.
 function holdButton(b, ms, done) {
   if (!b) return;
@@ -941,6 +994,7 @@ function settings() {
   <div class="set"><h3>Yedekle ve geri yükle</h3><p>İlerlemen yalnızca bu cihazda saklanır. Telefon değiştirirken yedek dosyası alıp yeni cihazda geri yükleyebilirsin.${natPortOn() ? " Play uygulaması ilerlemenin bir kopyasını ayrıca kendi içinde saklar; tarayıcı verisi silinirse açılışta kendiliğinden geri yükler." : ""}</p><p class="note mut">Kayıt boyutu: ${Math.ceil(saveSize() / 1024)} KB (bu sitedeki bütün Tilmiz uygulamaları: ${Math.ceil(originSize() / 1024)} KB).</p>
     <div class="row"><button class="btn" id="bkSave">Yedek dosyası al</button><label class="btn" for="bkFile">Yedeği geri yükle</label><input type="file" id="bkFile" accept="application/json,.json" hidden></div>
     <details class="bkp"><summary>Metin olarak kopyala / yapıştır</summary><textarea id="bkTxt" rows="4" spellcheck="false"></textarea><div class="row"><button class="btn" id="bkCopy">Yedeği göster</button><button class="btn" id="bkPaste">Yapıştırılanı yükle</button></div></details></div>
+  ${recoveryCard(true)}
   <div class="set"><h3>Sıfırla</h3><p>Bütün ilerlemeyi siler. Geri alınamaz; önce yedek almanı öneririz.</p><button class="btn danger hold" id="reset"><i class="holdbar"></i><span>Sıfırlamak için basılı tut</span></button></div>
   ${typeof appsBox === "function" ? appsBox() : ""}
   <details class="set about"><summary><b>Hakkında ve lisanslar</b></summary>
@@ -950,7 +1004,7 @@ function settings() {
     ${SES.meta() ? `<p>Hâfız okuyuşu: ${esc(SES.meta().okuyan || "Bir hâfız")}${SES.meta().lisans ? " · " + esc(SES.meta().lisans) : ""}. Kaynak: Wikimedia Commons; ayetlere bölündü (<a href="${SES.base}LISANS.md" target="_blank" rel="noopener">kaynak ve lisans</a>).</p>` : ""}
     <p>Yazı tipleri: Amiri Quran ve Rubik (SIL Open Font License 1.1).</p>
     <p><a href="privacy.html">Gizlilik politikası</a> · <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a></p></details>`;
-  bindRemCard();
+  bindRemCard(); bindRecovery();
   $("#setBack").onclick = () => { if (history.length > 1) history.back(); else nav("dersler"); };
   app.querySelectorAll("[data-set]").forEach(b => b.onclick = () => { const raw = b.dataset.v, v = raw === "true" ? true : raw === "false" ? false : isNaN(+raw) ? raw : +raw; S.set[b.dataset.set] = v; save(); applyTheme(); if (["rem", "remStreak"].includes(b.dataset.set)) schedulePlan(); settings(); });
   $("#bkSave").onclick = () => { try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([exportText()], { type: "application/json" })); a.download = "tilmiz-tecvid-yedek-" + dayStr() + ".json"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast("Yedek dosyası indirildi."); } catch (e) { toast("Dosya kaydedilemedi; metin olarak kopyalayabilirsin."); } };
@@ -1151,7 +1205,7 @@ function route() {
   document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.v === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   render(); window.scrollTo(0, 0);
 }
-addEventListener("hashchange", route);
+addEventListener("hashchange", () => { handleTransferReturn(); route(); });
 document.querySelectorAll("nav.tabs a").forEach(a => a.addEventListener("click", () => {
   if (a.dataset.v !== view) return;
   gq = null; if (view === "dersler") lv = { mode: "list" }; if (view === "antrenman") av = { mode: "hub" };
@@ -1165,10 +1219,12 @@ checkBadges();
 applyTheme();
 SES.onfail = () => toast("Bu kayıt çalınamadı. Ayarlar → Hâfız okuyuşu → Güncelle ile paketi onarabilirsin.");
 SES.init().then(() => render()); // indirilmiş paket okununca: indirme kartı gizlenir, dinle düğmeleri görünür
+handleTransferReturn();
 route();
 if (loadErr) setTimeout(() => toast(loadErr), 600);
 // T4: yarım kalan ders alıştırması varsa (son 7 gün) açılışta doğrudan oraya dönülür
-{ const sq = S.q, k = sq && /^L:/.test(sq.id) ? LES.findIndex(L => "L:" + L.id === sq.id) : -1;
+function resumeLesson() { const sq = S.q, k = sq && /^L:/.test(sq.id) ? LES.findIndex(L => "L:" + L.id === sq.id) : -1;
   if (k >= 0 && view === "dersler" && Date.now() - sq.t < 7 * 864e5) { lv = { mode: "les", k, step: 0, resume: 1 }; render(); } }
+resumeLesson();
 schedulePlan();
 try { performance.mark("tilmiz-ready"); } catch (e) {}

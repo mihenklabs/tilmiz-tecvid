@@ -1,6 +1,7 @@
 // Gerçek tarayıcıda ekran testi: bütün ekranlar 320/360/412 px genişlikte, %100 ve %200 yazı boyutunda,
 // açık ve karanlık temada açılır; şunlar aranır:
 //  1. yatay taşma (sayfa yana kayıyor ya da bir öğe ekrandan çıkıyor)
+//     ya da bir öğe içinde durduğu kutudan (kenarlıklı kart, bölüm) yana taşıyor
 //  2. form alanı yazısı 16 px'ten küçük (iPhone yazarken yakınlaştırır)
 //  3. dokunma alanı küçük: ana düğmeler 44 px'ten, diğer etkileşimli öğeler 24 px'ten alçak
 //  4. yazı/arka plan renk karşıtlığı WCAG AA'nın altında (4,5:1; büyük yazıda 3:1)
@@ -77,12 +78,16 @@ const CHECK = String.raw`(() => {
   const vis = el => { const st = getComputedStyle(el); if (st.visibility === "hidden" || st.display === "none" || +st.opacity === 0) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   const name = el => { const c = (el.className && typeof el.className === "string") ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : ""; const id = el.id ? "#" + el.id : ""; const t = (el.innerText || el.value || el.getAttribute("aria-label") || "").trim().replace(/\s+/g, " ").slice(0, 30); return el.tagName.toLowerCase() + id + c + (t ? " «" + t + "»" : ""); };
   const clipped = el => { for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o === "auto" || o === "scroll" || o === "hidden" || o === "clip") return true; } return false; };
+  // Öğenin kutusu: en yakın yan kenarlıklı ata (mutlak ya da sabit konumlu öğeler bilerek dışarıda durabilir)
+  const boxOf = el => { for (let a = el; a && a.id !== "app"; a = a.parentElement) { const st = getComputedStyle(a); if (st.position === "absolute" || st.position === "fixed") return null; if (a !== el && st.borderLeftStyle !== "none" && parseFloat(st.borderLeftWidth) > 0 && parseFloat(st.borderRightWidth) > 0 && !st.display.startsWith("inline")) return a; } return null; };
   if (document.documentElement.scrollWidth > W + 1) add("taşma", "sayfa yana kayıyor: " + document.documentElement.scrollWidth + " > " + W);
   const app = document.getElementById("app");
   for (const el of document.querySelectorAll("#app *, nav.tabs *")) {
     if (!vis(el)) continue;
     const r = el.getBoundingClientRect();
     if ((r.right > W + 1 || r.left < -1) && !clipped(el) && getComputedStyle(el).position !== "fixed") add("taşma", name(el) + " ekrandan çıkıyor (" + Math.round(r.left) + "–" + Math.round(r.right) + ")");
+    // Kutudan taşma: ekranın içinde kalsa da kart kendi kutusunun dışına çıkmasın (20 Ara: Dersler'de açılan bölümdeki ders kartları)
+    const box = boxOf(el); if (box && !clipped(el)) { const b = box.getBoundingClientRect(); if (r.right > b.right + 1.5 || r.left < b.left - 1.5) add("kutu", name(el) + " kutusundan taşıyor: " + name(box) + " (" + Math.round(r.left) + "–" + Math.round(r.right) + " / " + Math.round(b.left) + "–" + Math.round(b.right) + ")"); }
   }
   for (const el of document.querySelectorAll("input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), textarea, select")) {
     if (vis(el) && parseFloat(getComputedStyle(el).fontSize) < 15.9) add("form", name(el) + " yazı " + getComputedStyle(el).fontSize);
@@ -128,10 +133,10 @@ async function main() {
     await c.send("Page.navigate", { url: `http://localhost:${PORT}/?r=${Math.random().toString(36).slice(2)}#dersler` });
     await until(() => c.ev(`!!(typeof render === "function" && document.querySelector("#app .top, #app h2"))`));
     await sleep(800); // ses paketi okununca ekran bir kez yeniden çizilir (SES.init); eklenen bozuk öğeler silinmesin
-    await c.ev(`(() => { document.getElementById("app").insertAdjacentHTML("beforeend", '<div style="width:600px">geniş</div><input style="font-size:12px"><button class="btn" style="height:30px;min-height:0">küçük</button><p style="color:#c8c8c8;background:#fff">soluk</p>'); return true; })()`);
+    await c.ev(`(() => { document.getElementById("app").insertAdjacentHTML("beforeend", '<div style="width:600px">geniş</div><input style="font-size:12px"><button class="btn" style="height:30px;min-height:0">küçük</button><p style="color:#c8c8c8;background:#fff">soluk</p><div style="border:1px solid;width:200px"><div style="width:215px">kutudan taşan</div></div>'); return true; })()`);
     await c.ev("window.__W = 360");
     const self = new Set((await c.ev(CHECK)).map(x => x[0]));
-    for (const k of ["taşma", "form", "dokunma", "renk"]) if (!self.has(k)) throw new Error("öz-sınama: '" + k + "' sorunu yakalanamadı");
+    for (const k of ["taşma", "kutu", "form", "dokunma", "renk"]) if (!self.has(k)) throw new Error("öz-sınama: '" + k + "' sorunu yakalanamadı");
     let n = 0;
     for (const theme of THEMES) for (const w of WIDTHS) for (const s of SCALES) {
       await c.send("Emulation.setDeviceMetricsOverride", { width: w, height: 760, deviceScaleFactor: 2, mobile: true });
